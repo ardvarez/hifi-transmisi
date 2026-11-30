@@ -593,6 +593,46 @@
             z-index: 1;
         }
 
+        /* Checklist Komponen Lengkap */
+        .komponen-check-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 11px 12px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .komponen-check-card.checked {
+            background: #eff6ff;
+            border-color: #2563eb;
+        }
+
+        .komponen-check-card input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            margin-top: 2px;
+            accent-color: #2563eb;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .komponen-check-title {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .komponen-check-sub {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 2px;
+            line-height: 1.4;
+        }
+
         /* Success Overlay */
         .success-overlay-container {
             position: absolute;
@@ -754,6 +794,28 @@
             background: #0f172a !important;
             border-color: #334155 !important;
             color: #f8fafc !important;
+        }
+
+        body.dark-mode .komponen-check-card,
+        html.dark-mode .komponen-check-card {
+            background: #0f172a !important;
+            border-color: #334155 !important;
+        }
+
+        body.dark-mode .komponen-check-card.checked,
+        html.dark-mode .komponen-check-card.checked {
+            background: rgba(37, 99, 235, 0.16) !important;
+            border-color: #60a5fa !important;
+        }
+
+        body.dark-mode .komponen-check-title,
+        html.dark-mode .komponen-check-title {
+            color: #f8fafc !important;
+        }
+
+        body.dark-mode .komponen-check-sub,
+        html.dark-mode .komponen-check-sub {
+            color: #94a3b8 !important;
         }
 
         /* Status Bar & Headers */
@@ -2629,6 +2691,23 @@
             window.open('https://maps.google.com/?q=-7.2575,109.1866', '_blank');
         }
 
+        function buildKomponenLengkapBlock(prefix) {
+            return `
+                <label class="komponen-check-card" id="${prefix}KomponenCard">
+                    <input type="checkbox" id="${prefix}KomponenLengkapChk" onchange="toggleKomponenCheckCard('${prefix}', this)">
+                    <div>
+                        <div class="komponen-check-title">Komponen Lengkap?</div>
+                        <div class="komponen-check-sub">Centang untuk konfirmasi kelengkapan komponen &amp; aksesoris Tower ERS di lapangan.</div>
+                    </div>
+                </label>
+            `;
+        }
+
+        function toggleKomponenCheckCard(prefix, chk) {
+            const card = document.getElementById(prefix + 'KomponenCard');
+            if (card) card.classList.toggle('checked', chk.checked);
+        }
+
         function buildGeotaggingBlock(prefix) {
             return `
                 <div>
@@ -2746,6 +2825,8 @@
                     <p style="font-size: 12px; color: #64748b; margin-bottom: 16px;">Silakan verifikasi waktu selesai dan unggah foto evidence penyelesaian di lapangan.</p>
 
                     <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px;">
+                        ${buildKomponenLengkapBlock('selesai')}
+
                         <div>
                             <label style="font-size: 12px; font-weight: 700; color: #475569; display: block; margin-bottom: 6px;">Waktu Selesai Pemasangan *</label>
                             <div style="position: relative;">
@@ -2982,6 +3063,8 @@
                     <p style="font-size: 12px; color: #64748b; margin-bottom: 16px;">Silakan verifikasi waktu mulai dan unggah foto evidence pelaksanaan di lapangan.</p>
 
                     <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px;">
+                        ${buildKomponenLengkapBlock('mulai')}
+
                         <div>
                             <label style="font-size: 12px; font-weight: 700; color: #475569; display: block; margin-bottom: 6px;">Waktu Mulai Pemasangan *</label>
                             <div style="position: relative;">
@@ -3309,6 +3392,7 @@
                 jika ada yang gagal terunduh.</li>
             <li><strong>Subtitle Panduan:</strong> Memberi instruksi saat koneksi bermasalah sehingga foto belum tampil
                 sempurna.</li>
+            <li><strong>Checklist Komponen Lengkap?:</strong> Ditampilkan sebelum input waktu pada modal Mulai &amp; Selesai Pemasangan.</li>
             <li><strong>Geotagging Titik Tower:</strong> Pada modal Mulai &amp; Selesai Pemasangan tersedia opsi
                 <strong>Otomatis</strong> (default GPS) dan <strong>Manual</strong> (pilih titik di peta atau input Latitude/Longitude)
                 untuk mendukung input backdate kondisi emergency.</li>

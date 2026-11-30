@@ -15,6 +15,8 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- ExcelJS -->
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 
     <style>
         :root {
@@ -1199,6 +1201,34 @@
             font-weight: 700;
             cursor: pointer;
             flex-shrink: 0;
+        }
+
+        .btn-export-excel {
+            height: 40px;
+            padding: 0 11px;
+            border-radius: 12px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #15803d;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .btn-export-excel:active {
+            transform: scale(0.97);
+            background: #dcfce7;
+        }
+
+        body.dark-mode .btn-export-excel {
+            background: rgba(22, 163, 74, 0.16) !important;
+            border-color: rgba(74, 222, 128, 0.35) !important;
+            color: #4ade80 !important;
         }
 
         .detail-item-list {
@@ -3334,6 +3364,9 @@
                     <button class="btn-filter-icon" onclick="openFilterModal()">
                         <i class="fa-solid fa-filter"></i> Filter
                     </button>
+                    <button type="button" class="btn-export-excel" onclick="exportDetailToExcel()" title="Export Excel">
+                        <i class="fa-solid fa-file-excel"></i> Export
+                    </button>
                 </div>
 
                 <div class="detail-item-list" id="detailDataList"></div>
@@ -4636,6 +4669,166 @@
         </ul>
     </div>
     <!-- END NOTES FEATURE -->
+
+    <script>
+        function formatMobileExportTimestamp() {
+            const now = new Date();
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const pad = n => String(n).padStart(2, '0');
+            return `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        }
+
+        function getMobilePlnLogoBase64() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 220;
+            canvas.height = 64;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#005B94';
+            ctx.fillRect(0, 8, 48, 48);
+            ctx.fillStyle = '#FACC15';
+            ctx.beginPath();
+            ctx.moveTo(28, 14);
+            ctx.lineTo(14, 34);
+            ctx.lineTo(24, 34);
+            ctx.lineTo(20, 50);
+            ctx.lineTo(34, 30);
+            ctx.lineTo(24, 30);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 18px Inter, Arial, sans-serif';
+            ctx.fillText('PT PLN (Persero)', 60, 30);
+            ctx.fillStyle = '#005B94';
+            ctx.font = 'bold 13px Inter, Arial, sans-serif';
+            ctx.fillText('POWER INSPECT • ERS', 60, 49);
+            return canvas.toDataURL('image/png');
+        }
+
+        async function exportDetailToExcel() {
+            const tabTitleMap = {
+                set: 'Dashboard ERS Mobile - Set ERS',
+                tower: 'Dashboard ERS Mobile - Tower Operasi',
+                terpasang: 'Dashboard ERS Mobile - Tower Operasi Terpasang'
+            };
+            const exportTitle = tabTitleMap[activeMapTab] || 'Dashboard ERS Mobile';
+            const downloadTime = formatMobileExportTimestamp();
+            const searchVal = (document.getElementById('searchInput')?.value || '').trim();
+
+            const filterMetaRows = [
+                ['Penghantar', (mainFilterState.penghantar && mainFilterState.penghantar !== 'ALL') ? mainFilterState.penghantar : '-'],
+                ['Tower', (mainFilterState.tower && mainFilterState.tower !== 'ALL') ? mainFilterState.tower : '-'],
+                ['ID Functloc', mainFilterState.functloc || '-'],
+                ['Merk', (mainFilterState.merk && mainFilterState.merk !== 'ALL') ? mainFilterState.merk : '-'],
+                ['Cari Data', searchVal || '-']
+            ];
+
+            const headers = [
+                'No.', 'Unit Induk', 'Unit Pelaksana', 'Penghantar', 'Tower', 'ID Functloc',
+                'Latitude', 'Longitude', 'Jumlah Set', 'Merk',
+                'Penyebab', 'Tanggal Pemasangan', 'Status'
+            ];
+
+            const rows = filteredData.map((item, idx) => [
+                idx + 1,
+                item.unitInduk || '-',
+                item.unitPelaksana || '-',
+                item.penghantar || '-',
+                item.tower || '-',
+                item.idFunctloc || item.noPermit || item.id || '-',
+                item.lat ?? '-',
+                item.lng ?? '-',
+                item.jumlahSet ?? '-',
+                item.merk || '-',
+                item.penyebab || '-',
+                item.tanggal || '-',
+                item.statusSet || item.status || '-'
+            ]);
+
+            if (typeof ExcelJS !== 'undefined') {
+                const wb = new ExcelJS.Workbook();
+                const ws = wb.addWorksheet('Data ERS');
+
+                try {
+                    const imgId = wb.addImage({ base64: getMobilePlnLogoBase64(), extension: 'png' });
+                    ws.addImage(imgId, { tl: { col: 0, row: 0 }, ext: { width: 210, height: 60 } });
+                } catch (e) {}
+
+                ws.getCell('A5').value = exportTitle;
+                ws.mergeCells('A5:C5');
+                ws.getCell('A5').font = { name: 'Inter', size: 14, bold: true, color: { argb: 'FF0F172A' } };
+
+                ws.getCell('A7').value = 'Diunduh Pada';
+                ws.mergeCells('A7:B7');
+                ws.getCell('A7').font = { name: 'Inter', size: 10, bold: true, color: { argb: 'FF475569' } };
+                ws.getCell('C7').value = downloadTime;
+                ws.getCell('C7').font = { name: 'Inter', size: 10, color: { argb: 'FF0F172A' } };
+
+                let rIdx = 9;
+                filterMetaRows.forEach(([lbl, val]) => {
+                    ws.getCell(`A${rIdx}`).value = lbl;
+                    ws.mergeCells(`A${rIdx}:B${rIdx}`);
+                    ws.getCell(`A${rIdx}`).font = { name: 'Inter', size: 10, bold: true, color: { argb: 'FF475569' } };
+                    ws.getCell(`C${rIdx}`).value = val;
+                    ws.getCell(`C${rIdx}`).font = { name: 'Inter', size: 10, color: { argb: 'FF0F172A' } };
+                    rIdx++;
+                });
+
+                rIdx += 1;
+                const headerRow = ws.getRow(rIdx);
+                headers.forEach((h, colIdx) => {
+                    const cell = headerRow.getCell(colIdx + 1);
+                    cell.value = h;
+                    cell.font = { name: 'Inter', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1565C0' } };
+                    cell.alignment = { vertical: 'middle', horizontal: colIdx === 0 || colIdx === 8 ? 'center' : 'left' };
+                    cell.border = {
+                        top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+                        bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+                        left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+                        right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+                    };
+                });
+                headerRow.height = 24;
+
+                rows.forEach((rData) => {
+                    rIdx++;
+                    const row = ws.getRow(rIdx);
+                    rData.forEach((val, colIdx) => {
+                        const cell = row.getCell(colIdx + 1);
+                        cell.value = val;
+                        cell.font = { name: 'Inter', size: 10, color: { argb: 'FF0F172A' } };
+                        cell.alignment = { vertical: 'top', horizontal: colIdx === 0 || colIdx === 8 ? 'center' : 'left', wrapText: true };
+                        cell.border = {
+                            top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+                            bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+                            left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+                            right: { style: 'thin', color: { argb: 'FFE2E8F0' } }
+                        };
+                    });
+                });
+
+                const widths = [6, 14, 20, 30, 26, 22, 14, 14, 14, 16, 28, 20, 16];
+                ws.columns.forEach((col, i) => { col.width = widths[i] || 18; });
+
+                const buf = await wb.xlsx.writeBuffer();
+                const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                const safeTs = downloadTime.replace(/[:\s]/g, '-');
+                a.download = `Dashboard-ERS-Mobile - ${safeTs}.xlsx`;
+                a.click();
+            } else {
+                const metaHtml = `<tr><td colspan="3"><strong>${exportTitle}</strong></td></tr><tr><td colspan="2">Diunduh Pada</td><td>${downloadTime}</td></tr>` +
+                    filterMetaRows.map(([l, v]) => `<tr><td colspan="2">${l}</td><td>${v}</td></tr>`).join('') + '<tr><td colspan="13"></td></tr>';
+                const tableHtml = `<table>${metaHtml}<tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+                const blob = new Blob(['\ufeff', tableHtml], { type: 'application/vnd.ms-excel' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'Dashboard-ERS-Mobile.xls';
+                a.click();
+            }
+        }
+    </script>
 </body>
 
 </html>

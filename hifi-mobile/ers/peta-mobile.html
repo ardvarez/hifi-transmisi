@@ -2127,6 +2127,85 @@
             border-color: #991b1b !important;
             color: #fecaca !important;
         }
+        .ui-gudang-box {
+            margin-top: 8px;
+            padding: 8px 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+
+        .ui-gudang-title {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+
+        .ui-gudang-list {
+            margin: 0;
+            padding-left: 16px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #0f172a;
+            line-height: 1.55;
+        }
+
+        .ui-gudang-more-btn {
+            margin-top: 8px;
+            width: 100%;
+            border: 1px solid #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        body.dark-mode .ui-gudang-more-btn {
+            background: rgba(37, 99, 235, 0.16) !important;
+            border-color: rgba(96, 165, 250, 0.35) !important;
+            color: #60a5fa !important;
+        }
+
+        .grab-btn-outline {
+            border: 1px solid #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        body.dark-mode .ui-gudang-box {
+            background: #0f172a !important;
+            border-color: #334155 !important;
+        }
+
+        body.dark-mode .ui-gudang-title {
+            color: #94a3b8 !important;
+        }
+
+        body.dark-mode .ui-gudang-list {
+            color: #f8fafc !important;
+        }
+
+        body.dark-mode .grab-btn-outline {
+            background: rgba(37, 99, 235, 0.16) !important;
+            border-color: rgba(96, 165, 250, 0.35) !important;
+            color: #60a5fa !important;
+        }
     </style>
 </head>
 
@@ -2986,7 +3065,15 @@
             const dataList = getCurrentData();
 
             if (activeTab === 'set') {
-                container.innerHTML = dataList.map(item => `
+                container.innerHTML = dataList.map(item => {
+                    const warehouses = getUnitWarehouses(item);
+                    const isExpanded = Boolean(expandedGudangCards[item.id]);
+                    const hasMore = warehouses.length > 3;
+                    const visibleWarehouses = (hasMore && !isExpanded) ? warehouses.slice(0, 3) : warehouses;
+                    const moreBtnHtml = hasMore
+                        ? `<button type="button" class="ui-gudang-more-btn" onclick="event.stopPropagation(); toggleGudangExpand('${item.id}')">${isExpanded ? 'Tutup' : `+${warehouses.length - 3} lainnya (View More)`}</button>`
+                        : '';
+                    return `
                     <div class="grab-loc-card ${String(item.id) === String(activeSelectedItemId) ? 'active-card' : ''}" 
                          id="card_${item.id}" 
                          onclick="focusLocation('${item.id}')">
@@ -3008,14 +3095,26 @@
                                 <span class="metric-val accent">${item.ersOperasi}</span>
                             </div>
                         </div>
-                        <div class="grab-card-footer" style="margin-top:6px;">
+                        <div class="ui-gudang-box" onclick="event.stopPropagation()">
+                            <div class="ui-gudang-title">Lokasi Gudang / Penyimpanan (${warehouses.length})</div>
+                            <ul class="ui-gudang-list">
+                                ${visibleWarehouses.map(w => `<li>${w.name}</li>`).join('')}
+                            </ul>
+                            ${moreBtnHtml}
+                        </div>
+                        <div class="grab-card-footer" style="margin-top:8px; gap:6px;">
                             <span style="font-size:11px; font-weight:600; color:#475569;"><i class="fa-solid fa-map-pin" style="color:#0A58CA;"></i> ${item.functloc}</span>
-                            <button class="grab-btn-detail" type="button" onclick="event.stopPropagation(); focusLocation('${item.id}');">
-                                <i class="fa-solid fa-crosshairs"></i> Fokus Lokasi
-                            </button>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <button class="grab-btn-outline" type="button" onclick="event.stopPropagation(); showWarehousesOnMap('${item.id}');">
+                                    <i class="fa-solid fa-warehouse"></i> Lokasi Gudang
+                                </button>
+                                <button class="grab-btn-detail" type="button" onclick="event.stopPropagation(); focusLocation('${item.id}');">
+                                    <i class="fa-solid fa-crosshairs"></i> Fokus Lokasi
+                                </button>
+                            </div>
                         </div>
                     </div>
-                `).join('');
+                `; }).join('');
                 return;
             }
 
@@ -3056,6 +3155,77 @@
                     </div>
                 </div>
             `).join('');
+        }
+
+        const UNIT_WAREHOUSE_MAP = {
+            UITJBM: [
+                { name: 'Gudang UPT Surabaya', lat: -7.2575, lng: 112.7521 },
+                { name: 'Gudang UPT Gresik', lat: -7.1566, lng: 112.6555 },
+                { name: 'Gudang UPT Sidoarjo', lat: -7.4478, lng: 112.7183 },
+                { name: 'Gudang UPT Malang', lat: -7.9666, lng: 112.6326 },
+                { name: 'Gudang UPT Madiun', lat: -7.6298, lng: 111.5239 }
+            ],
+            UITJBT: [
+                { name: 'Gudang Kaligawe (UPT Semarang)', lat: -6.9667, lng: 110.4494 },
+                { name: 'Gudang UPT Purwokerto', lat: -7.4244, lng: 109.2302 },
+                { name: 'Gudang UPT Yogyakarta', lat: -7.7956, lng: 110.3695 },
+                { name: 'Gudang UPT Cirebon', lat: -6.7320, lng: 108.5523 }
+            ],
+            UITJBB: [
+                { name: 'Gudang UPT Gandul', lat: -6.3474, lng: 106.7861 },
+                { name: 'Gudang UPT Cawang', lat: -6.2474, lng: 106.8712 },
+                { name: 'Gudang UPT Bekasi', lat: -6.2383, lng: 106.9756 }
+            ],
+            P2B: [
+                { name: 'Gudang Induk P2B Gandul', lat: -6.3474, lng: 106.7833 }
+            ]
+        };
+
+        let warehousePinLayer = null;
+        let expandedGudangCards = {};
+
+        function toggleGudangExpand(itemId) {
+            expandedGudangCards[itemId] = !expandedGudangCards[itemId];
+            renderLocationListCards();
+        }
+
+        function getUnitWarehouses(item) {
+            if (UNIT_WAREHOUSE_MAP[item.unitInduk]) {
+                return UNIT_WAREHOUSE_MAP[item.unitInduk];
+            }
+            return [
+                { name: `Gudang ${item.unitInduk} Utama`, lat: item.lat, lng: item.lng },
+                { name: `Gudang ${item.unitInduk} Transit`, lat: item.lat + 0.04, lng: item.lng + 0.04 }
+            ];
+        }
+
+        function showWarehousesOnMap(itemId) {
+            const item = getCurrentData().find(d => String(d.id) === String(itemId));
+            if (!item || !map) return;
+
+            if (!warehousePinLayer) {
+                warehousePinLayer = L.layerGroup().addTo(map);
+            }
+            warehousePinLayer.clearLayers();
+
+            const warehouses = getUnitWarehouses(item);
+            const bounds = [];
+            warehouses.forEach(w => {
+                bounds.push([w.lat, w.lng]);
+                const whIcon = L.divIcon({
+                    className: '',
+                    html: `<div style="background:#0ea5e9; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; border:2px solid #fff; box-shadow:0 3px 8px rgba(0,0,0,0.28);"><i class="fa-solid fa-warehouse" style="font-size:12px;"></i></div>`,
+                    iconSize: [28, 28],
+                    iconAnchor: [14, 14]
+                });
+                const m = L.marker([w.lat, w.lng], { icon: whIcon })
+                    .bindPopup(`<div style="font-family:Inter,sans-serif; font-size:12px;"><strong>${w.name}</strong><br><span style="color:#64748b;">${item.unitInduk}</span></div>`);
+                warehousePinLayer.addLayer(m);
+            });
+
+            if (bounds.length > 0) {
+                map.fitBounds(bounds, { padding: [50, 50], maxZoom: 11 });
+            }
         }
 
         function focusLocation(itemId) {
