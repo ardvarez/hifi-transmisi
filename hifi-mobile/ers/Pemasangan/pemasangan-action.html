@@ -2706,6 +2706,20 @@
         function toggleKomponenCheckCard(prefix, chk) {
             const card = document.getElementById(prefix + 'KomponenCard');
             if (card) card.classList.toggle('checked', chk.checked);
+            if (prefix === 'mulai') {
+                const lbl = document.getElementById('mulaiCatatanLabel');
+                const err = document.getElementById('mulaiCatatanError');
+                const ta = document.getElementById('catatanMulai');
+                if (lbl) {
+                    lbl.innerHTML = chk.checked
+                        ? 'Catatan (Opsional)'
+                        : 'Catatan <span style="color:#ef4444;">*</span> <span style="font-weight:500; color:#dc2626;">(Wajib diisi jika komponen tidak lengkap)</span>';
+                }
+                if (chk.checked) {
+                    if (err) err.style.display = 'none';
+                    if (ta) ta.style.borderColor = '';
+                }
+            }
         }
 
         function buildGeotaggingBlock(prefix) {
@@ -3084,8 +3098,9 @@
                         </div>
 
                         <div>
-                            <label style="font-size: 12px; font-weight: 700; color: #475569; display: block; margin-bottom: 6px;">Catatan (Opsional)</label>
-                            <textarea id="catatanMulai" style="width: 100%; padding: 10px 12px; border-radius: 10px; background: #f1f5f9; border: 1px solid #cbd5e1; font-size: 12.5px; font-weight: 500; color: #0f172a; resize: none; height: 60px;" placeholder="Tulis catatan atau kondisi awal pemasangan..."></textarea>
+                            <label id="mulaiCatatanLabel" style="font-size: 12px; font-weight: 700; color: #475569; display: block; margin-bottom: 6px;">Catatan <span style="color:#ef4444;">*</span> <span style="font-weight:500; color:#dc2626;">(Wajib diisi jika komponen tidak lengkap)</span></label>
+                            <textarea id="catatanMulai" oninput="if(this.value.trim()){ this.style.borderColor=''; const e=document.getElementById('mulaiCatatanError'); if(e) e.style.display='none'; }" style="width: 100%; padding: 10px 12px; border-radius: 10px; background: #f1f5f9; border: 1px solid #cbd5e1; font-size: 12.5px; font-weight: 500; color: #0f172a; resize: none; height: 60px;" placeholder="Tulis catatan atau kondisi awal pemasangan..."></textarea>
+                            <div id="mulaiCatatanError" style="display:none; font-size:11px; color:#dc2626; margin-top:4px; font-weight:600;">Catatan wajib diisi karena komponen tidak lengkap.</div>
                         </div>
                     </div>
 
@@ -3188,6 +3203,19 @@
         }
 
         function confirmSubmitMulai() {
+            const isLengkap = document.getElementById('mulaiKomponenLengkapChk')?.checked;
+            const catatanEl = document.getElementById('catatanMulai');
+            const catatanVal = (catatanEl?.value || '').trim();
+            const errEl = document.getElementById('mulaiCatatanError');
+            if (!isLengkap && !catatanVal) {
+                if (catatanEl) {
+                    catatanEl.style.borderColor = '#ef4444';
+                    catatanEl.focus();
+                }
+                if (errEl) errEl.style.display = 'block';
+                return;
+            }
+
             const inputWaktu = document.getElementById('inputWaktuMulai');
             if (inputWaktu && inputWaktu.value.trim()) {
                 const val = inputWaktu.value.trim();
@@ -3390,7 +3418,7 @@
                 jika ada yang gagal terunduh.</li>
             <li><strong>Subtitle Panduan:</strong> Memberi instruksi saat koneksi bermasalah sehingga foto belum tampil
                 sempurna.</li>
-            <li><strong>Checklist Komponen Lengkap?:</strong> Ditampilkan sebelum input waktu pada modal Mulai Pemasangan.</li>
+            <li><strong>Checklist Komponen Lengkap?:</strong> Ditampilkan sebelum input waktu pada modal Mulai Pemasangan. Jika tidak dicentang, field <strong>Catatan</strong> menjadi mandatory dan harus diisi sebelum submit.</li>
             <li><strong>Geotagging Titik Tower:</strong> Pada modal Mulai &amp; Selesai Pemasangan tersedia opsi
                 <strong>Otomatis</strong> (default GPS) dan <strong>Manual</strong> (pilih titik di peta atau input Latitude/Longitude)
                 untuk mendukung input backdate kondisi emergency.</li>
