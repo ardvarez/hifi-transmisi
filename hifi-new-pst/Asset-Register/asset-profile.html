@@ -1,0 +1,3952 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asset Profile – New PST | PLN HiFi</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    :root {
+      --pln-blue: #0A58CA;
+      --pln-blue-dark: #084298;
+      --pln-blue-mid: #0d6efd;
+      --pln-blue-light: #E7F1FF;
+      --pln-blue-tint: #F3F8FF;
+      --pln-yellow: #F7A800;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --surface: #F1F5F9;
+      --surface-subtle: #F8FAFC;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-hint: #94A3B8;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 14px;
+      --sidebar-w: 64px;
+      --danger: #DC2626;
+      --danger-light: #FEE2E2;
+      --success: #15803D;
+      --success-bg: #DCFCE7;
+      --success-border: #BBF7D0;
+      --warning: #B45309;
+      --warning-bg: #FEF3C7;
+      --warning-border: #FDE68A;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ================= SIDEBAR (Matched to Mainpage.html) ================= */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: rgba(10, 30, 60, 0.96);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 0;
+      gap: 8px;
+      flex-shrink: 0;
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      z-index: 100;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sidebar .logo {
+      width: 40px;
+      height: 40px;
+      background: var(--pln-yellow);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      text-decoration: none;
+      transition: transform 0.15s ease;
+    }
+
+    .sidebar .logo:hover {
+      transform: scale(1.04);
+    }
+
+    .sidebar .logo span {
+      color: #003B8E;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar .nav-item {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.65);
+      transition: background 0.15s ease, color 0.15s ease;
+      margin-bottom: 4px;
+      text-decoration: none;
+    }
+
+    .sidebar .nav-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .sidebar .nav-item.active {
+      background: var(--pln-blue);
+      color: #fff;
+    }
+
+    .sidebar .nav-item svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .sidebar-menu-wrapper {
+      position: relative;
+    }
+
+    .sidebar-flyout {
+      position: absolute;
+      left: calc(var(--sidebar-w) - 4px);
+      top: -6px;
+      width: 230px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.14);
+      padding: 8px;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(6px);
+      transition: all 0.18s ease;
+      pointer-events: none;
+    }
+
+    .sidebar-flyout::before {
+      content: '';
+      position: absolute;
+      left: -14px;
+      top: 0;
+      bottom: 0;
+      width: 16px;
+    }
+
+    .sidebar-menu-wrapper:hover .sidebar-flyout,
+    .sidebar-menu-wrapper.open .sidebar-flyout {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .sidebar-flyout-header {
+      padding: 8px 12px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-hint);
+      border-bottom: 1px solid var(--surface);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-flyout-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: #334155;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .sidebar-flyout-item:hover {
+      background: var(--surface);
+      color: var(--pln-blue);
+    }
+
+    .sidebar-flyout-item.active {
+      background: var(--pln-blue-light);
+      color: var(--pln-blue);
+      font-weight: 600;
+    }
+
+    .sidebar-flyout-item svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: #64748b;
+    }
+
+    .sidebar-flyout-item.active svg,
+    .sidebar-flyout-item:hover svg {
+      color: var(--pln-blue);
+    }
+
+    .sidebar-flyout-item .badge-active {
+      margin-left: auto;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--pln-blue);
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* ================= MAIN SHELL ================= */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      width: calc(100% - var(--sidebar-w));
+    }
+
+    .header-banner {
+      background: #EBF3FF;
+      border-bottom: 1px solid #D0E2FF;
+      padding: 6px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .header-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--pln-blue);
+    }
+
+    .env-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--pln-blue);
+      display: inline-block;
+    }
+
+    .header-banner-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* ================= TOPBAR ================= */
+    .topbar {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .back-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface);
+      color: var(--text-primary);
+    }
+
+    .breadcrumb {
+      font-size: 12px;
+      color: var(--text-hint);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .breadcrumb a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .breadcrumb a:hover {
+      color: var(--pln-blue);
+    }
+
+    .breadcrumb .current {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ================= BUTTONS ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: var(--pln-blue);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--pln-blue-dark);
+    }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface);
+      color: var(--text-primary);
+    }
+
+    .btn-sm {
+      height: 28px;
+      padding: 0 10px;
+      font-size: 11.5px;
+    }
+
+    /* ================= CONTENT CONTAINER ================= */
+    .content-wrap {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 28px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ================= ASSET PROFILE HERO HEADER ================= */
+    .profile-header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .profile-header-top {
+      padding: 20px 24px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .identity-block {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .asset-photo-frame {
+      position: relative;
+      width: 116px;
+      height: 88px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      flex-shrink: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .asset-photo-frame:hover {
+      border-color: var(--pln-blue);
+      box-shadow: 0 0 0 2px rgba(10, 88, 202, 0.12);
+    }
+
+    .asset-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .asset-photo-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .asset-photo-frame:hover .asset-photo-overlay {
+      opacity: 1;
+    }
+
+    .asset-photo-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-hint);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-align: center;
+      padding: 6px;
+    }
+
+    .asset-photo-count {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+
+    .lightbox-dialog {
+      background: #FFFFFF;
+      border-radius: var(--radius-md);
+      width: 100%;
+      max-width: 780px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+    }
+
+    .lightbox-toolbar {
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lightbox-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lightbox-tab {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lightbox-tab:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .lightbox-tab.active {
+      background: var(--pln-blue);
+      border-color: var(--pln-blue);
+      color: #FFFFFF;
+    }
+
+    .lightbox-stage {
+      position: relative;
+      background: #0F172A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 410px;
+      max-height: 55vh;
+      overflow: hidden;
+    }
+
+    .lightbox-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .carousel-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.68);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .carousel-nav:hover {
+      background: rgba(10, 88, 202, 0.9);
+    }
+
+    .carousel-nav.prev { left: 14px; }
+    .carousel-nav.next { right: 14px; }
+
+    .carousel-badge-type {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .carousel-badge-counter {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #E2E8F0;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .carousel-thumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .carousel-thumb {
+      position: relative;
+      width: 78px;
+      height: 54px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: var(--surface);
+      padding: 0;
+    }
+
+    .carousel-thumb.active {
+      border-color: var(--pln-blue);
+    }
+
+    .carousel-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .carousel-thumb-tag {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 1px 4px;
+      background: rgba(15, 23, 42, 0.74);
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .identity-text {
+      min-width: 0;
+    }
+
+    .kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .kicker-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--pln-blue);
+    }
+
+    .kicker-sep {
+      color: var(--border-strong);
+      font-size: 11px;
+    }
+
+    .kicker-meta {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .asset-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .asset-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .status-pill.operasi {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .status-pill.operasi .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #16A34A;
+    }
+
+    .status-pill.standby {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-color: var(--warning-border);
+    }
+
+    .meta-chips {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta-chip-label {
+      color: var(--text-hint);
+      font-weight: 500;
+    }
+
+    .meta-chip-val {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .copy-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-trigger:hover {
+      border-color: var(--pln-blue);
+      color: var(--pln-blue);
+      background: var(--pln-blue-tint);
+    }
+
+    .copy-trigger svg {
+      width: 13px;
+      height: 13px;
+      color: var(--text-hint);
+    }
+
+    .copy-trigger:hover svg {
+      color: var(--pln-blue);
+    }
+
+    /* TELEMETRY STRIP (Bottom of Header - Clean Hairline Dividers) */
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .telemetry-cell {
+      padding: 12px 20px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .telemetry-cell:last-child {
+      border-right: none;
+    }
+
+    .telemetry-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-hint);
+    }
+
+    .telemetry-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 6px;
+    }
+
+    .telemetry-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .ahi-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .ahi-lvl-1 { background: #DCFCE7; color: #15803D; border-color: #BBF7D0; }
+    .ahi-lvl-2 { background: #D1FAE5; color: #047857; border-color: #A7F3D0; }
+    .ahi-lvl-3 { background: #FEF3C7; color: #B45309; border-color: #FDE68A; }
+    .ahi-lvl-4 { background: #FFEDD5; color: #C2410C; border-color: #FED7AA; }
+    .ahi-lvl-5 { background: #FEE2E2; color: #B91C1C; border-color: #FECACA; }
+
+    .ahi-anomali-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #FEE2E2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .ahi-normal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .ahi-scale-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .ahi-scale-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+      background: #FFFFFF;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ahi-scale-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .ahi-scale-card.active {
+      border-color: var(--pln-blue);
+      box-shadow: 0 0 0 2px rgba(10, 88, 202, 0.12);
+      background: var(--pln-blue-tint);
+    }
+
+    .ahi-scale-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .ahi-scale-bobot {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-hint);
+      font-family: var(--mono);
+    }
+
+    .ahi-scale-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .ahi-scale-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .ahi-scale-flag {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+
+    .ahi-summary-banner {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      background: var(--surface-subtle);
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: center;
+    }
+
+    .ahi-summary-banner.is-anomali {
+      background: #FFF7ED;
+      border-color: #FDBA74;
+    }
+
+    .ahi-meta-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-left: 16px;
+      border-left: 1px solid var(--border);
+    }
+
+    .ahi-meta-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-hint);
+    }
+
+    .ahi-meta-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ahi-meta-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 900px) {
+      .ahi-scale-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .ahi-summary-banner {
+        grid-template-columns: 1fr;
+      }
+      .ahi-meta-cell {
+        padding-left: 0;
+        padding-top: 10px;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+
+    /* ================= TWO-COLUMN WORKSPACE ================= */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .main-column {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: sticky;
+      top: 76px;
+    }
+
+    /* ================= TABS ================= */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      padding: 0 12px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 12px 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      color: var(--pln-blue);
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 0;
+      height: 2px;
+      background: var(--pln-blue);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .tab-count {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-secondary);
+    }
+
+    .tab-btn.active .tab-count {
+      background: var(--pln-blue-light);
+      color: var(--pln-blue);
+    }
+
+    .tab-panel-shell {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+      padding: 20px 24px 24px;
+      margin-top: -16px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* ================= CARDS & SECTION HEADINGS ================= */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title svg {
+      width: 15px;
+      height: 15px;
+      color: var(--pln-blue);
+    }
+
+    .card-body {
+      padding: 16px 18px;
+    }
+
+    .section-block {
+      margin-bottom: 24px;
+    }
+
+    .section-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-heading h3 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .section-heading .section-sub {
+      font-size: 11.5px;
+      color: var(--text-hint);
+    }
+
+    /* ================= KEY-VALUE READ-ONLY GRID (Replaces Disabled Inputs!) ================= */
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px 20px;
+    }
+
+    .kv-grid.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .kv-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .kv-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-hint);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kv-value {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .kv-value.empty {
+      color: var(--text-hint);
+      font-weight: 400;
+      font-style: italic;
+    }
+
+    /* ================= NAMEPLATE HIGHLIGHTS ================= */
+    .nameplate-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .nameplate-box {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nameplate-box .np-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .nameplate-box .np-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nameplate-box .np-unit {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-hint);
+      margin-left: 2px;
+    }
+
+    /* ================= LIFECYCLE BAR ================= */
+    .lifecycle-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lifecycle-bar-track {
+      height: 7px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .lifecycle-bar-fill {
+      height: 100%;
+      background: var(--pln-blue);
+      border-radius: 999px;
+    }
+
+    .lifecycle-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    /* ================= LOCATION HIERARCHY STEPPER (Right Rail) ================= */
+    .hierarchy-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hierarchy-step {
+      display: flex;
+      gap: 12px;
+      position: relative;
+      padding-bottom: 14px;
+    }
+
+    .hierarchy-step:last-child {
+      padding-bottom: 0;
+    }
+
+    .hierarchy-step:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 11px;
+      top: 22px;
+      bottom: 0;
+      width: 1.5px;
+      background: var(--border);
+    }
+
+    .step-node {
+      width: 23px;
+      height: 23px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      z-index: 1;
+    }
+
+    .hierarchy-step:last-child .step-node {
+      background: var(--pln-blue);
+      border-color: var(--pln-blue);
+      color: #FFFFFF;
+    }
+
+    .step-content {
+      min-width: 0;
+      padding-top: 1px;
+    }
+
+    .step-level {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-hint);
+      line-height: 1.2;
+    }
+
+    .step-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: 1px;
+    }
+
+    .rail-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    .rail-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 5px 0;
+    }
+
+    .rail-meta-row .k {
+      color: var(--text-secondary);
+    }
+
+    .rail-meta-row .v {
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: right;
+    }
+
+    /* ================= TECHNICAL SPECS TOOLBAR & GROUPS ================= */
+    .spec-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .spec-search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 380px;
+    }
+
+    .spec-search-wrap svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--text-hint);
+      pointer-events: none;
+    }
+
+    .spec-search {
+      width: 100%;
+      height: 34px;
+      padding: 0 12px 0 34px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: #FFFFFF;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .spec-search:focus {
+      border-color: var(--pln-blue);
+    }
+
+    .toggle-code-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-code-label input {
+      accent-color: var(--pln-blue);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .spec-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .spec-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .spec-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .spec-pill.active {
+      background: var(--pln-blue);
+      border-color: var(--pln-blue);
+      color: #FFFFFF;
+    }
+
+    .spec-group {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .spec-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .spec-group-header {
+      background: var(--surface-subtle);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .spec-group-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+    }
+
+    .spec-group-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-hint);
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .spec-table td {
+      padding: 9px 14px;
+      border-bottom: 1px solid #F1F5F9;
+      vertical-align: middle;
+    }
+
+    .spec-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .spec-table tr:hover td {
+      background: #FAFBFD;
+    }
+
+    .spec-param-name {
+      font-weight: 500;
+      color: var(--text-secondary);
+      width: 44%;
+    }
+
+    .spec-sap-code {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--text-hint);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 500;
+    }
+
+    body.hide-sap-codes .spec-sap-code {
+      display: none;
+    }
+
+    .spec-param-val {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .spec-param-unit {
+      color: var(--text-hint);
+      font-weight: 500;
+      font-size: 12px;
+      margin-left: 4px;
+    }
+
+    /* ================= DATA TABLES (Aset Terhubung & Riwayat) ================= */
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    .data-table th {
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 9px 9px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 10px 9px;
+      border-bottom: 1px solid #F1F5F9;
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .empty-state svg {
+      width: 32px;
+      height: 32px;
+      color: var(--text-hint);
+      margin-bottom: 10px;
+    }
+
+    .empty-state h4 {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .empty-state p {
+      font-size: 12.5px;
+      color: var(--text-hint);
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    /* ================= DOCUMENTS LIST ================= */
+    .doc-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+    }
+
+    .doc-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .doc-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: var(--pln-blue-tint);
+      color: var(--pln-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .doc-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .doc-meta {
+      font-size: 11px;
+      color: var(--text-hint);
+    }
+
+    /* ================= SLIDE-OVER DRAWER (Riwayat Tanggal Awal Operasi) ================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 420px;
+      max-width: 92vw;
+      background: #FFFFFF;
+      z-index: 210;
+      box-shadow: -8px 0 30px rgba(15, 23, 42, 0.12);
+      transform: translateX(100%);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .drawer-body {
+      padding: 20px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    /* ================= UPLOAD MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      z-index: 220;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: #FFFFFF;
+      border-radius: var(--radius-md);
+      width: 100%;
+      max-width: 460px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.16);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 22px 16px;
+      text-align: center;
+      background: var(--surface-subtle);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone:hover {
+      border-color: var(--pln-blue);
+      background: var(--pln-blue-tint);
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-field input,
+    .form-field select {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus {
+      border-color: var(--pln-blue);
+    }
+
+    /* ================= TIMELINE & APPROVAL ================= */
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-left: 20px;
+      border-left: 2px solid var(--border);
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -5px;
+      top: 4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--pln-blue);
+    }
+
+    .timeline-date {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-hint);
+      font-family: var(--mono);
+    }
+
+    .timeline-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .timeline-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .approval-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .approval-pill.approved {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .approval-pill.pending {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid var(--warning-border);
+    }
+
+    /* ================= PROTOTYPE STATE SIMULATOR ================= */
+    .sim-fab {
+      position: fixed;
+      bottom: 20px;
+      left: 84px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: #0F172A;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+      z-index: 180;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .sim-fab:hover {
+      background: var(--pln-blue);
+      transform: translateY(-1px);
+    }
+
+    .sim-panel {
+      position: fixed;
+      bottom: 64px;
+      left: 84px;
+      width: 310px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16);
+      z-index: 180;
+      overflow: hidden;
+      display: none;
+    }
+
+    .sim-panel.open {
+      display: block;
+    }
+
+    .sim-panel-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sim-panel-header h4 {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .sim-presets {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .sim-list {
+      padding: 8px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sim-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid #F1F5F9;
+    }
+
+    .sim-row:last-child {
+      border-bottom: none;
+    }
+
+    .sim-row-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .sim-row-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-hint);
+    }
+
+    .sim-switch {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .sim-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .sim-slider {
+      position: absolute;
+      inset: 0;
+      background: #CBD5E1;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .sim-slider::before {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      left: 3px;
+      top: 3px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      transition: transform 0.15s ease;
+    }
+
+    .sim-switch input:checked + .sim-slider {
+      background: var(--pln-blue);
+    }
+
+    .sim-switch input:checked + .sim-slider::before {
+      transform: translateX(16px);
+    }
+
+    /* ================= TOAST ================= */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+      z-index: 300;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1120px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .side-column {
+        position: static;
+      }
+      .telemetry-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .telemetry-cell {
+        border-bottom: 1px solid var(--border);
+      }
+      .nameplate-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .content-wrap {
+        padding: 16px;
+      }
+      .kv-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .telemetry-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media print {
+      .sidebar, .header-banner, .topbar-actions, .spec-toolbar, .spec-pills, .btn, .sim-fab, .sim-panel {
+        display: none !important;
+      }
+      .main {
+        margin-left: 0;
+        width: 100%;
+      }
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <!-- SIDEBAR (Seragam dengan Mainpage.html) -->
+    <aside class="sidebar">
+      <a href="Mainpage.html" class="logo" title="PLN New PST">
+        <span>PLN</span>
+      </a>
+
+      <div class="sidebar-menu-wrapper" id="assetRegisterMenuWrapper">
+        <div class="nav-item active" title="New PST" onclick="toggleSidebarSubmenu(event)">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+            <path d="M12.5 10l-2.5 3.5h3l-1.5 4.5"></path>
+          </svg>
+        </div>
+
+        <div class="sidebar-flyout">
+          <div class="sidebar-flyout-header">
+            <span>New PST</span>
+            <span style="font-size: 9px; background:#eff6ff; color:#0A58CA; padding:1px 6px; border-radius:4px; font-weight:700;">6 Menu</span>
+          </div>
+          <a href="javascript:void(0)" class="sidebar-flyout-item" onclick="showToast('Menu Data Unit (Functloc)')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7v10c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3V7c0-2-1.5-3-3.5-3h-9C5.5 4 4 5 4 7z"></path><path d="M9 12h6M9 16h4"></path></svg>
+            <span>Data Unit (Functloc)</span>
+          </a>
+          <a href="javascript:void(0)" class="sidebar-flyout-item" onclick="showToast('Menu Master Aset')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+            <span>Master Aset</span>
+          </a>
+          <a href="../Master Level 5/master-unit-level-5.html" class="sidebar-flyout-item">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+            <span>Master Unit</span>
+          </a>
+          <a href="Mainpage.html" class="sidebar-flyout-item active">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+            <span>Asset Register</span>
+            <span class="badge-active"></span>
+          </a>
+          <a href="javascript:void(0)" class="sidebar-flyout-item" onclick="showToast('Menu Mapping Sirkit')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="18" r="3"></circle><circle cx="18" cy="6" r="3"></circle><path d="M8.5 7.5l7 7M9 6h6M18 9v6"></path></svg>
+            <span>Mapping Sirkit</span>
+          </a>
+          <a href="javascript:void(0)" class="sidebar-flyout-item" onclick="showToast('Menu Mutasi Asset')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+            <span>Mutasi Asset</span>
+          </a>
+        </div>
+      </div>
+
+      <a href="Mainpage.html" class="nav-item" title="Master Data">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+      </a>
+
+      <div class="sidebar-bottom">
+        <a href="../../hifi-notifikasi-web/notifikasi-center.html?module=new_pst" class="nav-item" title="Notifikasi NEW PST" style="position:relative;">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          <span style="position:absolute; top:6px; right:6px; width:7px; height:7px; background:#ef4444; border-radius:50%; border:1.5px solid rgba(10,30,60,0.96);"></span>
+        </a>
+        <div class="nav-item" title="User Profile">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <!-- UTILITY BANNER -->
+      <div class="header-banner">
+        <div class="header-banner-left">
+          <span class="env-dot"></span>
+          <span>Server Training</span>
+        </div>
+        <div class="header-banner-right">
+          <span>Contact us: helpdesk.pi@iconpln.co.id</span>
+          <span>|</span>
+          <span>Security Issue: soc@pln.co.id</span>
+        </div>
+      </div>
+
+      <!-- STICKY TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <a href="Mainpage.html" class="back-btn" title="Kembali ke Aset Register">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>
+          </a>
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="Mainpage.html">Aset Register</a>
+            <span>/</span>
+            <span class="current">Asset Profile</span>
+            <span>/</span>
+            <span class="mono" id="bcTechidentno" style="color:var(--text-secondary);">11774101201200000001</span>
+          </nav>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" onclick="openHistoryDrawer()">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            Riwayat Awal Operasi
+          </button>
+          <button class="btn btn-secondary" onclick="window.print()">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            Cetak
+          </button>
+          <button class="btn btn-primary" onclick="handleEditAsset()">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+            Ubah Data
+          </button>
+        </div>
+      </header>
+
+      <!-- CONTENT BODY -->
+      <div class="content-wrap">
+
+        <!-- ASSET PROFILE HERO HEADER -->
+        <section class="profile-header">
+          <div class="profile-header-top">
+            <div class="identity-block">
+              <div class="asset-photo-frame" id="assetPhotoFrame" onclick="openPhotoLightbox()" title="Klik untuk melihat galeri foto aset & nameplate">
+                <img id="heroAssetPhoto" src="assets/power-transformer-150kv.jpg" alt="Foto Aset" />
+                <div class="asset-photo-overlay">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"></path></svg>
+                  <span>Lihat</span>
+                </div>
+              </div>
+              <div class="identity-text">
+                <div class="kicker-row">
+                  <span class="kicker-label" id="heroJenis">POWER TRANSFORMER</span>
+                  <span class="kicker-sep">·</span>
+                  <span class="kicker-meta" id="heroPasangan">OUTDOOR</span>
+                  <span class="kicker-sep">·</span>
+                  <span class="kicker-meta" id="heroStandard">IEC 60076-SERIES</span>
+                </div>
+                <div class="asset-title-row">
+                  <h1 class="asset-title" id="heroTitle">SFZ-60000/150 — BAY TRAFO #1 150/22 KV</h1>
+                  <span class="status-pill operasi" id="heroStatusBadge">
+                    <span class="dot"></span>
+                    <span id="heroStatusText">Operasi</span>
+                  </span>
+                </div>
+                <div class="meta-chips">
+                  <div class="meta-chip">
+                    <span class="meta-chip-label">Techidentno</span>
+                    <button class="copy-trigger" onclick="copyTechidentno()" title="Salin Techidentno">
+                      <span id="heroTechidentno">11774101201200000001</span>
+                      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg>
+                    </button>
+                  </div>
+                  <div class="meta-chip">
+                    <span class="meta-chip-label">Merk</span>
+                    <span class="meta-chip-val" id="heroMerk">XD SAKTI INDONESIA</span>
+                  </div>
+                  <div class="meta-chip">
+                    <span class="meta-chip-label">Serial ID</span>
+                    <span class="meta-chip-val mono" id="heroSerial">2018SK031</span>
+                  </div>
+                  <div class="meta-chip">
+                    <span class="meta-chip-label">Phasa</span>
+                    <span class="meta-chip-val" id="heroPhasa">RST</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TELEMETRY STRIP -->
+          <div class="telemetry-strip">
+            <div class="telemetry-cell">
+              <span class="telemetry-label" id="kpiDayaLabel">Kapasitas Daya</span>
+              <div class="telemetry-value tabular" id="kpiDaya">60 MVA <span class="telemetry-sub">ONAN/ONAF</span></div>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label" id="kpiTeganganLabel">Tegangan Operasi</span>
+              <div class="telemetry-value tabular" id="kpiTegangan">150 / 22 kV <span class="telemetry-sub">YNyn0+d</span></div>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label">Lokasi Gardu Induk / Koridor</span>
+              <div class="telemetry-value" id="kpiLokasi">GI 150KV MATARAM <span class="telemetry-sub">/ BAY TRAFO #1 150/22 KV</span></div>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label">Usia Aset &amp; Operasi</span>
+              <div class="telemetry-value tabular" id="kpiUsia">7 Tahun <span class="telemetry-sub">Fabrikasi 2019</span></div>
+              <span class="telemetry-sub tabular" id="kpiUsiaOperasi">Usia Operasi: Belum tercatat</span>
+            </div>
+            <div class="telemetry-cell" style="cursor:pointer;" onclick="switchTabByName('ahi')" title="Klik untuk melihat detail & skala AHI">
+              <span class="telemetry-label">Kondisi AHI (Skor AHI 2023)</span>
+              <div class="telemetry-value">
+                <span class="ahi-badge ahi-lvl-1" id="kpiAhiBadge">1 · Very Good</span>
+                <span class="telemetry-sub" id="kpiAhiDate">Update 01 Des 2026</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TWO-COLUMN WORKSPACE -->
+        <div class="workspace-grid">
+          <!-- LEFT: MAIN TABBED CONTENT -->
+          <div class="main-column">
+            <div class="tab-bar" role="tablist">
+              <button class="tab-btn active" role="tab" aria-selected="true" data-tab="ringkasan" onclick="switchTab('ringkasan', this)">
+                Informasi Umum
+              </button>
+              <button class="tab-btn" role="tab" aria-selected="false" data-tab="ahi" onclick="switchTab('ahi', this)">
+                Kesehatan AHI
+                <span class="tab-count" id="ahiTabBadge">1</span>
+              </button>
+              <button class="tab-btn" role="tab" aria-selected="false" data-tab="spesifikasi" onclick="switchTab('spesifikasi', this)">
+                Spesifikasi
+                <span class="tab-count" id="specTotalBadge">56</span>
+              </button>
+              <button class="tab-btn" role="tab" aria-selected="false" data-tab="terhubung" onclick="switchTab('terhubung', this)">
+                Aset Terhubung
+                <span class="tab-count" id="linkedTotalBadge">0</span>
+              </button>
+              <button class="tab-btn" role="tab" aria-selected="false" data-tab="riwayat" onclick="switchTab('riwayat', this)">
+                Riwayat &amp; Dokumen
+                <span class="tab-count" id="docTotalBadge">0</span>
+              </button>
+              <button class="tab-btn" role="tab" aria-selected="false" data-tab="approval" onclick="switchTab('approval', this)">
+                Approval
+                <span class="tab-count" id="approvalTotalBadge">0</span>
+              </button>
+            </div>
+
+            <div class="tab-panel-shell">
+              <!-- TAB 1: INFORMASI UMUM ASET -->
+              <div class="tab-panel active" id="panel-ringkasan">
+                <!-- Identitas Aset -->
+                <div class="section-block">
+                  <div class="section-heading">
+                    <h3>Identitas Aset</h3>
+                    <span class="section-sub">Informasi umum register New PST</span>
+                  </div>
+                  <div class="kv-grid" id="identityKvGrid"></div>
+                </div>
+
+                <!-- Parameter Utama Nameplate -->
+                <div class="section-block">
+                  <div class="section-heading">
+                    <h3>Parameter Utama Nameplate</h3>
+                    <button class="btn btn-ghost btn-sm" id="viewAllSpecsBtn" onclick="switchTabByName('spesifikasi')" style="color:var(--pln-blue);">
+                      Lihat seluruh 56 spesifikasi →
+                    </button>
+                  </div>
+                  <div class="nameplate-grid" id="nameplateGrid"></div>
+                </div>
+
+                <!-- Usia & Siklus Hidup -->
+                <div class="section-block">
+                  <div class="section-heading">
+                    <h3>Usia &amp; Siklus Operasi</h3>
+                    <button class="btn btn-secondary btn-sm" onclick="openHistoryDrawer()">
+                      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                      Riwayat Tanggal Awal Operasi
+                    </button>
+                  </div>
+                  <div class="lifecycle-box">
+                    <div class="kv-grid" id="ageKvGrid" style="margin-bottom:4px;"></div>
+                    <div>
+                      <div class="lifecycle-bar-track">
+                        <div class="lifecycle-bar-fill" id="ageBarFill" style="width: 23%;"></div>
+                      </div>
+                      <div class="lifecycle-legend" style="margin-top:6px;">
+                        <span id="ageBarStart">Fabrikasi: 2019</span>
+                        <span id="ageBarMid" style="font-weight:600; color:var(--text-primary);">Usia Aset 7 / 30 Tahun (Estimasi Umur Teknis)</span>
+                        <span id="ageBarEnd">Target 2049</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 1B: KESEHATAN AHI (OLAP PI m_health_index & m_health_index_detail) -->
+              <div class="tab-panel" id="panel-ahi">
+                <!-- Status AHI Aktif + Tanggal Perubahan & Terakhir Update -->
+                <div class="section-block">
+                  <div class="section-heading">
+                    <h3>Status Asset Health Index (AHI)</h3>
+                    <span class="section-sub">Master: <strong style="color:var(--text-primary);">Skor AHI 2023</strong> (<span class="mono">m_health_index</span> · AKTIF)</span>
+                  </div>
+                  <div class="ahi-summary-banner" id="ahiSummaryBanner">
+                    <div>
+                      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                        <span class="ahi-badge ahi-lvl-1" id="ahiMainBadge" style="font-size:13px; padding:4px 10px;">Bobot 1 · Very Good</span>
+                        <span class="ahi-normal-pill" id="ahiAnomaliBadge">Normal</span>
+                      </div>
+                      <div style="font-size:12px; color:var(--text-secondary);" id="ahiSourceLine">
+                        Sumber: <strong>Power Inspect (OLAP PI)</strong> · ID Inspeksi <span class="mono" id="ahiInspeksiId">INS-2026-08421</span>
+                      </div>
+                    </div>
+                    <div class="ahi-meta-cell">
+                      <span class="ahi-meta-label">Tanggal Perubahan AHI</span>
+                      <span class="ahi-meta-val" id="ahiChangedDate">14 Okt 2026, 09:42</span>
+                      <span class="ahi-meta-sub" id="ahiChangedNote">Perubahan terakhir: Good → Very Good</span>
+                    </div>
+                    <div class="ahi-meta-cell">
+                      <span class="ahi-meta-label">Tanggal Terakhir Update</span>
+                      <span class="ahi-meta-val" id="ahiUpdatedDate">01 Des 2026, 08:15</span>
+                      <span class="ahi-meta-sub" id="ahiUpdatedNote">Sinkronisasi berkala OLAP PI</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Opsi Skala m_health_index_detail -->
+                <div class="section-block">
+                  <div class="section-heading">
+                    <h3>Opsi Skala Health Index (<span class="mono" style="font-size:11.5px;">m_health_index_detail</span>)</h3>
+                    <span class="section-sub">Klik level untuk melihat/simulasi status AHI seperti di Power Inspect</span>
+                  </div>
+                  <div class="ahi-scale-grid" id="ahiScaleGrid"></div>
+                </div>
+
+                <!-- Breakdown Parameter AHI (t_assets_register_ahi) -->
+                <div class="section-block">
+                  <div class="section-heading">
+                    <h3>Kontribusi Sub-Sistem &amp; Parameter (<span class="mono" style="font-size:11.5px;">t_assets_register_ahi</span>)</h3>
+                    <span class="section-sub">Bobot tertinggi menentukan skor AHI aset</span>
+                  </div>
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Sub-Sistem</th>
+                          <th>Parameter Inspeksi</th>
+                          <th>Health Index</th>
+                          <th>Bobot</th>
+                          <th>Nilai WF</th>
+                          <th>Completeness</th>
+                          <th>Timeliness</th>
+                        </tr>
+                      </thead>
+                      <tbody id="ahiParamsBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Riwayat Perubahan AHI (h_ahi_header) -->
+                <div class="section-block">
+                  <div class="section-heading">
+                    <h3>Riwayat Perubahan AHI (<span class="mono" style="font-size:11.5px;">h_ahi_header</span>)</h3>
+                    <span class="section-sub">Jejak transisi level &amp; tanggal update</span>
+                  </div>
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Tgl Perubahan AHI</th>
+                          <th>Tgl Terakhir Update</th>
+                          <th>Status AHI</th>
+                          <th>Bobot</th>
+                          <th>Versi</th>
+                          <th>Sumber</th>
+                        </tr>
+                      </thead>
+                      <tbody id="ahiHistoryBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 2: SPESIFIKASI TEKNIS (FLAT DINAMIS + LIVE SEARCH) -->
+              <div class="tab-panel" id="panel-spesifikasi">
+                <div class="spec-toolbar">
+                  <div class="spec-search-wrap">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+                    <input type="text" class="spec-search" id="specSearchInput" placeholder="Cari parameter, kode (mis. IMPDNS, BIL), atau nilai..." oninput="renderSpecifications()" />
+                  </div>
+                  <div style="display:flex; align-items:center; gap:14px;">
+                    <span id="specResultCount" style="font-size:12px; color:var(--text-hint); font-weight:500;"></span>
+                    <label class="toggle-code-label">
+                      <input type="checkbox" id="toggleSapCodes" checked onchange="toggleSapCodeVisibility(this.checked)" />
+                      Tampilkan kode SAP/DB
+                    </label>
+                  </div>
+                </div>
+
+                <div id="specGroupsContainer"></div>
+              </div>
+
+              <!-- TAB 3: ASET TERHUBUNG -->
+              <div class="tab-panel" id="panel-terhubung">
+                <div class="section-heading">
+                  <h3>Daftar Aset Terhubung pada Bay</h3>
+                  <span class="section-sub" id="linkedSubLabel">Relasi parent-child &amp; bay yang sama</span>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>No.</th>
+                        <th>Techidentno</th>
+                        <th>Jenis Aset</th>
+                        <th>Merk</th>
+                        <th>Tipe</th>
+                        <th>Tahun Buat</th>
+                        <th>Serial ID</th>
+                        <th>Status Aset</th>
+                      </tr>
+                    </thead>
+                    <tbody id="linkedAssetsBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- TAB 4: RIWAYAT & DOKUMEN -->
+              <div class="tab-panel" id="panel-riwayat">
+                <div class="section-block">
+                  <div class="section-heading">
+                    <h3>Dokumen &amp; Lampiran Aset</h3>
+                    <span class="section-sub">Mode lihat saja — kelola lampiran melalui menu Ubah Data</span>
+                  </div>
+                  <div id="documentsContainer"></div>
+                </div>
+
+                <div class="section-block">
+                  <div class="section-heading">
+                    <h3>Riwayat Perubahan Data (Audit Trail)</h3>
+                    <span class="section-sub">Log pembaruan atribut aset</span>
+                  </div>
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Waktu</th>
+                          <th>Aktivitas</th>
+                          <th>Field Diubah</th>
+                          <th>Oleh</th>
+                          <th>Keterangan</th>
+                        </tr>
+                      </thead>
+                      <tbody id="historyDataBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 5: HISTORY APPROVAL -->
+              <div class="tab-panel" id="panel-approval">
+                <div class="section-heading">
+                  <h3>History Approval Perubahan Aset</h3>
+                  <span class="section-sub">Alur verifikasi pengajuan &amp; mutasi</span>
+                </div>
+                <div id="approvalContainer"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT RAIL: STICKY LOCATION HIERARCHY & QUICK DOCS -->
+          <aside class="side-column">
+            <!-- HIERARKI LOKASI -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">
+                  <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                  Hierarki Lokasi Aset
+                </div>
+                <span style="font-size:11px; color:var(--text-hint); font-weight:600;">5 Level</span>
+              </div>
+              <div class="card-body">
+                <div class="hierarchy-list" id="locationHierarchy"></div>
+                <div class="rail-divider"></div>
+                <div class="rail-meta-row">
+                  <span class="k">Penempatan</span>
+                  <span class="v" id="railPenempatan">GI 150KV MATARAM</span>
+                </div>
+                <div class="rail-meta-row">
+                  <span class="k">Kepemilikan</span>
+                  <span class="v" id="railKepemilikan" style="color:var(--text-hint); font-weight:400; font-style:italic;">Belum diisi</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- RINGKASAN AHI (Right Rail) -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">
+                  <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+                  Kesehatan AHI
+                </div>
+                <button class="btn btn-ghost btn-sm" onclick="switchTabByName('ahi')" style="color:var(--pln-blue);">Detail →</button>
+              </div>
+              <div class="card-body">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+                  <span class="ahi-badge ahi-lvl-1" id="railAhiBadge">1 · Very Good</span>
+                  <span class="ahi-normal-pill" id="railAhiAnomali">Normal</span>
+                </div>
+                <div class="rail-meta-row">
+                  <span class="k">Skema Master</span>
+                  <span class="v">Skor AHI 2023</span>
+                </div>
+                <div class="rail-meta-row">
+                  <span class="k">Tgl Perubahan AHI</span>
+                  <span class="v tabular" id="railAhiChanged">14 Okt 2026</span>
+                </div>
+                <div class="rail-meta-row">
+                  <span class="k">Terakhir Update</span>
+                  <span class="v tabular" id="railAhiUpdated">01 Des 2026, 08:15</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- SLIDE-OVER DRAWER: RIWAYAT TANGGAL AWAL OPERASI -->
+  <div class="drawer-backdrop" id="historyDrawerBackdrop" onclick="closeHistoryDrawer()"></div>
+  <aside class="drawer" id="historyDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h3>Riwayat Tanggal Awal Operasi</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeHistoryDrawer()" aria-label="Tutup">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="historyDrawerBody">
+      <div class="empty-state" style="padding:48px 16px;">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        <h4>Tidak ada data riwayat</h4>
+        <p>Belum ada catatan perubahan Tanggal Awal Operasi untuk aset <span class="mono" id="drawerTechId">11774101201200000001</span>.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- LIGHTBOX CAROUSEL FOTO ASET & NAMEPLATE -->
+  <div class="modal-backdrop" id="photoLightboxModal" onclick="if(event.target===this) closePhotoLightbox()">
+    <div class="lightbox-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 id="lightboxTitle" style="font-size:14.5px;">Galeri Foto Aset</h3>
+          <div id="lightboxSubtitle" style="font-size:11.5px; color:var(--text-hint); margin-top:2px;"></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closePhotoLightbox()" aria-label="Tutup">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="lightbox-toolbar">
+        <div class="lightbox-tabs" id="lightboxTypeTabs"></div>
+        <span style="font-size:11.5px; color:var(--text-hint);">Gunakan panah ← / → untuk berpindah foto</span>
+      </div>
+      <div class="lightbox-stage">
+        <span class="carousel-badge-type" id="carouselTypeBadge">Foto Aset</span>
+        <span class="carousel-badge-counter" id="carouselCounter">1 / 2</span>
+        <button class="carousel-nav prev" id="carouselPrevBtn" onclick="stepCarousel(-1)" aria-label="Foto sebelumnya">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <img id="lightboxImg" src="assets/power-transformer-150kv.jpg" alt="Pratinjau Foto Aset" />
+        <button class="carousel-nav next" id="carouselNextBtn" onclick="stepCarousel(1)" aria-label="Foto berikutnya">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+      <div class="carousel-thumbs" id="carouselThumbs"></div>
+      <div class="modal-footer" style="justify-content:space-between; align-items:center;">
+        <span id="lightboxMeta" style="font-size:11.5px; color:var(--text-secondary);"></span>
+        <button class="btn btn-primary" onclick="closePhotoLightbox()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROTOTYPE STATE SIMULATOR -->
+  <button type="button" class="sim-fab" id="simFabBtn" onclick="toggleSimPanel()">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"></path></svg>
+    <span>Simulasi State</span>
+  </button>
+
+  <div class="sim-panel" id="simPanel">
+    <div class="sim-panel-header">
+      <h4>Simulasi State Data (HiFi)</h4>
+      <button class="btn btn-ghost btn-sm" onclick="toggleSimPanel()" aria-label="Tutup">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="sim-presets">
+      <button type="button" class="btn btn-primary btn-sm" onclick="setAllSimStates(true)">Semua Ada Data</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="setAllSimStates(false)">Semua Kosong</button>
+    </div>
+    <div class="sim-list">
+      <div class="sim-row">
+        <div class="sim-row-label">
+          <span>1. Riwayat Awal Operasi</span>
+          <span class="sim-row-sub" id="simStatusOpHistory">Kosong (Empty State)</span>
+        </div>
+        <label class="sim-switch">
+          <input type="checkbox" id="simToggleOpHistory" onchange="toggleSimState('opHistory', this.checked)" />
+          <span class="sim-slider"></span>
+        </label>
+      </div>
+      <div class="sim-row">
+        <div class="sim-row-label">
+          <span>2. Usia Operasi Aset</span>
+          <span class="sim-row-sub" id="simStatusUsiaOperasi">Kosong (Belum tercatat)</span>
+        </div>
+        <label class="sim-switch">
+          <input type="checkbox" id="simToggleUsiaOperasi" onchange="toggleSimState('usiaOperasi', this.checked)" />
+          <span class="sim-slider"></span>
+        </label>
+      </div>
+      <div class="sim-row">
+        <div class="sim-row-label">
+          <span>3. Aset Terhubung</span>
+          <span class="sim-row-sub" id="simStatusLinked">Kosong (0 aset)</span>
+        </div>
+        <label class="sim-switch">
+          <input type="checkbox" id="simToggleLinked" onchange="toggleSimState('linked', this.checked)" />
+          <span class="sim-slider"></span>
+        </label>
+      </div>
+      <div class="sim-row">
+        <div class="sim-row-label">
+          <span>4. Riwayat &amp; Dokumen</span>
+          <span class="sim-row-sub" id="simStatusDocsHistory">Kosong (0 dokumen)</span>
+        </div>
+        <label class="sim-switch">
+          <input type="checkbox" id="simToggleDocsHistory" onchange="toggleSimState('docsHistory', this.checked)" />
+          <span class="sim-slider"></span>
+        </label>
+      </div>
+      <div class="sim-row">
+        <div class="sim-row-label">
+          <span>5. History Approval</span>
+          <span class="sim-row-sub" id="simStatusApproval">Kosong (0 approval)</span>
+        </div>
+        <label class="sim-switch">
+          <input type="checkbox" id="simToggleApproval" onchange="toggleSimState('approval', this.checked)" />
+          <span class="sim-slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ================= MASTER AHI (Exact OLAP PI sigatra_dbprod: m_health_index & m_health_index_detail) =================
+    const M_HEALTH_INDEX = {
+      id: '9d96ccf1-bfc6-4ef9-a1fb-691c415157ae',
+      nama: 'Skor AHI 2023',
+      status: 'AKTIF',
+      details: [
+        { id: 'cc154591-572b-4f20-8663-d7f44bb3d7e9', pkey: '9d96ccf1-bfc6-4ef9-a1fb-691c415157ae&1', bobot: 1, anomali: false, keterangan: 'Very Good', dotColor: '#16A34A' },
+        { id: '354bb304-ac0c-460f-b375-cc5287da55fc', pkey: '9d96ccf1-bfc6-4ef9-a1fb-691c415157ae&2', bobot: 2, anomali: false, keterangan: 'Good', dotColor: '#059669' },
+        { id: '23a0a837-a9d6-4f72-854f-27bd0179c375', pkey: '9d96ccf1-bfc6-4ef9-a1fb-691c415157ae&3', bobot: 3, anomali: false, keterangan: 'Fair', dotColor: '#D97706' },
+        { id: 'cc756ff2-ba3a-462e-a5f2-e4c03b2c8d2a', pkey: '9d96ccf1-bfc6-4ef9-a1fb-691c415157ae&4', bobot: 4, anomali: true, keterangan: 'Poor', dotColor: '#EA580C' },
+        { id: 'b64a964a-5eab-42d4-89fa-ecc36373690c', pkey: '9d96ccf1-bfc6-4ef9-a1fb-691c415157ae&5', bobot: 5, anomali: true, keterangan: 'Critical', dotColor: '#DC2626' }
+      ]
+    };
+
+    function getAhiMeta(bobot) {
+      return M_HEALTH_INDEX.details.find(d => d.bobot === bobot) || M_HEALTH_INDEX.details[0];
+    }
+
+    // ================= DATASET (Synced with Live New PST 10.1.48.26:7759 + Mainpage.html) =================
+    const ASSETS_DB = {
+      '11774101201200000001': {
+        techidentno: '11774101201200000001',
+        nia: '',
+        jenisAset: 'Power Transformer',
+        merk: 'XD SAKTI INDONESIA',
+        tipeAset: 'SFZ-60000/150',
+        status: 'Operasi',
+        phasa: 'RST',
+        serialId: '2018SK031',
+        negaraBuatan: 'INDONESIA',
+        pasangan: 'OUTDOOR',
+        standard: 'IEC 60076-SERIES',
+        photos: [
+          {
+            type: 'Foto Aset',
+            src: 'assets/power-transformer-150kv.jpg',
+            caption: 'Foto unit Power Transformer 150kV di Bay Trafo #1 GI 150kV Mataram · 14 Okt 2026'
+          },
+          {
+            type: 'Nameplate',
+            src: 'assets/power-transformer-nameplate.jpg',
+            caption: 'Foto Nameplate SFZ-60000/150 (60 MVA, 150/22 kV, IEC 60076) · 14 Okt 2026'
+          }
+        ],
+        lokasi: [
+          { level: 'Unit Level 1', value: 'UIW NTB' },
+          { level: 'Unit Level 2', value: 'UPT MATARAM' },
+          { level: 'Unit Level 3', value: 'ULTG LOMBOK BARAT' },
+          { level: 'Unit Level 4', value: 'GI 150KV MATARAM' },
+          { level: 'Unit Level 5', value: 'BAY TRAFO #1 150/22 KV' }
+        ],
+        penempatan: 'GI 150KV MATARAM',
+        kepemilikan: '',
+        usia: {
+          tglAwalOperasi: '',
+          tglAkhirOperasi: '',
+          tahunDibuat: 2019,
+          usiaOperasi: '',
+          usiaAset: 7,
+          estimasiUmurTeknis: 30
+        },
+        kpi: {
+          daya: '60 MVA',
+          cooling: 'ONAN/ONAF',
+          tegangan: '150 / 22 kV',
+          vector: 'YNyn0+d'
+        },
+        ahi: {
+          bobot: 1,
+          idInspeksi: 'INS-PI-2026-08421',
+          sumber: 'Power Inspect (OLAP PI)',
+          versi: 'Skor AHI 2023 (v3)',
+          tanggalPerubahan: '14 Okt 2026, 09:42',
+          tanggalPerubahanShort: '14 Okt 2026',
+          catatanPerubahan: 'Perubahan terakhir: Good → Very Good',
+          tanggalUpdate: '01 Des 2026, 08:15',
+          catatanUpdate: 'Sinkronisasi berkala OLAP PI',
+          params: [
+            { subSistem: 'Insulasi Minyak & Kertas', parameter: 'DGA (Dissolved Gas Analysis)', bobot: 1, nilaiWf: 0.95, completeness: '100%', timeliness: '100%' },
+            { subSistem: 'Insulasi Minyak & Kertas', parameter: 'Kualitas Minyak (BDV & Kadar Air)', bobot: 1, nilaiWf: 0.92, completeness: '100%', timeliness: '100%' },
+            { subSistem: 'Bushing Primer & Sekunder', parameter: 'Tan Delta & Kapasitansi Bushing', bobot: 1, nilaiWf: 0.90, completeness: '100%', timeliness: '95%' },
+            { subSistem: 'OLTC (On-Load Tap Changer)', parameter: 'Inspeksi Mekanik & Minyak Diverter', bobot: 1, nilaiWf: 0.88, completeness: '100%', timeliness: '100%' },
+            { subSistem: 'Sistem Pendingin', parameter: 'Thermovisi & Fungsi Kipas ONAF', bobot: 1, nilaiWf: 0.96, completeness: '100%', timeliness: '100%' }
+          ],
+          history: [
+            { tglPerubahan: '14 Okt 2026, 09:42', tglUpdate: '01 Des 2026, 08:15', bobot: 1, versi: 'v3', sumber: 'Power Inspect' },
+            { tglPerubahan: '18 Apr 2026, 14:10', tglUpdate: '12 Okt 2026, 16:00', bobot: 2, versi: 'v3', sumber: 'Power Inspect' },
+            { tglPerubahan: '05 Nov 2025, 11:25', tglUpdate: '15 Apr 2026, 10:30', bobot: 2, versi: 'v3', sumber: 'Power Inspect' }
+          ]
+        },
+        nameplate: [
+          { label: 'Daya Terpasang', val: '60', unit: 'MVA' },
+          { label: 'Tegangan Operasi', val: '150/20', unit: 'kV' },
+          { label: 'Impedansi', val: '11.91', unit: '%' },
+          { label: 'Vector Group', val: 'YNyn0+d', unit: '' },
+          { label: 'Sistem Pendinginan', val: 'ONAN/ONAF', unit: '' },
+          { label: 'BIL Primer', val: '650', unit: 'kV' },
+          { label: 'Kelas Isolasi', val: 'Kelas A', unit: '' },
+          { label: 'Berat Total', val: '103', unit: 'ton' }
+        ],
+        specs: [
+          // Rating Listrik & Daya (18)
+          { group: 'Rating Listrik & Daya', code: 'DAYA', label: 'Daya Nominal (Rating 1)', value: '60', unit: 'MVA' },
+          { group: 'Rating Listrik & Daya', code: 'DAYA2', label: 'Daya Nominal (Rating 2)', value: '60', unit: 'MVA' },
+          { group: 'Rating Listrik & Daya', code: 'DAYA3', label: 'Daya Nominal (Rating 3)', value: '60', unit: 'MVA' },
+          { group: 'Rating Listrik & Daya', code: 'DAYA_TER', label: 'Daya Tersier', value: '20', unit: 'MVA' },
+          { group: 'Rating Listrik & Daya', code: 'TEG_OPRS', label: 'Tegangan Sistem Operasi', value: '150', unit: 'kV' },
+          { group: 'Rating Listrik & Daya', code: 'TEG_OPERASI', label: 'Rasio Tegangan Operasi', value: '150/20', unit: 'kV' },
+          { group: 'Rating Listrik & Daya', code: 'TEG_PRIM_RATED', label: 'Tegangan Rated Primer', value: '150', unit: 'kV' },
+          { group: 'Rating Listrik & Daya', code: 'TEG_SEC_RATED', label: 'Tegangan Rated Sekunder', value: '22', unit: 'kV' },
+          { group: 'Rating Listrik & Daya', code: 'TEG_TER_RATED', label: 'Tegangan Rated Tersier', value: '10', unit: 'kV' },
+          { group: 'Rating Listrik & Daya', code: 'TEG_PRIM_MAX', label: 'Tegangan Maksimum Primer', value: '170', unit: 'kV' },
+          { group: 'Rating Listrik & Daya', code: 'TEG_SEC_MAX', label: 'Tegangan Maksimum Sekunder', value: '24', unit: 'kV' },
+          { group: 'Rating Listrik & Daya', code: 'TEG_TER_MAX', label: 'Tegangan Maksimum Tersier', value: '12', unit: 'kV' },
+          { group: 'Rating Listrik & Daya', code: 'ARUS_PRIM', label: 'Arus Nominal Primer', value: '231', unit: 'A' },
+          { group: 'Rating Listrik & Daya', code: 'ARUS_SEC', label: 'Arus Nominal Sekunder', value: '2', unit: 'A' },
+          { group: 'Rating Listrik & Daya', code: 'ARUS_TER', label: 'Arus Nominal Tersier', value: '1154.7', unit: 'A' },
+          { group: 'Rating Listrik & Daya', code: 'IMPDNS', label: 'Impedansi Hubung Singkat', value: '11.91', unit: '%' },
+          { group: 'Rating Listrik & Daya', code: 'VECTOR', label: 'Vector Group', value: 'YNyn0+d', unit: '' },
+          { group: 'Rating Listrik & Daya', code: 'WAKTU_SC', label: 'Ketahanan Waktu Hubung Singkat', value: '2', unit: 'detik' },
+
+          // Isolasi & Ketahanan Tegangan (9)
+          { group: 'Isolasi & Ketahanan', code: 'BIL', label: 'Basic Insulation Level (Primer)', value: '650', unit: 'kV' },
+          { group: 'Isolasi & Ketahanan', code: 'BIL_SEC', label: 'Basic Insulation Level (Sekunder)', value: '125', unit: 'kV' },
+          { group: 'Isolasi & Ketahanan', code: 'BIL_TER', label: 'Basic Insulation Level (Tersier)', value: '75', unit: 'kV' },
+          { group: 'Isolasi & Ketahanan', code: 'SIL', label: 'Switching Impulse Level', value: '8888', unit: 'kV' },
+          { group: 'Isolasi & Ketahanan', code: 'PFWV', label: 'Power Frequency Withstand (Primer)', value: '275', unit: 'kV' },
+          { group: 'Isolasi & Ketahanan', code: 'PFW_SEC', label: 'Power Frequency Withstand (Sekunder)', value: '50', unit: 'kV' },
+          { group: 'Isolasi & Ketahanan', code: 'PFW_TER', label: 'Power Frequency Withstand (Tersier)', value: '28', unit: 'kV' },
+          { group: 'Isolasi & Ketahanan', code: 'KLS_ISO', label: 'Kelas Isolasi', value: 'A', unit: '' },
+          { group: 'Isolasi & Ketahanan', code: 'JNS_ISO_KERTAS', label: 'Jenis Isolasi Kertas', value: 'THERMALLY UPGRADED PAPER', unit: '' },
+
+          // Pendinginan, Suhu & Minyak (10)
+          { group: 'Pendinginan & Minyak', code: 'COOLING', label: 'Tipe Sistem Pendinginan', value: 'ONAN/ONAF', unit: '' },
+          { group: 'Pendinginan & Minyak', code: 'JML_KIPS', label: 'Jumlah Kipas Pendingin', value: '4', unit: 'unit' },
+          { group: 'Pendinginan & Minyak', code: 'JML_GROUP_KIPAS', label: 'Jumlah Grup Kipas', value: '4', unit: 'grup' },
+          { group: 'Pendinginan & Minyak', code: 'JML_COOLING_PUMP', label: 'Jumlah Pompa Pendingin', value: '10', unit: 'unit' },
+          { group: 'Pendinginan & Minyak', code: 'SUHU', label: 'Suhu Lingkungan Referensi', value: '30', unit: '°C' },
+          { group: 'Pendinginan & Minyak', code: 'SUHU_NAIK_W', label: 'Kenaikan Suhu Belitan (Winding)', value: '55', unit: '°C' },
+          { group: 'Pendinginan & Minyak', code: 'SUHU_NAIK_O', label: 'Kenaikan Suhu Minyak (Top Oil)', value: '50', unit: '°C' },
+          { group: 'Pendinginan & Minyak', code: 'JNS_MINYAK', label: 'Jenis Minyak Isolasi', value: 'NAPHTHENIC', unit: '' },
+          { group: 'Pendinginan & Minyak', code: 'TIPE_MINYAK', label: 'Tipe Inhibisi Minyak', value: 'UNINHIBITED', unit: '' },
+          { group: 'Pendinginan & Minyak', code: 'JENIS_KONSV', label: 'Jenis Konservator', value: 'CLOSE BREATHER WITH RUBBER BAG', unit: '' },
+
+          // Tap Changer (5)
+          { group: 'Tap Changer (OLTC)', code: 'JML_TAP', label: 'Jumlah Posisi Tap', value: '17', unit: 'tap' },
+          { group: 'Tap Changer (OLTC)', code: 'DELTA_TEG_TAP', label: 'Step Tegangan per Tap', value: '2', unit: '%' },
+          { group: 'Tap Changer (OLTC)', code: 'TEG_TAP_BAWAH', label: 'Tegangan Tap Minimum', value: '139', unit: 'kV' },
+          { group: 'Tap Changer (OLTC)', code: 'TEG_TAP_NORMAL', label: 'Tegangan Tap Nominal', value: '150', unit: 'kV' },
+          { group: 'Tap Changer (OLTC)', code: 'TEG_TAP_ATAS', label: 'Tegangan Tap Maksimum', value: '169', unit: 'kV' },
+
+          // Dimensi & Berat (9)
+          { group: 'Dimensi & Berat', code: 'PANJANG', label: 'Panjang Total', value: '510', unit: 'cm' },
+          { group: 'Dimensi & Berat', code: 'LEBAR', label: 'Lebar Total', value: '300', unit: 'cm' },
+          { group: 'Dimensi & Berat', code: 'TINGGI', label: 'Tinggi Total', value: '310', unit: 'cm' },
+          { group: 'Dimensi & Berat', code: 'BRT_MINYAK', label: 'Berat Minyak', value: '20', unit: 'ton' },
+          { group: 'Dimensi & Berat', code: 'BRT_INTI_BLTN', label: 'Berat Inti & Belitan', value: '58', unit: 'ton' },
+          { group: 'Dimensi & Berat', code: 'BRT_MAIN_FITTING', label: 'Berat Main Tank & Fitting', value: '13', unit: 'ton' },
+          { group: 'Dimensi & Berat', code: 'BRT_TOT', label: 'Berat Total', value: '103', unit: 'ton' },
+          { group: 'Dimensi & Berat', code: 'JRK_RODA', label: 'Jarak Antar Roda', value: '10', unit: 'cm' },
+          { group: 'Dimensi & Berat', code: 'JRK_AS', label: 'Jarak Antar As Roda', value: '10', unit: 'cm' },
+
+          // Konstruksi & Metadata (5)
+          { group: 'Konstruksi & Metadata', code: 'JENIS', label: 'Kategori Peralatan', value: 'TRAFO DAYA', unit: '' },
+          { group: 'Konstruksi & Metadata', code: 'PASANGAN', label: 'Tipe Pasangan', value: 'OUTDOOR', unit: '' },
+          { group: 'Konstruksi & Metadata', code: 'STANDARD', label: 'Standar Acuan', value: 'IEC 60076-SERIES', unit: '' },
+          { group: 'Konstruksi & Metadata', code: 'CONS_TYPE', label: 'Construction Type (SAP)', value: '000000000001020072', unit: '' },
+          { group: 'Konstruksi & Metadata', code: 'FLAG', label: 'Flag Migrasi / Sistem', value: '2', unit: '' }
+        ],
+        linkedAssets: [],
+        documents: [],
+        history: []
+      },
+
+      'TECH-2026-001': {
+        techidentno: 'TECH-2026-001',
+        nia: 'NIA-889021',
+        jenisAset: 'Air Bushing',
+        merk: 'A-EBERLE',
+        tipeAset: 'Test Type',
+        status: 'Operasi',
+        phasa: 'R',
+        serialId: 'SN-99812',
+        negaraBuatan: 'GERMANY',
+        pasangan: 'OUTDOOR',
+        standard: 'IEC 60137',
+        lokasi: [
+          { level: 'Unit Level 1', value: 'UIT JBB' },
+          { level: 'Unit Level 2', value: 'UPT CAWANG' },
+          { level: 'Unit Level 3', value: 'ULTG CAWANG' },
+          { level: 'Unit Level 4', value: 'GI CAWANG 150KV' },
+          { level: 'Unit Level 5', value: 'BAY TRAFO 1' }
+        ],
+        penempatan: 'GI CAWANG 150KV',
+        kepemilikan: 'PT PLN (Persero)',
+        usia: {
+          tglAwalOperasi: '2021-06-15',
+          tglAkhirOperasi: '',
+          tahunDibuat: 2021,
+          usiaOperasi: 5,
+          usiaAset: 5,
+          estimasiUmurTeknis: 25
+        },
+        kpi: {
+          dayaLabel: 'Tegangan Nominal',
+          daya: '150 kV',
+          cooling: 'OIP Bushing',
+          teganganLabel: 'Tegangan Maksimum',
+          tegangan: '170 kV',
+          vector: 'Phasa R',
+          ahiLabel: 'Baik (HI-1)',
+          ahiSub: 'Terintegrasi AHI'
+        },
+        nameplate: [
+          { label: 'Tegangan Nominal', val: '150', unit: 'kV' },
+          { label: 'Tegangan Maksimum', val: '170', unit: 'kV' },
+          { label: 'Arus Nominal', val: '1250', unit: 'A' },
+          { label: 'BIL', val: '650', unit: 'kV' }
+        ],
+        specs: [
+          { group: 'Rating Listrik & Daya', code: 'TEG_OPRS', label: 'Tegangan Operasi', value: '150', unit: 'kV' },
+          { group: 'Rating Listrik & Daya', code: 'TEG_MAX', label: 'Tegangan Maksimum', value: '170', unit: 'kV' },
+          { group: 'Rating Listrik & Daya', code: 'ARUS_NOM', label: 'Arus Nominal', value: '1250', unit: 'A' },
+          { group: 'Isolasi & Ketahanan', code: 'BIL', label: 'Basic Insulation Level', value: '650', unit: 'kV' },
+          { group: 'Konstruksi & Metadata', code: 'STANDARD', label: 'Standar Acuan', value: 'IEC 60137', unit: '' }
+        ],
+        linkedAssets: [
+          { techidentno: 'TECH-2026-002', jenis: 'Transformator', merk: 'ABB', tipe: 'TR-150kV', tahun: '2020', serial: 'SN-44512', status: 'Operasi' }
+        ],
+        documents: [
+          { name: 'FAT_AirBushing_AEBERLE_2021.pdf', category: 'Factory Acceptance Test (FAT)', size: '1.8 MB', date: '2021-05-10' }
+        ],
+        history: [
+          { time: '2026-01-12 09:14', action: 'Update Data', field: 'Status Aset', user: 'Super Admin', note: 'Verifikasi status operasi berkala' }
+        ]
+      },
+
+      'TECH-2026-002': {
+        techidentno: 'TECH-2026-002',
+        nia: 'NIA-889022',
+        jenisAset: 'Transformator',
+        merk: 'ABB',
+        tipeAset: 'TR-150kV',
+        status: 'Operasi',
+        phasa: '3 Phase',
+        serialId: 'SN-44512',
+        negaraBuatan: 'SWEDEN',
+        pasangan: 'OUTDOOR',
+        standard: 'IEC 60076',
+        lokasi: [
+          { level: 'Unit Level 1', value: 'UIT JBT' },
+          { level: 'Unit Level 2', value: 'UPT BANDUNG' },
+          { level: 'Unit Level 3', value: 'ULTG BANDUNG SELATAN' },
+          { level: 'Unit Level 4', value: 'GI BANDUNG 150KV' },
+          { level: 'Unit Level 5', value: 'BAY TRAFO 2' }
+        ],
+        penempatan: 'GI BANDUNG 150KV',
+        kepemilikan: 'PT PLN (Persero)',
+        usia: {
+          tglAwalOperasi: '2020-08-20',
+          tglAkhirOperasi: '',
+          tahunDibuat: 2020,
+          usiaOperasi: 6,
+          usiaAset: 6,
+          estimasiUmurTeknis: 30
+        },
+        kpi: {
+          daya: '60 MVA',
+          cooling: 'ONAN/ONAF',
+          tegangan: '150 / 20 kV',
+          vector: 'YNyn0+d',
+          ahiLabel: 'Baik (HI-1)',
+          ahiSub: 'Terintegrasi AHI'
+        },
+        nameplate: [
+          { label: 'Daya Terpasang', val: '60', unit: 'MVA' },
+          { label: 'Tegangan Operasi', val: '150/20', unit: 'kV' },
+          { label: 'Impedansi', val: '12.1', unit: '%' },
+          { label: 'Sistem Pendinginan', val: 'ONAN/ONAF', unit: '' }
+        ],
+        specs: [
+          { group: 'Rating Listrik & Daya', code: 'DAYA', label: 'Daya Nominal', value: '60', unit: 'MVA' },
+          { group: 'Rating Listrik & Daya', code: 'TEG_OPERASI', label: 'Rasio Tegangan Operasi', value: '150/20', unit: 'kV' },
+          { group: 'Rating Listrik & Daya', code: 'IMPDNS', label: 'Impedansi Hubung Singkat', value: '12.1', unit: '%' },
+          { group: 'Pendinginan & Minyak', code: 'COOLING', label: 'Tipe Sistem Pendinginan', value: 'ONAN/ONAF', unit: '' },
+          { group: 'Konstruksi & Metadata', code: 'STANDARD', label: 'Standar Acuan', value: 'IEC 60076', unit: '' }
+        ],
+        linkedAssets: [],
+        documents: [],
+        history: []
+      }
+    };
+
+    // ================= PROTOTYPE SIMULATOR MOCK DATA (5 STATES) =================
+    const SIM_MOCK_DATA = {
+      opHistory: [
+        {
+          date: '14 Okt 2026, 10:15',
+          title: 'Penetapan Tanggal Awal Operasi (SLO)',
+          change: 'Belum tercatat → 15 Mar 2020',
+          user: 'Ardan (Asman Har UPT Mataram)',
+          note: 'Berdasarkan Berita Acara Komisioning & SLO No. 042/SLO-NTB/2020.'
+        },
+        {
+          date: '02 Nov 2026, 14:30',
+          title: 'Verifikasi Sinkronisasi Awal Operasi',
+          change: '15 Mar 2020 → 15 Mar 2020 (Terverifikasi)',
+          user: 'Banyu Rizkika (Staff UIW NTB)',
+          note: 'Validasi silang dengan data SAP EAM & sertifikat energize GI 150kV Mataram.'
+        }
+      ],
+      usiaOperasi: {
+        tglAwalOperasi: '2020-03-15',
+        usiaOperasi: 6
+      },
+      linkedAssets: [
+        { techidentno: '11774101201200000011', jenis: 'Air Bushing', merk: 'ABB', tipe: 'GOB 650-1250', tahun: '2019', serial: 'BSH-19-001R', status: 'Operasi' },
+        { techidentno: '11774101201200000012', jenis: 'Current Transformer', merk: 'TRENCH', tipe: 'IOSK 170', tahun: '2019', serial: 'CT-19-042', status: 'Operasi' },
+        { techidentno: '11774101201200000013', jenis: 'Lightning Arrester', merk: 'SIEMENS', tipe: '3EQ1 144', tahun: '2019', serial: 'LA-19-088', status: 'Operasi' },
+        { techidentno: '11774101201200000014', jenis: 'PMT (Pemutus Tenaga)', merk: 'AREVA', tipe: 'GL313', tahun: '2019', serial: 'CB-19-015', status: 'Operasi' }
+      ],
+      documents: [
+        { name: 'FAT_PowerTransformer_XDSakti_60MVA_2019.pdf', category: 'Factory Acceptance Test (FAT)', size: '4.2 MB', date: '2019-11-18' },
+        { name: 'BA_Komisioning_SLO_GI150kV_Mataram.pdf', category: 'Berita Acara Komisioning (SLO)', size: '2.1 MB', date: '2020-03-15' },
+        { name: 'Nameplate_SFZ60000_150_2018SK031.jpg', category: 'Nameplate & Foto Aset', size: '813 KB', date: '2026-10-14' }
+      ],
+      history: [
+        { time: '2026-10-14 10:15', action: 'Update Atribut', field: 'Tanggal Awal Operasi', user: 'Ardan (UPT Mataram)', note: 'Input tanggal komisioning sesuai BA SLO' },
+        { time: '2026-08-22 15:40', action: 'Upload Dokumen', field: 'Lampiran FAT & SLO', user: 'Budi Santoso (TL GI)', note: 'Kelengkapan arsip digital New PST' },
+        { time: '2026-04-10 09:05', action: 'Sinkronisasi SAP', field: 'Spesifikasi Teknis (56)', user: 'System Migrasi', note: 'Sinkronisasi parameter nameplate dari SAP EAM' }
+      ],
+      approvals: [
+        {
+          noPengajuan: 'REQ-NPST-2026-0142',
+          tanggal: '14 Okt 2026, 10:20',
+          jenis: 'Perubahan Tanggal Awal Operasi',
+          pemohon: 'Budi Santoso (TL GI Mataram)',
+          approver: 'Ardan (Asman Har UPT) → Banyu (UIW NTB)',
+          status: 'Disetujui',
+          statusClass: 'approved',
+          catatan: 'Dokumen SLO valid, tanggal awal operasi ditetapkan 15 Mar 2020.'
+        },
+        {
+          noPengajuan: 'REQ-NPST-2026-0189',
+          tanggal: '29 Nov 2026, 16:05',
+          jenis: 'Pembaruan NIA & Kepemilikan',
+          pemohon: 'Rizky Pratama (Staff ULTG)',
+          approver: 'Menunggu Asman Har UPT Mataram',
+          status: 'Menunggu Verifikasi',
+          statusClass: 'pending',
+          catatan: 'Pengajuan pengisian nomor NIA sesuai buku aset tetap.'
+        }
+      ]
+    };
+
+    // ================= STATE =================
+    const params = new URLSearchParams(window.location.search);
+    const requestedId = params.get('techidentno');
+    const currentAsset = ASSETS_DB[requestedId] || ASSETS_DB['11774101201200000001'];
+    if (!currentAsset.opHistory) currentAsset.opHistory = [];
+    if (!currentAsset.approvals) currentAsset.approvals = [];
+
+    // Store initial baseline so toggles can cleanly restore empty/initial state
+    const initialBaseline = {
+      tglAwalOperasi: currentAsset.usia.tglAwalOperasi,
+      usiaOperasi: currentAsset.usia.usiaOperasi,
+      opHistory: JSON.parse(JSON.stringify(currentAsset.opHistory)),
+      linkedAssets: JSON.parse(JSON.stringify(currentAsset.linkedAssets)),
+      documents: JSON.parse(JSON.stringify(currentAsset.documents)),
+      history: JSON.parse(JSON.stringify(currentAsset.history)),
+      approvals: JSON.parse(JSON.stringify(currentAsset.approvals))
+    };
+
+    const simFlags = {
+      opHistory: currentAsset.opHistory.length > 0,
+      usiaOperasi: currentAsset.usia.usiaOperasi !== '',
+      linked: currentAsset.linkedAssets.length > 0,
+      docsHistory: currentAsset.documents.length > 0 || currentAsset.history.length > 0,
+      approval: currentAsset.approvals.length > 0
+    };
+
+    let activeSpecCategory = 'ALL';
+    let pendingUploadFile = null;
+
+    // ================= RENDER INIT =================
+    function renderPage() {
+      const a = currentAsset;
+      document.title = `Asset Profile – ${a.tipeAset} (${a.techidentno}) | New PST`;
+      document.getElementById('bcTechidentno').textContent = a.techidentno;
+      document.getElementById('drawerTechId').textContent = a.techidentno;
+
+      // Hero Header
+      renderAssetPhoto();
+      document.getElementById('heroJenis').textContent = a.jenisAset.toUpperCase();
+      document.getElementById('heroPasangan').textContent = a.pasangan;
+      document.getElementById('heroStandard').textContent = a.standard;
+      const bayName = a.lokasi[a.lokasi.length - 1]?.value || a.penempatan;
+      document.getElementById('heroTitle').textContent = `${a.tipeAset} — ${bayName}`;
+      document.getElementById('heroStatusText').textContent = a.status;
+      document.getElementById('heroTechidentno').textContent = a.techidentno;
+      document.getElementById('heroMerk').textContent = a.merk;
+      document.getElementById('heroSerial').textContent = a.serialId || '—';
+      document.getElementById('heroPhasa').textContent = a.phasa || '—';
+
+      // Telemetry Strip
+      document.getElementById('kpiDayaLabel').textContent = a.kpi.dayaLabel || 'Kapasitas Daya';
+      document.getElementById('kpiTeganganLabel').textContent = a.kpi.teganganLabel || 'Tegangan Operasi';
+      document.getElementById('kpiDaya').innerHTML = `${a.kpi.daya} <span class="telemetry-sub">${a.kpi.cooling}</span>`;
+      document.getElementById('kpiTegangan').innerHTML = `${a.kpi.tegangan} <span class="telemetry-sub">${a.kpi.vector}</span>`;
+      const level4 = a.lokasi[3]?.value || a.penempatan || '—';
+      const level5 = a.lokasi[4]?.value || '';
+      document.getElementById('kpiLokasi').innerHTML = level5
+        ? `${escapeHtml(level4)} <span class="telemetry-sub" style="white-space:normal;">/ ${escapeHtml(level5)}</span>`
+        : escapeHtml(level4);
+      document.getElementById('kpiUsia').innerHTML = `${a.usia.usiaAset} Tahun <span class="telemetry-sub">Fabrikasi ${a.usia.tahunDibuat}</span>`;
+      document.getElementById('kpiUsiaOperasi').textContent = a.usia.usiaOperasi !== ''
+        ? `Usia Operasi: ${a.usia.usiaOperasi} Tahun`
+        : 'Usia Operasi: Belum tercatat';
+
+      // Badges & Dynamic Spec CTA
+      document.getElementById('specTotalBadge').textContent = a.specs.length;
+      document.getElementById('viewAllSpecsBtn').textContent = `Lihat seluruh ${a.specs.length} spesifikasi →`;
+      document.getElementById('linkedTotalBadge').textContent = a.linkedAssets.length;
+      document.getElementById('docTotalBadge').textContent = a.documents.length;
+
+      renderAhiSection();
+
+      // Nameplate Highlights
+      document.getElementById('nameplateGrid').innerHTML = a.nameplate.map(np => `
+        <div class="nameplate-box">
+          <span class="np-label">${np.label}</span>
+          <span class="np-val">${np.val}${np.unit ? `<span class="np-unit">${np.unit}</span>` : ''}</span>
+        </div>
+      `).join('');
+
+      // Identitas Aset Key-Value Grid
+      const identityFields = [
+        { label: 'Jenis Aset', val: a.jenisAset },
+        { label: 'Merk / Pabrikan', val: a.merk },
+        { label: 'Tipe Aset', val: a.tipeAset, mono: true },
+        { label: 'Techidentno', val: a.techidentno, mono: true },
+        { label: 'NIA (No. Induk Aset)', val: a.nia },
+        { label: 'Serial ID', val: a.serialId, mono: true },
+        { label: 'Phasa', val: a.phasa },
+        { label: 'Negara Buatan', val: a.negaraBuatan },
+        { label: 'Status Operasi', val: a.status }
+      ];
+      document.getElementById('identityKvGrid').innerHTML = identityFields.map(f => `
+        <div class="kv-item">
+          <span class="kv-label">${f.label}</span>
+          <span class="kv-value ${f.val ? (f.mono ? 'mono' : '') : 'empty'}">${f.val || 'Belum diisi'}</span>
+        </div>
+      `).join('');
+
+      // Usia Aset Grid + Lifecycle Bar + KPI Usia
+      renderUsiaSection();
+
+      // Right Rail: Location Hierarchy
+      document.getElementById('locationHierarchy').innerHTML = a.lokasi.map((loc, idx) => `
+        <div class="hierarchy-step">
+          <div class="step-node">L${idx + 1}</div>
+          <div class="step-content">
+            <div class="step-level">${loc.level}</div>
+            <div class="step-name">${loc.value}</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('railPenempatan').textContent = a.penempatan || '—';
+      const kepEl = document.getElementById('railKepemilikan');
+      if (a.kepemilikan) {
+        kepEl.textContent = a.kepemilikan;
+        kepEl.style.color = 'var(--text-primary)';
+        kepEl.style.fontWeight = '600';
+        kepEl.style.fontStyle = 'normal';
+      } else {
+        kepEl.textContent = 'Belum diisi';
+      }
+
+      renderSpecifications();
+      renderLinkedAssets();
+      renderDocuments();
+      renderHistoryData();
+      renderHistoryDrawer();
+      renderApproval();
+      syncSimControls();
+    }
+
+    function renderUsiaSection() {
+      const a = currentAsset;
+      document.getElementById('kpiUsia').innerHTML = `${a.usia.usiaAset} Tahun <span class="telemetry-sub">Fabrikasi ${a.usia.tahunDibuat}</span>`;
+      document.getElementById('kpiUsiaOperasi').textContent = a.usia.usiaOperasi !== ''
+        ? `Usia Operasi: ${a.usia.usiaOperasi} Tahun`
+        : 'Usia Operasi: Belum tercatat';
+
+      const ageFields = [
+        { label: 'Tahun Dibuat', val: a.usia.tahunDibuat ? `${a.usia.tahunDibuat}` : '' },
+        { label: 'Tanggal Awal Operasi', val: a.usia.tglAwalOperasi },
+        { label: 'Tanggal Akhir Operasi', val: a.usia.tglAkhirOperasi },
+        { label: 'Usia Aset', val: a.usia.usiaAset !== '' ? `${a.usia.usiaAset} Tahun` : '' },
+        { label: 'Usia Operasi', val: a.usia.usiaOperasi !== '' ? `${a.usia.usiaOperasi} Tahun` : '' },
+        { label: 'Estimasi Umur Teknis', val: `${a.usia.estimasiUmurTeknis} Tahun` }
+      ];
+      document.getElementById('ageKvGrid').innerHTML = ageFields.map(f => `
+        <div class="kv-item" style="border-bottom-color:#E2E8F0;">
+          <span class="kv-label">${f.label}</span>
+          <span class="kv-value tabular ${f.val ? '' : 'empty'}">${f.val || 'Belum tercatat'}</span>
+        </div>
+      `).join('');
+
+      const pct = Math.min(100, Math.round((a.usia.usiaAset / a.usia.estimasiUmurTeknis) * 100));
+      document.getElementById('ageBarFill').style.width = `${pct}%`;
+      document.getElementById('ageBarStart').textContent = `Fabrikasi: ${a.usia.tahunDibuat}`;
+      document.getElementById('ageBarMid').textContent = a.usia.usiaOperasi !== ''
+        ? `Usia Aset ${a.usia.usiaAset} Thn · Usia Operasi ${a.usia.usiaOperasi} / ${a.usia.estimasiUmurTeknis} Thn (${pct}%)`
+        : `Usia Aset ${a.usia.usiaAset} / ${a.usia.estimasiUmurTeknis} Tahun (${pct}%)`;
+      document.getElementById('ageBarEnd').textContent = `Target ${a.usia.tahunDibuat + a.usia.estimasiUmurTeknis}`;
+    }
+
+    function renderHistoryDrawer() {
+      const body = document.getElementById('historyDrawerBody');
+      const items = currentAsset.opHistory || [];
+      if (!items.length) {
+        body.innerHTML = `
+          <div class="empty-state" style="padding:48px 16px;">
+            <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <h4>Tidak ada data riwayat</h4>
+            <p>Belum ada catatan perubahan Tanggal Awal Operasi untuk aset <span class="mono">${escapeHtml(currentAsset.techidentno)}</span>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="timeline-list">
+          ${items.map(it => `
+            <div class="timeline-item">
+              <div class="timeline-date">${escapeHtml(it.date)}</div>
+              <div class="timeline-title">${escapeHtml(it.title)}</div>
+              <div style="font-size:12px; font-weight:600; color:var(--pln-blue); margin-top:3px;">${escapeHtml(it.change)}</div>
+              <div class="timeline-desc">${escapeHtml(it.note)}</div>
+              <div style="font-size:11px; color:var(--text-hint); margin-top:4px;">Oleh: ${escapeHtml(it.user)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderApproval() {
+      const container = document.getElementById('approvalContainer');
+      const list = currentAsset.approvals || [];
+      document.getElementById('approvalTotalBadge').textContent = list.length;
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="empty-state" style="border:1px solid var(--border); border-radius:var(--radius-sm);">
+            <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <h4>Belum ada riwayat approval</h4>
+            <p>Aset ini tercatat langsung pada register aktif dan belum memiliki tiket pengajuan perubahan atau mutasi yang membutuhkan persetujuan berjenjang.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>No. Pengajuan</th>
+                <th>Tanggal</th>
+                <th>Jenis Perubahan</th>
+                <th>Pemohon</th>
+                <th>Alur Approver</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map(ap => `
+                <tr>
+                  <td class="mono" style="font-weight:600; color:var(--pln-blue); white-space:nowrap;">${escapeHtml(ap.noPengajuan)}</td>
+                  <td class="mono" style="font-size:11.5px; white-space:nowrap;">${escapeHtml(ap.tanggal)}</td>
+                  <td>
+                    <div style="font-weight:600;">${escapeHtml(ap.jenis)}</div>
+                    <div style="font-size:11px; color:var(--text-hint); margin-top:2px;">${escapeHtml(ap.catatan)}</div>
+                  </td>
+                  <td>${escapeHtml(ap.pemohon)}</td>
+                  <td style="font-size:11.5px; color:var(--text-secondary);">${escapeHtml(ap.approver)}</td>
+                  <td><span class="approval-pill ${ap.statusClass}">${escapeHtml(ap.status)}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // ================= PROTOTYPE SIMULATOR CONTROLS =================
+    function toggleSimPanel() {
+      document.getElementById('simPanel').classList.toggle('open');
+    }
+
+    function syncSimControls() {
+      document.getElementById('simToggleOpHistory').checked = simFlags.opHistory;
+      document.getElementById('simStatusOpHistory').textContent = simFlags.opHistory ? `Ada data (${currentAsset.opHistory.length} entri)` : 'Kosong (Empty State)';
+
+      document.getElementById('simToggleUsiaOperasi').checked = simFlags.usiaOperasi;
+      document.getElementById('simStatusUsiaOperasi').textContent = simFlags.usiaOperasi ? `Ada (${currentAsset.usia.usiaOperasi} Tahun)` : 'Kosong (Belum tercatat)';
+
+      document.getElementById('simToggleLinked').checked = simFlags.linked;
+      document.getElementById('simStatusLinked').textContent = simFlags.linked ? `Ada data (${currentAsset.linkedAssets.length} aset)` : 'Kosong (0 aset)';
+
+      document.getElementById('simToggleDocsHistory').checked = simFlags.docsHistory;
+      document.getElementById('simStatusDocsHistory').textContent = simFlags.docsHistory ? `Ada (${currentAsset.documents.length} dok, ${currentAsset.history.length} log)` : 'Kosong (0 dokumen)';
+
+      document.getElementById('simToggleApproval').checked = simFlags.approval;
+      document.getElementById('simStatusApproval').textContent = simFlags.approval ? `Ada data (${currentAsset.approvals.length} tiket)` : 'Kosong (0 approval)';
+    }
+
+    function toggleSimState(key, enabled) {
+      simFlags[key] = enabled;
+
+      if (key === 'opHistory') {
+        currentAsset.opHistory = enabled ? JSON.parse(JSON.stringify(SIM_MOCK_DATA.opHistory)) : [];
+        renderHistoryDrawer();
+      } else if (key === 'usiaOperasi') {
+        currentAsset.usia.tglAwalOperasi = enabled ? SIM_MOCK_DATA.usiaOperasi.tglAwalOperasi : '';
+        currentAsset.usia.usiaOperasi = enabled ? SIM_MOCK_DATA.usiaOperasi.usiaOperasi : '';
+        renderUsiaSection();
+      } else if (key === 'linked') {
+        currentAsset.linkedAssets = enabled ? JSON.parse(JSON.stringify(SIM_MOCK_DATA.linkedAssets)) : [];
+        document.getElementById('linkedTotalBadge').textContent = currentAsset.linkedAssets.length;
+        renderLinkedAssets();
+      } else if (key === 'docsHistory') {
+        currentAsset.documents = enabled ? JSON.parse(JSON.stringify(SIM_MOCK_DATA.documents)) : [];
+        currentAsset.history = enabled ? JSON.parse(JSON.stringify(SIM_MOCK_DATA.history)) : [];
+        renderDocuments();
+        renderHistoryData();
+      } else if (key === 'approval') {
+        currentAsset.approvals = enabled ? JSON.parse(JSON.stringify(SIM_MOCK_DATA.approvals)) : [];
+        renderApproval();
+      }
+
+      syncSimControls();
+      showToast(`Simulasi ${key}: ${enabled ? 'Ada Data' : 'Empty State'}`);
+    }
+
+    function setAllSimStates(enabled) {
+      ['opHistory', 'usiaOperasi', 'linked', 'docsHistory', 'approval'].forEach(k => {
+        simFlags[k] = enabled;
+      });
+      currentAsset.opHistory = enabled ? JSON.parse(JSON.stringify(SIM_MOCK_DATA.opHistory)) : [];
+      currentAsset.usia.tglAwalOperasi = enabled ? SIM_MOCK_DATA.usiaOperasi.tglAwalOperasi : '';
+      currentAsset.usia.usiaOperasi = enabled ? SIM_MOCK_DATA.usiaOperasi.usiaOperasi : '';
+      currentAsset.linkedAssets = enabled ? JSON.parse(JSON.stringify(SIM_MOCK_DATA.linkedAssets)) : [];
+      currentAsset.documents = enabled ? JSON.parse(JSON.stringify(SIM_MOCK_DATA.documents)) : [];
+      currentAsset.history = enabled ? JSON.parse(JSON.stringify(SIM_MOCK_DATA.history)) : [];
+      currentAsset.approvals = enabled ? JSON.parse(JSON.stringify(SIM_MOCK_DATA.approvals)) : [];
+
+      document.getElementById('linkedTotalBadge').textContent = currentAsset.linkedAssets.length;
+      renderUsiaSection();
+      renderHistoryDrawer();
+      renderLinkedAssets();
+      renderDocuments();
+      renderHistoryData();
+      renderApproval();
+      syncSimControls();
+      showToast(enabled ? 'Semua state disimulasikan: Ada Data' : 'Semua state direset ke Empty State');
+    }
+
+    // ================= AHI (m_health_index & m_health_index_detail) =================
+    function ensureAhiData(asset) {
+      if (!asset.ahi) {
+        asset.ahi = {
+          bobot: 2,
+          idInspeksi: 'INS-PI-2026-05102',
+          sumber: 'Power Inspect (OLAP PI)',
+          versi: 'Skor AHI 2023 (v3)',
+          tanggalPerubahan: '22 Sep 2026, 13:20',
+          tanggalPerubahanShort: '22 Sep 2026',
+          catatanPerubahan: 'Evaluasi inspeksi rutin',
+          tanggalUpdate: '01 Des 2026, 08:15',
+          catatanUpdate: 'Sinkronisasi berkala OLAP PI',
+          params: [
+            { subSistem: 'Inspeksi Visual & Thermovisi', parameter: 'Kondisi Isolasi & Suhu', bobot: 2, nilaiWf: 0.85, completeness: '100%', timeliness: '100%' }
+          ],
+          history: [
+            { tglPerubahan: '22 Sep 2026, 13:20', tglUpdate: '01 Des 2026, 08:15', bobot: 2, versi: 'v3', sumber: 'Power Inspect' }
+          ]
+        };
+      }
+      return asset.ahi;
+    }
+
+    function renderAhiSection() {
+      const ahi = ensureAhiData(currentAsset);
+      const meta = getAhiMeta(ahi.bobot);
+      const lvlClass = `ahi-lvl-${meta.bobot}`;
+
+      // 1. Telemetry Strip KPI
+      const kpiBadge = document.getElementById('kpiAhiBadge');
+      kpiBadge.className = `ahi-badge ${lvlClass}`;
+      kpiBadge.textContent = `${meta.bobot} · ${meta.keterangan}`;
+      document.getElementById('kpiAhiDate').textContent = `Ubah ${ahi.tanggalPerubahanShort}`;
+
+      // 2. Tab Count Badge
+      document.getElementById('ahiTabBadge').textContent = `HI-${meta.bobot}`;
+
+      // 3. Right Rail Card
+      const railBadge = document.getElementById('railAhiBadge');
+      railBadge.className = `ahi-badge ${lvlClass}`;
+      railBadge.textContent = `${meta.bobot} · ${meta.keterangan}`;
+
+      const railAnomali = document.getElementById('railAhiAnomali');
+      railAnomali.className = meta.anomali ? 'ahi-anomali-pill' : 'ahi-normal-pill';
+      railAnomali.textContent = meta.anomali ? 'Anomali' : 'Normal';
+
+      document.getElementById('railAhiChanged').textContent = ahi.tanggalPerubahanShort;
+      document.getElementById('railAhiUpdated').textContent = ahi.tanggalUpdate;
+
+      // 4. Main AHI Tab Summary Banner
+      const banner = document.getElementById('ahiSummaryBanner');
+      banner.classList.toggle('is-anomali', meta.anomali);
+
+      const mainBadge = document.getElementById('ahiMainBadge');
+      mainBadge.className = `ahi-badge ${lvlClass}`;
+      mainBadge.textContent = `Bobot ${meta.bobot} · ${meta.keterangan}`;
+
+      const anomaliBadge = document.getElementById('ahiAnomaliBadge');
+      anomaliBadge.className = meta.anomali ? 'ahi-anomali-pill' : 'ahi-normal-pill';
+      anomaliBadge.textContent = meta.anomali ? 'Anomali (Perlu Tindak Lanjut)' : 'Normal';
+
+      document.getElementById('ahiInspeksiId').textContent = ahi.idInspeksi;
+      document.getElementById('ahiChangedDate').textContent = ahi.tanggalPerubahan;
+      document.getElementById('ahiChangedNote').textContent = ahi.catatanPerubahan;
+      document.getElementById('ahiUpdatedDate').textContent = ahi.tanggalUpdate;
+      document.getElementById('ahiUpdatedNote').textContent = ahi.catatanUpdate;
+
+      // 5. Interactive 5-level scale from m_health_index_detail
+      document.getElementById('ahiScaleGrid').innerHTML = M_HEALTH_INDEX.details.map(d => `
+        <button type="button" class="ahi-scale-card ${d.bobot === meta.bobot ? 'active' : ''}" onclick="selectAhiLevel(${d.bobot})">
+          <div class="ahi-scale-top">
+            <span class="ahi-scale-bobot">BOBOT ${d.bobot}</span>
+            <span class="ahi-scale-dot" style="background:${d.dotColor};"></span>
+          </div>
+          <div class="ahi-scale-name">${d.keterangan}</div>
+          <div class="ahi-scale-flag">${d.anomali ? 'Status: Anomali' : 'Status: Normal'}</div>
+        </button>
+      `).join('');
+
+      // 6. Parameters Table (t_assets_register_ahi)
+      document.getElementById('ahiParamsBody').innerHTML = ahi.params.map((p, idx) => {
+        const effBobot = idx === 0 ? meta.bobot : Math.min(p.bobot, meta.bobot);
+        const pm = getAhiMeta(effBobot);
+        return `
+          <tr>
+            <td style="font-weight:600;">${escapeHtml(p.subSistem)}</td>
+            <td>${escapeHtml(p.parameter)}</td>
+            <td><span class="ahi-badge ahi-lvl-${pm.bobot}">${pm.keterangan}</span></td>
+            <td class="mono" style="font-weight:600;">${pm.bobot}</td>
+            <td class="mono">${p.nilaiWf}</td>
+            <td class="tabular">${p.completeness}</td>
+            <td class="tabular">${p.timeliness}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // 7. History Table (h_ahi_header)
+      document.getElementById('ahiHistoryBody').innerHTML = ahi.history.map(h => {
+        const hm = getAhiMeta(h.bobot);
+        return `
+          <tr>
+            <td class="mono" style="font-size:11.5px; white-space:nowrap;">${escapeHtml(h.tglPerubahan)}</td>
+            <td class="mono" style="font-size:11.5px; white-space:nowrap;">${escapeHtml(h.tglUpdate)}</td>
+            <td><span class="ahi-badge ahi-lvl-${hm.bobot}">${hm.keterangan}</span></td>
+            <td class="mono" style="font-weight:600;">${hm.bobot}</td>
+            <td class="mono">${escapeHtml(h.versi)}</td>
+            <td>${escapeHtml(h.sumber)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function selectAhiLevel(newBobot) {
+      const ahi = ensureAhiData(currentAsset);
+      const prevMeta = getAhiMeta(ahi.bobot);
+      const nextMeta = getAhiMeta(newBobot);
+      const nowStr = '01 Des 2026, 09:35';
+      const nowShort = '01 Des 2026';
+
+      if (ahi.bobot !== newBobot) {
+        ahi.bobot = newBobot;
+        ahi.tanggalPerubahan = nowStr;
+        ahi.tanggalPerubahanShort = nowShort;
+        ahi.catatanPerubahan = `Perubahan terakhir: ${prevMeta.keterangan} → ${nextMeta.keterangan}`;
+        ahi.tanggalUpdate = nowStr;
+        ahi.history.unshift({
+          tglPerubahan: nowStr,
+          tglUpdate: nowStr,
+          bobot: newBobot,
+          versi: 'v3',
+          sumber: 'Simulasi OLAP PI'
+        });
+        showToast(`Status AHI diubah ke Bobot ${nextMeta.bobot} (${nextMeta.keterangan}) — Tanggal Perubahan AHI diperbarui`);
+      } else {
+        ahi.tanggalUpdate = nowStr;
+        showToast(`Status AHI tetap ${nextMeta.keterangan} — Tanggal Terakhir Update diperbarui`);
+      }
+      renderAhiSection();
+    }
+
+    // ================= SPECIFICATIONS (FLAT DINAMIS) =================
+    function toggleSapCodeVisibility(show) {
+      document.body.classList.toggle('hide-sap-codes', !show);
+    }
+
+    function renderSpecifications() {
+      const q = (document.getElementById('specSearchInput').value || '').trim().toLowerCase();
+      const total = currentAsset.specs.length;
+      const filtered = currentAsset.specs.filter(s => {
+        if (!q) return true;
+        return (
+          s.label.toLowerCase().includes(q) ||
+          s.code.toLowerCase().includes(q) ||
+          String(s.value).toLowerCase().includes(q)
+        );
+      });
+
+      const countEl = document.getElementById('specResultCount');
+      if (countEl) {
+        countEl.textContent = q
+          ? `Menampilkan ${filtered.length} dari ${total} parameter`
+          : `${total} parameter`;
+      }
+
+      const container = document.getElementById('specGroupsContainer');
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="empty-state" style="border:1px solid var(--border); border-radius:var(--radius-sm);">
+            <h4>Parameter tidak ditemukan</h4>
+            <p>Tidak ada spesifikasi yang cocok dengan kata kunci "${escapeHtml(q)}".</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="spec-group">
+          <table class="spec-table">
+            <tbody>
+              ${filtered.map((r, i) => `
+                <tr>
+                  <td class="mono" style="width:42px; color:var(--text-hint); font-size:11.5px;">${i + 1}</td>
+                  <td class="spec-param-name">
+                    ${escapeHtml(r.label)}
+                    <span class="spec-sap-code">${escapeHtml(r.code)}</span>
+                  </td>
+                  <td class="spec-param-val">
+                    ${escapeHtml(r.value)}${r.unit ? `<span class="spec-param-unit">${escapeHtml(r.unit)}</span>` : ''}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // ================= LINKED ASSETS =================
+    function renderLinkedAssets() {
+      const body = document.getElementById('linkedAssetsBody');
+      if (!currentAsset.linkedAssets.length) {
+        body.innerHTML = `
+          <tr>
+            <td colspan="8">
+              <div class="empty-state">
+                <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"></path></svg>
+                <h4>Belum ada aset terhubung</h4>
+                <p>Tidak ditemukan peralatan lain yang berelasi langsung dengan aset ini pada bay yang sama.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      body.innerHTML = currentAsset.linkedAssets.map((item, i) => `
+        <tr>
+          <td class="tabular">${i + 1}</td>
+          <td class="mono" style="font-weight:600; color:var(--pln-blue);">${item.techidentno}</td>
+          <td>${item.jenis}</td>
+          <td>${item.merk}</td>
+          <td class="mono">${item.tipe}</td>
+          <td class="tabular">${item.tahun}</td>
+          <td class="mono">${item.serial}</td>
+          <td><span class="status-pill operasi"><span class="dot"></span>${item.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    // ================= DOCUMENTS & HISTORY =================
+    function renderDocuments() {
+      const docs = currentAsset.documents;
+      document.getElementById('docTotalBadge').textContent = docs.length;
+
+      const mainContainer = document.getElementById('documentsContainer');
+
+      if (!docs.length) {
+        mainContainer.innerHTML = `
+          <div class="empty-state" style="border:1px solid var(--border); border-radius:var(--radius-sm); padding:28px 16px;">
+            <h4>Belum ada dokumen terlampir</h4>
+            <p>Belum ada dokumen nameplate, FAT, atau berita acara komisioning yang tersimpan pada aset ini.</p>
+          </div>
+        `;
+        return;
+      }
+
+      mainContainer.innerHTML = `<div style="display:flex; flex-direction:column; gap:8px;">` + docs.map((d) => `
+        <div class="doc-item">
+          <div class="doc-item-left">
+            <div class="doc-icon">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            </div>
+            <div style="min-width:0;">
+              <div class="doc-name">${escapeHtml(d.name)}</div>
+              <div class="doc-meta">${escapeHtml(d.category)} · ${escapeHtml(d.size)} · ${escapeHtml(d.date)}</div>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="showToast('Membuka pratinjau ${escapeHtml(d.name)}')">Lihat</button>
+        </div>
+      `).join('') + `</div>`;
+    }
+
+    function renderHistoryData() {
+      const body = document.getElementById('historyDataBody');
+      if (!currentAsset.history.length) {
+        body.innerHTML = `
+          <tr>
+            <td colspan="5">
+              <div class="empty-state" style="padding:28px 16px;">
+                <h4>Belum ada riwayat perubahan data</h4>
+                <p>Perubahan atribut aset pada New PST akan tercatat otomatis di sini.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      body.innerHTML = currentAsset.history.map(h => `
+        <tr>
+          <td class="mono" style="white-space:nowrap; font-size:12px;">${escapeHtml(h.time)}</td>
+          <td style="font-weight:600;">${escapeHtml(h.action)}</td>
+          <td>${escapeHtml(h.field)}</td>
+          <td>${escapeHtml(h.user)}</td>
+          <td style="color:var(--text-secondary);">${escapeHtml(h.note)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ================= INTERACTIONS =================
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+      if (btnEl) {
+        btnEl.classList.add('active');
+        btnEl.setAttribute('aria-selected', 'true');
+      }
+      const panel = document.getElementById(`panel-${tabId}`);
+      if (panel) panel.classList.add('active');
+    }
+
+    function switchTabByName(tabId) {
+      const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+      switchTab(tabId, btn);
+    }
+
+    function copyTechidentno() {
+      const val = currentAsset.techidentno;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(val).catch(() => {});
+      }
+      showToast(`Techidentno ${val} disalin`);
+    }
+
+    function handleEditAsset() {
+      showToast(`Membuka mode Ubah Data untuk ${currentAsset.techidentno}`);
+    }
+
+    function openHistoryDrawer() {
+      document.getElementById('historyDrawerBackdrop').classList.add('open');
+      document.getElementById('historyDrawer').classList.add('open');
+      document.getElementById('historyDrawer').setAttribute('aria-hidden', 'false');
+    }
+
+    function closeHistoryDrawer() {
+      document.getElementById('historyDrawerBackdrop').classList.remove('open');
+      document.getElementById('historyDrawer').classList.remove('open');
+      document.getElementById('historyDrawer').setAttribute('aria-hidden', 'true');
+    }
+
+    function toggleSidebarSubmenu(e) {
+      e.stopPropagation();
+      document.getElementById('assetRegisterMenuWrapper').classList.toggle('open');
+    }
+
+    document.addEventListener('click', () => {
+      document.getElementById('assetRegisterMenuWrapper')?.classList.remove('open');
+    });
+
+    let carouselFilterType = 'ALL';
+    let carouselIndex = 0;
+
+    function getAssetPhotos() {
+      if (!currentAsset.photos) currentAsset.photos = [];
+      return currentAsset.photos;
+    }
+
+    function getFilteredPhotos() {
+      const all = getAssetPhotos();
+      if (carouselFilterType === 'ALL') return all;
+      return all.filter(p => p.type === carouselFilterType);
+    }
+
+    function openPhotoLightbox() {
+      const photos = getAssetPhotos();
+      if (!photos.length) {
+        showToast('Belum ada foto aset atau nameplate');
+        return;
+      }
+      carouselFilterType = 'ALL';
+      carouselIndex = 0;
+      const a = currentAsset;
+      document.getElementById('lightboxTitle').textContent = `${a.jenisAset} — ${a.tipeAset}`;
+      document.getElementById('lightboxSubtitle').textContent = `${a.techidentno} · ${a.penempatan}`;
+      renderCarousel();
+      document.getElementById('photoLightboxModal').classList.add('open');
+    }
+
+    function closePhotoLightbox() {
+      document.getElementById('photoLightboxModal').classList.remove('open');
+    }
+
+    function setCarouselFilter(type) {
+      carouselFilterType = type;
+      carouselIndex = 0;
+      renderCarousel();
+    }
+
+    function stepCarousel(delta) {
+      const list = getFilteredPhotos();
+      if (list.length <= 1) return;
+      carouselIndex = (carouselIndex + delta + list.length) % list.length;
+      renderCarousel();
+    }
+
+    function jumpCarousel(idx) {
+      carouselIndex = idx;
+      renderCarousel();
+    }
+
+    function renderCarousel() {
+      const all = getAssetPhotos();
+      const asetCount = all.filter(p => p.type === 'Foto Aset').length;
+      const npCount = all.filter(p => p.type === 'Nameplate').length;
+
+      document.getElementById('lightboxTypeTabs').innerHTML = [
+        { key: 'ALL', label: `Semua (${all.length})` },
+        { key: 'Foto Aset', label: `Foto Aset (${asetCount})` },
+        { key: 'Nameplate', label: `Nameplate (${npCount})` }
+      ].map(t => `
+        <button type="button" class="lightbox-tab ${carouselFilterType === t.key ? 'active' : ''}" onclick="setCarouselFilter('${t.key}')">${t.label}</button>
+      `).join('');
+
+      const list = getFilteredPhotos();
+      const prevBtn = document.getElementById('carouselPrevBtn');
+      const nextBtn = document.getElementById('carouselNextBtn');
+
+      if (!list.length) {
+        document.getElementById('lightboxImg').src = '';
+        document.getElementById('lightboxImg').alt = 'Belum ada foto';
+        document.getElementById('carouselTypeBadge').textContent = carouselFilterType;
+        document.getElementById('carouselCounter').textContent = '0 / 0';
+        document.getElementById('lightboxMeta').textContent = `Belum ada foto untuk kategori ${carouselFilterType}.`;
+        document.getElementById('carouselThumbs').innerHTML = '';
+        prevBtn.style.display = 'none';
+        nextBtn.style.display = 'none';
+        return;
+      }
+
+      if (carouselIndex >= list.length) carouselIndex = 0;
+      const active = list[carouselIndex];
+      document.getElementById('lightboxImg').src = active.src;
+      document.getElementById('lightboxImg').alt = active.type;
+      document.getElementById('carouselTypeBadge').textContent = active.type;
+      document.getElementById('carouselCounter').textContent = `${carouselIndex + 1} / ${list.length}`;
+      document.getElementById('lightboxMeta').textContent = active.caption || '';
+
+      const showNav = list.length > 1;
+      prevBtn.style.display = showNav ? 'flex' : 'none';
+      nextBtn.style.display = showNav ? 'flex' : 'none';
+
+      document.getElementById('carouselThumbs').innerHTML = list.map((p, i) => `
+        <button type="button" class="carousel-thumb ${i === carouselIndex ? 'active' : ''}" onclick="jumpCarousel(${i})" title="${escapeHtml(p.type)}">
+          <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.type)}" />
+          <span class="carousel-thumb-tag">${escapeHtml(p.type)}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderAssetPhoto() {
+      const frame = document.getElementById('assetPhotoFrame');
+      const photos = getAssetPhotos();
+      if (photos.length) {
+        const primary = photos[0];
+        frame.innerHTML = `
+          <img id="heroAssetPhoto" src="${escapeHtml(primary.src)}" alt="${escapeHtml(primary.type)}" />
+          <span class="asset-photo-count">${photos.length} Foto</span>
+          <div class="asset-photo-overlay">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"></path></svg>
+            <span>Lihat</span>
+          </div>
+        `;
+      } else {
+        frame.innerHTML = `
+          <div class="asset-photo-empty">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+            <span>Belum ada foto</span>
+          </div>
+        `;
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeHistoryDrawer();
+        closePhotoLightbox();
+      } else if (document.getElementById('photoLightboxModal').classList.contains('open')) {
+        if (e.key === 'ArrowRight') stepCarousel(1);
+        if (e.key === 'ArrowLeft') stepCarousel(-1);
+      }
+    });
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // INIT
+    renderPage();
+  </script>
+</body>
+
+</html>
