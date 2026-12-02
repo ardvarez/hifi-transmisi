@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitoring Integrasi Kafka — Power Inspect ↔ New PST | PLN HiFi</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    :root {
+      --pln-blue: #0A58CA;
+      --pln-blue-dark: #084298;
+      --pln-blue-light: #E7F1FF;
+      --pln-blue-tint: #F3F8FF;
+      --pln-yellow: #F7A800;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --surface: #F1F5F9;
+      --surface-subtle: #F8FAFC;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-hint: #94A3B8;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --sidebar-w: 64px;
+      --success: #15803D;
+      --success-bg: #DCFCE7;
+      --success-border: #BBF7D0;
+      --warning: #B45309;
+      --warning-bg: #FEF3C7;
+      --warning-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --danger-border: #FECACA;
+      --teal: #0F766E;
+      --teal-bg: #CCFBF1;
+      --teal-border: #99F6E4;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .layout { display: flex; min-height: 100vh; }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: rgba(10, 30, 60, 0.96);
+      display: flex; flex-direction: column; align-items: center;
+      padding: 16px 0; gap: 8px; flex-shrink: 0;
+      position: fixed; left: 0; top: 0; bottom: 0; z-index: 100;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .sidebar .logo {
+      width: 40px; height: 40px; background: var(--pln-yellow); border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 24px; text-decoration: none;
+    }
+    .sidebar .logo span { color: #003B8E; font-weight: 700; font-size: 13px; letter-spacing: 0.5px; }
+    .sidebar .nav-item {
+      width: 44px; height: 44px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: rgba(255, 255, 255, 0.65);
+      transition: background 0.15s ease, color 0.15s ease;
+      margin-bottom: 4px; text-decoration: none;
+    }
+    .sidebar .nav-item:hover { background: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
+    .sidebar .nav-item.active { background: var(--pln-blue); color: #FFFFFF; }
+    .sidebar .nav-item svg { width: 20px; height: 20px; }
+    .sidebar-bottom { margin-top: auto; display: flex; flex-direction: column; gap: 4px; }
+
+    /* ================= MAIN SHELL ================= */
+    .main {
+      margin-left: var(--sidebar-w); flex: 1;
+      display: flex; flex-direction: column; min-height: 100vh;
+      width: calc(100% - var(--sidebar-w));
+    }
+
+    .header-banner {
+      background: #EBF3FF; border-bottom: 1px solid #D0E2FF;
+      padding: 6px 28px; display: flex; align-items: center;
+      justify-content: space-between; font-size: 11px; color: var(--text-secondary);
+      flex-wrap: wrap; gap: 8px;
+    }
+    .header-banner-left { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--pln-blue); }
+    .env-dot { width: 7px; height: 7px; border-radius: 50%; background: #16A34A; display: inline-block; }
+
+    .key-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 1px 7px; border-radius: 5px;
+      background: #FFFFFF; border: 1px solid #BFDBFE;
+      color: var(--pln-blue); font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+    }
+
+    .topbar {
+      background: #FFFFFF; border-bottom: 1px solid var(--border);
+      padding: 0 28px; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 90;
+    }
+    .breadcrumb { font-size: 12px; color: var(--text-hint); display: flex; align-items: center; gap: 6px; }
+    .breadcrumb a { color: var(--text-secondary); text-decoration: none; font-weight: 500; }
+    .breadcrumb a:hover { color: var(--pln-blue); }
+    .breadcrumb .current { color: var(--text-primary); font-weight: 600; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* ================= BUTTONS & INPUTS ================= */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 34px; padding: 0 13px; border-radius: 8px;
+      font-size: 12.5px; font-weight: 600; font-family: inherit;
+      cursor: pointer; border: 1px solid transparent;
+      transition: all 0.15s ease; text-decoration: none; white-space: nowrap;
+    }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .btn-primary { background: var(--pln-blue); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--pln-blue-dark); }
+    .btn-secondary { background: #FFFFFF; color: var(--text-primary); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--surface); border-color: var(--border-strong); }
+    .btn-ghost { background: transparent; color: var(--text-secondary); }
+    .btn-ghost:hover { background: var(--surface); color: var(--text-primary); }
+    .btn-sm { height: 28px; padding: 0 10px; font-size: 11.5px; }
+
+    .input-sm, .select-sm {
+      height: 32px; padding: 0 10px;
+      border: 1px solid var(--border); border-radius: 7px;
+      font-size: 12px; font-family: inherit; color: var(--text-primary);
+      background: #FFFFFF; outline: none;
+    }
+    .input-sm:focus, .select-sm:focus { border-color: var(--pln-blue); }
+
+    /* ================= CONTENT ================= */
+    .content-wrap {
+      max-width: 1400px; width: 100%; margin: 0 auto;
+      padding: 20px 28px 40px; display: flex; flex-direction: column; gap: 18px;
+    }
+
+    /* ================= HERO MONITORING CARD ================= */
+    .hero-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius-md); overflow: hidden;
+    }
+    .hero-top {
+      padding: 18px 24px; display: flex; align-items: flex-start;
+      justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-title { font-size: 19px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em; }
+    .hero-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; }
+
+    .conn-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 11px; border-radius: 999px;
+      background: var(--success-bg); color: var(--success);
+      border: 1px solid var(--success-border);
+      font-size: 11.5px; font-weight: 600; white-space: nowrap;
+    }
+    .conn-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #16A34A; }
+
+    /* TELEMETRY STRIP */
+    .telemetry-strip {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border); background: #FFFFFF;
+    }
+    .telemetry-cell {
+      padding: 13px 18px; border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .telemetry-cell:last-child { border-right: none; }
+    .telemetry-label {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--text-hint);
+    }
+    .telemetry-value {
+      font-size: 15.5px; font-weight: 700; color: var(--text-primary);
+      display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap;
+    }
+    .telemetry-sub { font-size: 11px; font-weight: 500; color: var(--text-secondary); }
+
+    /* KAFKA DATA OWNERSHIP MATRIX */
+    .ownership-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 230px minmax(0, 1fr);
+      gap: 14px;
+      padding: 16px 24px;
+      background: var(--surface-subtle);
+      align-items: stretch;
+    }
+
+    .owner-card {
+      background: #FFFFFF; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .owner-card.npst { border-top: 3px solid var(--pln-blue); }
+    .owner-card.pi { border-top: 3px solid var(--teal); }
+
+    .owner-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .owner-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .owner-db { font-size: 11px; font-family: var(--mono); color: var(--text-hint); }
+
+    .domain-block { display: flex; flex-direction: column; gap: 5px; }
+    .domain-label {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--text-hint);
+    }
+    .domain-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .domain-tag {
+      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 5px;
+      border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text-primary);
+    }
+    .domain-tag.owner-npst { background: var(--pln-blue-tint); border-color: #BFDBFE; color: var(--pln-blue); }
+    .domain-tag.owner-pi { background: #F0FDFA; border-color: #99F6E4; color: var(--teal); }
+    .domain-tag.need { background: #FFFFFF; border-style: dashed; color: var(--text-secondary); font-weight: 500; }
+
+    .kafka-hub {
+      background: #0F172A; color: #F8FAFC;
+      border-radius: var(--radius-sm); padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .kafka-hub-title {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      color: #93C5FD; display: flex; align-items: center; justify-content: space-between;
+    }
+    .kafka-key-box {
+      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px; padding: 8px 10px;
+    }
+    .kafka-key-box .k { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: #FDE047; }
+    .kafka-key-box .d { font-size: 10.5px; color: #CBD5E1; margin-top: 2px; line-height: 1.35; }
+
+    /* ================= TABS ================= */
+    .tab-bar {
+      display: flex; align-items: center; gap: 4px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius-md) var(--radius-md) 0 0; padding: 0 16px;
+    }
+    .tab-btn {
+      position: relative; display: inline-flex; align-items: center; gap: 6px;
+      padding: 12px 12px; font-size: 12.5px; font-weight: 600; font-family: inherit;
+      color: var(--text-secondary); background: transparent; border: none;
+      cursor: pointer; white-space: nowrap; transition: color 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text-primary); }
+    .tab-btn.active { color: var(--pln-blue); }
+    .tab-btn.active::after {
+      content: ''; position: absolute; left: 8px; right: 8px; bottom: 0;
+      height: 2px; background: var(--pln-blue); border-radius: 2px 2px 0 0;
+    }
+    .tab-count {
+      font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 999px;
+      background: var(--surface); color: var(--text-secondary);
+    }
+    .tab-count.alert { background: var(--danger-bg); color: var(--danger); }
+
+    .tab-panel-shell {
+      background: var(--card); border: 1px solid var(--border); border-top: none;
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+      padding: 18px 24px 24px; margin-top: -18px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ================= BADGES & TABLES ================= */
+    .dir-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .dir-badge.out { background: var(--pln-blue-light); color: var(--pln-blue); border: 1px solid #BFDBFE; }
+    .dir-badge.in { background: var(--teal-bg); color: var(--teal); border: 1px solid var(--teal-border); }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
+    }
+    .status-pill.ok { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+    .status-pill.warn { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border); }
+    .status-pill.err { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+
+    .toolbar-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .table-wrap { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+    .data-table th {
+      background: var(--surface-subtle); color: var(--text-secondary);
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+      padding: 10px 11px; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .data-table td { padding: 10px 11px; border-bottom: 1px solid #F1F5F9; vertical-align: middle; }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: #FAFBFD; }
+
+    /* ================= DRAWER ================= */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35);
+      z-index: 200; opacity: 0; visibility: hidden; transition: all 0.2s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; visibility: visible; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: 520px; max-width: 94vw; background: #FFFFFF; z-index: 210;
+      box-shadow: -8px 0 30px rgba(15, 23, 42, 0.14);
+      transform: translateX(100%); transition: transform 0.22s ease;
+      display: flex; flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-header h3 { font-size: 15px; font-weight: 700; }
+    .drawer-body { padding: 18px 20px; flex: 1; overflow-y: auto; }
+
+    .code-block {
+      background: #0F172A; color: #E2E8F0; padding: 14px 16px; border-radius: 8px;
+      font-family: var(--mono); font-size: 11.5px; line-height: 1.6;
+      overflow-x: auto; white-space: pre;
+    }
+
+    .empty-state {
+      padding: 36px 20px; text-align: center; color: var(--text-secondary);
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+    }
+    .empty-state h4 { font-size: 13.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+    .empty-state p { font-size: 12px; color: var(--text-hint); }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: #0F172A; color: #FFFFFF; padding: 10px 16px; border-radius: 8px;
+      font-size: 12.5px; font-weight: 500; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+      z-index: 300; opacity: 0; transform: translateY(10px);
+      pointer-events: none; transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1120px) {
+      .telemetry-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .ownership-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <a href="../Asset-Register/Mainpage.html" class="logo" title="PLN New PST"><span>PLN</span></a>
+      <a href="../Asset-Register/Mainpage.html" class="nav-item" title="Asset Register">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+      </a>
+      <a href="../Asset-Register/asset-profile.html" class="nav-item" title="Asset Profile">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+      </a>
+      <a href="integrasi-power-inspect.html" class="nav-item active" title="Monitoring Integrasi Kafka PI ↔ New PST">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+      </a>
+      <a href="master-api-client.html" class="nav-item" title="Master API Client">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+      </a>
+      <div class="sidebar-bottom">
+        <a href="../../hifi-notifikasi-web/notifikasi-center.html?module=new_pst" class="nav-item" title="Notifikasi NEW PST">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 01-3.46 0"></path></svg>
+        </a>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <div class="header-banner">
+        <div class="header-banner-left">
+          <span class="env-dot"></span>
+          <span>Apache Kafka Data Streaming · Cluster Healthy (3 Brokers)</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span>Kunci Korelasi Lintas Sistem:</span>
+          <span class="key-pill">id_functloc</span>
+          <span class="key-pill">techidentno</span>
+        </div>
+      </div>
+
+      <header class="topbar">
+        <nav class="breadcrumb">
+          <a href="landing.html">Back Office New PST</a>
+          <span>/</span>
+          <span class="current">Monitoring Integrasi Kafka (Power Inspect ↔ New PST)</span>
+        </nav>
+        <div class="topbar-actions">
+          <select class="select-sm" id="periodSelect" onchange="onPeriodChange(this.value)">
+            <option value="today">Periode: Hari Ini</option>
+            <option value="7d">Periode: 7 Hari Terakhir</option>
+            <option value="30d">Periode: 30 Hari Terakhir</option>
+          </select>
+          <button class="btn btn-secondary" onclick="exportLogsCsv()">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Export Log
+          </button>
+          <button class="btn btn-primary" onclick="refreshMonitoring()">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"></path></svg>
+            Refresh Status
+          </button>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <!-- HERO MONITORING SUMMARY -->
+        <section class="hero-card">
+          <div class="hero-top">
+            <div>
+              <h1 class="hero-title">Monitoring Integrasi Kafka — Power Inspect ↔ New PST</h1>
+              <p class="hero-sub">Pemantauan data streaming 2 arah berbasis Apache Kafka dengan pemisahan Data Owner dan kunci komunikasi <span class="mono">id_functloc</span> (lokasi) &amp; <span class="mono">techidentno</span> (aset).</p>
+            </div>
+            <span class="conn-pill">
+              <span class="dot"></span>
+              Kafka Streaming Online · Update <span class="mono" id="heroLastUpdate">02 Des 2026, 09:48</span>
+            </span>
+          </div>
+
+          <!-- 5 OPERATIONAL KAFKA KPI CELLS -->
+          <div class="telemetry-strip">
+            <div class="telemetry-cell">
+              <span class="telemetry-label">Kafka Cluster &amp; Lag</span>
+              <div class="telemetry-value tabular"><span style="color:var(--success);">Healthy</span> <span class="telemetry-sub" id="kpiLagSub">Total lag: 2 msg</span></div>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label">Topic New PST → PI</span>
+              <div class="telemetry-value tabular"><span>6 Topics</span> <span class="telemetry-sub">Master, Unit, Register, Mutasi</span></div>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label">Topic PI &amp; NS → NPST</span>
+              <div class="telemetry-value tabular"><span>3 Topics</span> <span class="telemetry-sub">Pengujian, AHI, Tindak Lanjut</span></div>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label">Event Streaming</span>
+              <div class="telemetry-value tabular"><span id="kpiEventsCount">18.420</span> <span class="telemetry-sub" id="kpiPeriodSub">Hari ini · 99.6%</span></div>
+            </div>
+            <div class="telemetry-cell" style="cursor:pointer;" onclick="switchTabByName('dlq')">
+              <span class="telemetry-label">Dead Letter Queue (DLQ)</span>
+              <div class="telemetry-value tabular"><span id="kpiDlqCount" style="color:var(--danger);">3</span> <span class="telemetry-sub">Perlu replay →</span></div>
+            </div>
+          </div>
+
+          <!-- DATA OWNERSHIP & KAFKA CORRELATION MATRIX -->
+          <div class="ownership-grid">
+            <!-- NEW PST -->
+            <div class="owner-card npst">
+              <div class="owner-head">
+                <span class="owner-title">New PST</span>
+                <span class="owner-db">db_newpst</span>
+              </div>
+              <div class="domain-block">
+                <span class="domain-label">Data Owner (Produce → Kafka)</span>
+                <div class="domain-tags">
+                  <span class="domain-tag owner-npst">Master Merk</span>
+                  <span class="domain-tag owner-npst">Master Jenis Aset</span>
+                  <span class="domain-tag owner-npst">Template Asset (Spesifikasi)</span>
+                  <span class="domain-tag owner-npst">Master Unit</span>
+                  <span class="domain-tag owner-npst">Asset Register</span>
+                  <span class="domain-tag owner-npst">Mutasi Aset</span>
+                </div>
+              </div>
+              <div class="domain-block">
+                <span class="domain-label">Need Data (Consume ← Kafka)</span>
+                <div class="domain-tags">
+                  <span class="domain-tag need">AHI &amp; Riwayat Perubahan AHI (PI &amp; NS)</span>
+                  <span class="domain-tag need">Pengujian Terakhir</span>
+                  <span class="domain-tag need">Tindak Lanjut</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- KAFKA BROKER HUB -->
+            <div class="kafka-hub">
+              <div class="kafka-hub-title">
+                <span>Apache Kafka</span>
+                <span class="mono" style="font-size:10px; color:#86EFAC;">STREAMING</span>
+              </div>
+              <div class="kafka-key-box">
+                <div class="k">id_functloc</div>
+                <div class="d">Kunci korelasi data lokasi / unit (atasi beda internal ID lokasi PI vs PST).</div>
+              </div>
+              <div class="kafka-key-box">
+                <div class="k">techidentno</div>
+                <div class="d">Kunci korelasi data aset (atasi beda internal ID aset PI vs PST).</div>
+              </div>
+              <div style="font-size:10.5px; color:#94A3B8; text-align:center;">
+                9 Topics · 63 Partitions · Retensi 14 Hari
+              </div>
+            </div>
+
+            <!-- POWER INSPECT -->
+            <div class="owner-card pi">
+              <div class="owner-head">
+                <span class="owner-title">Power Inspect (+ NS)</span>
+                <span class="owner-db">sigatra_dbprod / newsrintami</span>
+              </div>
+              <div class="domain-block">
+                <span class="domain-label">Data Owner (Produce → Kafka)</span>
+                <div class="domain-tags">
+                  <span class="domain-tag owner-pi">Data Inspeksi Aset (Pengujian Terakhir)</span>
+                  <span class="domain-tag owner-pi">AHI &amp; Riwayat AHI (PI &amp; NS)</span>
+                  <span class="domain-tag owner-pi">Tindak Lanjut</span>
+                </div>
+              </div>
+              <div class="domain-block">
+                <span class="domain-label">Need Data (Consume ← Kafka)</span>
+                <div class="domain-tags">
+                  <span class="domain-tag need">Data Master Aset (Merk, Jenis, Template)</span>
+                  <span class="domain-tag need">Data Master Unit</span>
+                  <span class="domain-tag need">Data Asset Register &amp; Mutasi</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4 MONITORING TABS -->
+        <div>
+          <div class="tab-bar" role="tablist">
+            <button class="tab-btn active" role="tab" data-tab="topics" onclick="switchTab('topics', this)">
+              Monitoring Topic Kafka
+              <span class="tab-count" id="topicTabCount">9</span>
+            </button>
+            <button class="tab-btn" role="tab" data-tab="units" onclick="switchTab('units', this)">
+              Monitoring Per Unit
+              <span class="tab-count" id="unitTabCount">5</span>
+            </button>
+            <button class="tab-btn" role="tab" data-tab="logs" onclick="switchTab('logs', this)">
+              Stream Log Event
+              <span class="tab-count" id="logTabCount">6</span>
+            </button>
+            <button class="tab-btn" role="tab" data-tab="dlq" onclick="switchTab('dlq', this)">
+              Dead Letter Queue (DLQ)
+              <span class="tab-count alert" id="dlqTabCount">3</span>
+            </button>
+          </div>
+
+          <div class="tab-panel-shell">
+            <!-- TAB 1: MONITORING TOPIC KAFKA (9 TOPICS) -->
+            <div class="tab-panel active" id="panel-topics">
+              <div class="toolbar-row">
+                <div class="filter-group">
+                  <input type="text" class="input-sm" id="topicSearch" placeholder="Cari nama topic atau domain data..." oninput="renderTopics()" style="width:240px;" />
+                  <select class="select-sm" id="topicDirFilter" onchange="renderTopics()">
+                    <option value="ALL">Semua Producer</option>
+                    <option value="OUT">Producer: New PST → PI</option>
+                    <option value="IN">Producer: PI &amp; NS → New PST</option>
+                  </select>
+                </div>
+                <span id="topicSummaryText" style="font-size:12px; color:var(--text-hint);"></span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Kafka Topic &amp; Domain Data</th>
+                      <th>Arah Stream</th>
+                      <th>Kunci Korelasi</th>
+                      <th>Partition / Lag</th>
+                      <th>Event (24j)</th>
+                      <th>Last Message</th>
+                      <th>Status</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="topicsBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB 2: MONITORING PER UNIT -->
+            <div class="tab-panel" id="panel-units">
+              <div class="toolbar-row">
+                <div class="filter-group">
+                  <input type="text" class="input-sm" id="unitSearch" placeholder="Cari UIW / UIT / UPT..." oninput="renderUnits()" style="width:230px;" />
+                  <select class="select-sm" id="unitStatusFilter" onchange="renderUnits()">
+                    <option value="ALL">Semua Status</option>
+                    <option value="Sinkron">Sinkron</option>
+                    <option value="Ada Selisih">Ada Selisih</option>
+                    <option value="Ada DLQ">Ada DLQ</option>
+                  </select>
+                </div>
+                <span id="unitSummaryText" style="font-size:12px; color:var(--text-hint);"></span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Unit Induk / UPT</th>
+                      <th>Master Unit (id_functloc)</th>
+                      <th>Asset Register (techidentno)</th>
+                      <th>Pengujian, AHI &amp; Tindak Lanjut</th>
+                      <th>Last Stream</th>
+                      <th>Status</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="unitsBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB 3: STREAM LOG EVENT -->
+            <div class="tab-panel" id="panel-logs">
+              <div class="toolbar-row">
+                <div class="filter-group">
+                  <input type="text" class="input-sm" id="logSearch" placeholder="Cari Topic, techidentno, id_functloc..." oninput="renderLogs()" style="width:250px;" />
+                  <select class="select-sm" id="logDirFilter" onchange="renderLogs()">
+                    <option value="ALL">Semua Arah</option>
+                    <option value="OUT">New PST → Power Inspect</option>
+                    <option value="IN">PI &amp; NS → New PST</option>
+                  </select>
+                  <select class="select-sm" id="logStatusFilter" onchange="renderLogs()">
+                    <option value="ALL">Semua Status</option>
+                    <option value="Committed">Committed</option>
+                    <option value="Retry">Retry</option>
+                    <option value="DLQ">DLQ</option>
+                  </select>
+                </div>
+                <span id="logSummaryText" style="font-size:12px; color:var(--text-hint);"></span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>Topic &amp; Offset</th>
+                      <th>Arah</th>
+                      <th>Message Key</th>
+                      <th>Ringkasan Event</th>
+                      <th>Status</th>
+                      <th>Payload</th>
+                    </tr>
+                  </thead>
+                  <tbody id="logsBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB 4: DEAD LETTER QUEUE (DLQ) -->
+            <div class="tab-panel" id="panel-dlq">
+              <div id="dlqContainer"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- DRAWER: SCHEMA / PAYLOAD INSPECTOR -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="detailDrawer">
+    <div class="drawer-header">
+      <h3 id="drawerTitle">Detail Event Kafka</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeDrawer()">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const KAFKA_TOPICS = [
+      // Producer: New PST (6 Topics)
+      {
+        topic: 'npst.master.merk',
+        domain: 'Data Master Merk',
+        dir: 'OUT',
+        dirLabel: 'New PST → PI',
+        key: 'kode_merk',
+        partitions: 3,
+        lag: 0,
+        events24h: 14,
+        lastMsg: '02 Des 2026, 09:10',
+        status: 'Aktif',
+        schema: { topic: 'npst.master.merk', key: 'MERK-XD-SAKTI', event_type: 'UPSERT', payload: { kode_merk: 'MERK-XD-SAKTI', nama_merk: 'XD SAKTI INDONESIA', negara: 'INDONESIA' } }
+      },
+      {
+        topic: 'npst.master.jenis-aset',
+        domain: 'Data Master Jenis Aset',
+        dir: 'OUT',
+        dirLabel: 'New PST → PI',
+        key: 'kode_jenis',
+        partitions: 3,
+        lag: 0,
+        events24h: 6,
+        lastMsg: '02 Des 2026, 08:45',
+        status: 'Aktif',
+        schema: { topic: 'npst.master.jenis-aset', key: 'TRAFO-DAYA', event_type: 'UPSERT', payload: { kode_jenis: 'TRAFO-DAYA', nama_jenis: 'Power Transformer', kategori: 'Peralatan Utama GI' } }
+      },
+      {
+        topic: 'npst.master.template-spec',
+        domain: 'Data Master Template Asset (Spesifikasi)',
+        dir: 'OUT',
+        dirLabel: 'New PST → PI',
+        key: 'kode_template',
+        partitions: 3,
+        lag: 0,
+        events24h: 22,
+        lastMsg: '02 Des 2026, 09:15',
+        status: 'Aktif',
+        schema: { topic: 'npst.master.template-spec', key: 'TPL-TRAFO-150KV', event_type: 'SCHEMA_UPDATED', payload: { kode_template: 'TPL-TRAFO-150KV', total_atribut: 56, sample_fields: ['DAYA', 'TEG_OPERASI', 'IMPDNS', 'BIL'] } }
+      },
+      {
+        topic: 'npst.master.unit',
+        domain: 'Data Master Unit (Level 1–5)',
+        dir: 'OUT',
+        dirLabel: 'New PST → PI',
+        key: 'id_functloc',
+        partitions: 6,
+        lag: 0,
+        events24h: 186,
+        lastMsg: '02 Des 2026, 09:42',
+        status: 'Aktif',
+        schema: { topic: 'npst.master.unit', key: 'TRS-2413-057.057-B0001', event_type: 'UNIT_UPSERT', payload: { id_functloc: 'TRS-2413-057.057-B0001', unit_level_1: 'UIW NTB', unit_level_2: 'UPT MATARAM', unit_level_4: 'GI 150KV MATARAM', unit_level_5: 'BAY TRAFO #1 150/22 KV' } }
+      },
+      {
+        topic: 'npst.asset.register',
+        domain: 'Data Asset Register',
+        dir: 'OUT',
+        dirLabel: 'New PST → PI',
+        key: 'techidentno',
+        partitions: 12,
+        lag: 0,
+        events24h: 4820,
+        lastMsg: '02 Des 2026, 09:48',
+        status: 'Aktif',
+        schema: { topic: 'npst.asset.register', key: '11774101201200000001', event_type: 'ASSET_UPDATED', payload: { techidentno: '11774101201200000001', id_functloc: 'TRS-2413-057.057-B0001', jenis_aset: 'Power Transformer', merk: 'XD SAKTI INDONESIA', status: 'Operasi' } }
+      },
+      {
+        topic: 'npst.asset.mutasi',
+        domain: 'Data Mutasi Aset',
+        dir: 'OUT',
+        dirLabel: 'New PST → PI',
+        key: 'techidentno + id_functloc',
+        partitions: 6,
+        lag: 0,
+        events24h: 38,
+        lastMsg: '02 Des 2026, 09:30',
+        status: 'Aktif',
+        schema: { topic: 'npst.asset.mutasi', key: '11774101201200000001', event_type: 'ASSET_MUTATED', payload: { techidentno: '11774101201200000001', id_functloc_lama: 'TRS-2413-057.057-B0002', id_functloc_baru: 'TRS-2413-057.057-B0001', no_ba: 'BA-MUT-2026-088' } }
+      },
+      // Producer: Power Inspect & NS (3 Topics)
+      {
+        topic: 'pi.inspeksi.pengujian-terakhir',
+        domain: 'Data Inspeksi Aset (Pengujian Terakhir)',
+        dir: 'IN',
+        dirLabel: 'PI → New PST',
+        key: 'techidentno',
+        partitions: 12,
+        lag: 0,
+        events24h: 6410,
+        lastMsg: '02 Des 2026, 09:47',
+        status: 'Aktif',
+        schema: { topic: 'pi.inspeksi.pengujian-terakhir', key: '11774101201200000001', event_type: 'INSPECTION_VERIFIED', payload: { techidentno: '11774101201200000001', id_functloc: 'TRS-2413-057.057-B0001', id_inspeksi: 'INS-PI-2026-08421', jenis_pengujian: 'DGA & Thermovisi', tgl_pengujian: '2026-12-01' } }
+      },
+      {
+        topic: 'pi-ns.asset.ahi-history',
+        domain: 'AHI & Riwayat Perubahan AHI (PI & NS)',
+        dir: 'IN',
+        dirLabel: 'PI & NS → New PST',
+        key: 'techidentno',
+        partitions: 12,
+        lag: 2,
+        events24h: 5980,
+        lastMsg: '02 Des 2026, 09:48',
+        status: 'Lag Ringan',
+        schema: { topic: 'pi-ns.asset.ahi-history', key: '11774101201200000001', event_type: 'AHI_CHANGED', payload: { techidentno: '11774101201200000001', sumber: 'Power Inspect & New Srintami', skema: 'Skor AHI 2023', bobot: 1, keterangan: 'Very Good', anomali: false, tgl_perubahan_ahi: '2026-10-14T09:42:00+08:00', tgl_terakhir_update: '2026-12-02T09:48:00+08:00' } }
+      },
+      {
+        topic: 'pi.inspeksi.tindak-lanjut',
+        domain: 'Tindak Lanjut Anomali / Temuan',
+        dir: 'IN',
+        dirLabel: 'PI → New PST',
+        key: 'techidentno',
+        partitions: 6,
+        lag: 0,
+        events24h: 944,
+        lastMsg: '02 Des 2026, 09:44',
+        status: 'Aktif',
+        schema: { topic: 'pi.inspeksi.tindak-lanjut', key: '11774101201200000001', event_type: 'FOLLOWUP_UPDATED', payload: { techidentno: '11774101201200000001', id_functloc: 'TRS-2413-057.057-B0001', id_tl: 'TL-2026-0412', status_tl: 'Selesai', rekomendasi: 'Purifikasi minyak trafo & re-test DGA' } }
+      }
+    ];
+
+    const UNIT_MONITORING = [
+      { id: 'U1', uiw: 'UIW NTB', upt: 'UPT MATARAM', unitSync: '412 / 413', assetSync: '3.240 / 3.240', testAhi: '186 pengujian · 142 AHI · 14 TL', lastSync: '02 Des 2026, 09:48', status: 'Ada DLQ' },
+      { id: 'U2', uiw: 'UIT JBB', upt: 'UPT CAWANG', unitSync: '1.280 / 1.280', assetSync: '11.420 / 11.420', testAhi: '394 pengujian · 288 AHI · 29 TL', lastSync: '02 Des 2026, 09:47', status: 'Sinkron' },
+      { id: 'U3', uiw: 'UIT JBT', upt: 'UPT BANDUNG', unitSync: '1.510 / 1.510', assetSync: '10.890 / 10.902', testAhi: '312 pengujian · 225 AHI · 21 TL', lastSync: '02 Des 2026, 09:45', status: 'Ada Selisih' },
+      { id: 'U4', uiw: 'UIT JBN', upt: 'UPT SURABAYA', unitSync: '1.890 / 1.890', assetSync: '9.846 / 9.846', testAhi: '248 pengujian · 179 AHI · 18 TL', lastSync: '02 Des 2026, 09:43', status: 'Sinkron' },
+      { id: 'U5', uiw: 'UIT SBU', upt: 'UPT MEDAN', unitSync: '1.319 / 1.319', assetSync: '7.420 / 7.420', testAhi: '144 pengujian · 108 AHI · 9 TL', lastSync: '02 Des 2026, 09:40', status: 'Sinkron' }
+    ];
+
+    const LOGS = [
+      {
+        time: '02 Des 2026, 09:48',
+        topic: 'pi-ns.asset.ahi-history',
+        offset: 'p4 · #98412',
+        dir: 'IN',
+        key: 'techidentno: 11774101201200000001',
+        summary: 'Update AHI (Very Good · Bobot 1) dari PI & NS ke Asset Profile',
+        status: 'Committed',
+        payload: { topic: 'pi-ns.asset.ahi-history', partition: 4, offset: 98412, key: '11774101201200000001', sumber: 'PI & NS', bobot: 1, keterangan: 'Very Good', tgl_perubahan_ahi: '2026-10-14T09:42:00+08:00' }
+      },
+      {
+        time: '02 Des 2026, 09:47',
+        topic: 'pi.inspeksi.pengujian-terakhir',
+        offset: 'p2 · #55210',
+        dir: 'IN',
+        key: 'techidentno: 11774101201200000001',
+        summary: 'Push hasil pengujian terakhir DGA & Thermovisi (Verifikasi 2)',
+        status: 'Committed',
+        payload: { topic: 'pi.inspeksi.pengujian-terakhir', partition: 2, offset: 55210, key: '11774101201200000001', id_functloc: 'TRS-2413-057.057-B0001', id_inspeksi: 'INS-PI-2026-08421' }
+      },
+      {
+        time: '02 Des 2026, 09:44',
+        topic: 'pi.inspeksi.tindak-lanjut',
+        offset: 'p1 · #14088',
+        dir: 'IN',
+        key: 'techidentno: 11774101201200000001',
+        summary: 'Update status Tindak Lanjut TL-2026-0412 (Selesai)',
+        status: 'Committed',
+        payload: { topic: 'pi.inspeksi.tindak-lanjut', partition: 1, offset: 14088, key: '11774101201200000001', id_tl: 'TL-2026-0412', status: 'Selesai' }
+      },
+      {
+        time: '02 Des 2026, 09:42',
+        topic: 'npst.master.unit',
+        offset: 'p0 · #22104',
+        dir: 'OUT',
+        key: 'id_functloc: TRS-2413-057.057-B0001',
+        summary: 'Sinkronisasi Master Unit Level 5 (GI 150KV MATARAM)',
+        status: 'Committed',
+        payload: { topic: 'npst.master.unit', partition: 0, offset: 22104, key: 'TRS-2413-057.057-B0001', unit_level_5: 'BAY TRAFO #1 150/22 KV' }
+      },
+      {
+        time: '02 Des 2026, 09:30',
+        topic: 'npst.asset.mutasi',
+        offset: 'p3 · #4190',
+        dir: 'OUT',
+        key: 'techidentno: 11774101201200000099',
+        summary: 'Event Mutasi Aset antar Bay — gagal resolve id_functloc di consumer PI',
+        status: 'DLQ',
+        payload: { topic: 'npst.asset.mutasi', partition: 3, offset: 4190, key: '11774101201200000099', error: 'FUNCTLOC_NOT_FOUND_IN_PI', id_functloc_baru: 'TRS-2413-057.057-B0099' }
+      },
+      {
+        time: '02 Des 2026, 09:15',
+        topic: 'npst.master.template-spec',
+        offset: 'p1 · #1082',
+        dir: 'OUT',
+        key: 'kode_template: TPL-TRAFO-150KV',
+        summary: 'Broadcast pembaruan Template Spesifikasi Power Transformer',
+        status: 'Committed',
+        payload: { topic: 'npst.master.template-spec', partition: 1, offset: 1082, key: 'TPL-TRAFO-150KV', total_fields: 56 }
+      }
+    ];
+
+    const DLQ_ITEMS = [
+      {
+        id: 'DLQ-001',
+        topic: 'npst.asset.mutasi',
+        dir: 'OUT',
+        key: 'id_functloc: TRS-2413-057.057-B0099',
+        title: 'id_functloc Tujuan Belum Tersedia di Consumer Power Inspect',
+        detail: 'Event mutasi aset diterima sebelum event npst.master.unit selesai diproses di consumer PI.',
+        actionLabel: 'Replay Event'
+      },
+      {
+        id: 'DLQ-002',
+        topic: 'pi.inspeksi.pengujian-terakhir',
+        dir: 'IN',
+        key: 'techidentno: (kosong) · INS-PI-2026-08519',
+        title: 'Message Pengujian Tanpa Key techidentno',
+        detail: 'Data pengujian DGA dari Power Inspect tidak membawa techidentno sehingga ditolak consumer New PST.',
+        actionLabel: 'Resolve Key & Replay'
+      },
+      {
+        id: 'DLQ-003',
+        topic: 'pi-ns.asset.ahi-history',
+        dir: 'IN',
+        key: 'techidentno: 11774101201200000044',
+        title: 'Consumer Timeout Saat Commit Offset Riwayat AHI (NS)',
+        detail: 'Batch 12 event AHI dari New Srintami timeout saat write ke New PST. Aman di-replay (idempotent).',
+        actionLabel: 'Replay Batch'
+      }
+    ];
+
+    const PERIOD_KPI = {
+      today: { events: '18.420', sub: 'Hari ini · 99.6%' },
+      '7d': { events: '124.890', sub: '7 hari · 99.7%' },
+      '30d': { events: '512.340', sub: '30 hari · 99.5%' }
+    };
+
+    function renderAll() {
+      renderTopics();
+      renderUnits();
+      renderLogs();
+      renderDlq();
+      const totalLag = KAFKA_TOPICS.reduce((s, t) => s + t.lag, 0);
+      document.getElementById('kpiLagSub').textContent = `Total lag: ${totalLag} msg`;
+      document.getElementById('topicTabCount').textContent = KAFKA_TOPICS.length;
+      document.getElementById('unitTabCount').textContent = UNIT_MONITORING.length;
+      document.getElementById('logTabCount').textContent = LOGS.length;
+      document.getElementById('dlqTabCount').textContent = DLQ_ITEMS.length;
+      document.getElementById('dlqTabCount').className = DLQ_ITEMS.length ? 'tab-count alert' : 'tab-count';
+      document.getElementById('kpiDlqCount').textContent = DLQ_ITEMS.length;
+      document.getElementById('kpiDlqCount').style.color = DLQ_ITEMS.length ? 'var(--danger)' : 'var(--success)';
+    }
+
+    function renderTopics() {
+      const q = (document.getElementById('topicSearch').value || '').trim().toLowerCase();
+      const dir = document.getElementById('topicDirFilter').value;
+
+      const filtered = KAFKA_TOPICS.filter(t => {
+        if (dir !== 'ALL' && t.dir !== dir) return false;
+        if (!q) return true;
+        return t.topic.toLowerCase().includes(q) || t.domain.toLowerCase().includes(q) || t.key.toLowerCase().includes(q);
+      });
+
+      document.getElementById('topicSummaryText').textContent = `Menampilkan ${filtered.length} dari ${KAFKA_TOPICS.length} topic Kafka`;
+
+      document.getElementById('topicsBody').innerHTML = filtered.map(t => {
+        const cls = t.lag === 0 ? 'ok' : 'warn';
+        return `
+          <tr>
+            <td>
+              <div class="mono" style="font-weight:700; color:var(--text-primary); font-size:12px;">${escapeHtml(t.topic)}</div>
+              <div style="font-size:11.5px; color:var(--text-secondary);">${escapeHtml(t.domain)}</div>
+            </td>
+            <td><span class="dir-badge ${t.dir === 'OUT' ? 'out' : 'in'}">${escapeHtml(t.dirLabel)}</span></td>
+            <td><span class="key-pill">${escapeHtml(t.key)}</span></td>
+            <td class="mono" style="font-size:11.5px;">${t.partitions}p · <strong style="color:${t.lag > 0 ? 'var(--warning)' : 'var(--success)'};">lag ${t.lag}</strong></td>
+            <td class="mono" style="font-weight:600;">${t.events24h.toLocaleString('id-ID')}</td>
+            <td class="mono" style="font-size:11.5px; white-space:nowrap;">${escapeHtml(t.lastMsg)}</td>
+            <td><span class="status-pill ${cls}">${escapeHtml(t.status)}</span></td>
+            <td style="white-space:nowrap;">
+              <div style="display:flex; gap:5px;">
+                <button class="btn btn-secondary btn-sm" onclick="openSchemaDrawer('${t.topic}')">Schema</button>
+                <button class="btn btn-primary btn-sm" onclick="replayTopic('${t.topic}')">Replay</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderUnits() {
+      const q = (document.getElementById('unitSearch').value || '').trim().toLowerCase();
+      const st = document.getElementById('unitStatusFilter').value;
+
+      const filtered = UNIT_MONITORING.filter(u => {
+        if (st !== 'ALL' && u.status !== st) return false;
+        if (!q) return true;
+        return u.uiw.toLowerCase().includes(q) || u.upt.toLowerCase().includes(q);
+      });
+
+      document.getElementById('unitSummaryText').textContent = `Menampilkan ${filtered.length} dari ${UNIT_MONITORING.length} unit`;
+
+      document.getElementById('unitsBody').innerHTML = filtered.map(u => {
+        const cls = u.status === 'Sinkron' ? 'ok' : (u.status === 'Ada Selisih' ? 'warn' : 'err');
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:700;">${escapeHtml(u.upt)}</div>
+              <div style="font-size:11px; color:var(--text-hint);">${escapeHtml(u.uiw)}</div>
+            </td>
+            <td class="mono" style="font-weight:600;">${escapeHtml(u.unitSync)}</td>
+            <td class="mono" style="font-weight:600;">${escapeHtml(u.assetSync)}</td>
+            <td class="tabular" style="font-size:12px;">${escapeHtml(u.testAhi)}</td>
+            <td class="mono" style="font-size:11.5px; white-space:nowrap;">${escapeHtml(u.lastSync)}</td>
+            <td><span class="status-pill ${cls}">${escapeHtml(u.status)}</span></td>
+            <td><button class="btn btn-secondary btn-sm" onclick="resyncUnit('${u.id}')">Replay Unit</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderLogs() {
+      const q = (document.getElementById('logSearch').value || '').trim().toLowerCase();
+      const dir = document.getElementById('logDirFilter').value;
+      const st = document.getElementById('logStatusFilter').value;
+
+      const filtered = LOGS.filter(l => {
+        if (dir !== 'ALL' && l.dir !== dir) return false;
+        if (st !== 'ALL' && l.status !== st) return false;
+        if (!q) return true;
+        return l.topic.toLowerCase().includes(q) || l.key.toLowerCase().includes(q) || l.summary.toLowerCase().includes(q);
+      });
+
+      document.getElementById('logSummaryText').textContent = `Menampilkan ${filtered.length} dari ${LOGS.length} event`;
+
+      if (!filtered.length) {
+        document.getElementById('logsBody').innerHTML = `<tr><td colspan="7" style="text-align:center; padding:28px; color:var(--text-hint);">Tidak ada event yang cocok.</td></tr>`;
+        return;
+      }
+
+      document.getElementById('logsBody').innerHTML = filtered.map((l, i) => {
+        const cls = l.status === 'Committed' ? 'ok' : (l.status === 'Retry' ? 'warn' : 'err');
+        return `
+          <tr>
+            <td class="mono" style="font-size:11.5px; white-space:nowrap;">${escapeHtml(l.time)}</td>
+            <td>
+              <div class="mono" style="font-weight:600; color:var(--pln-blue); font-size:11.5px;">${escapeHtml(l.topic)}</div>
+              <div class="mono" style="font-size:10.5px; color:var(--text-hint);">${escapeHtml(l.offset)}</div>
+            </td>
+            <td><span class="dir-badge ${l.dir === 'OUT' ? 'out' : 'in'}">${l.dir === 'OUT' ? 'NPST → PI' : 'PI/NS → NPST'}</span></td>
+            <td class="mono" style="font-size:11.5px;">${escapeHtml(l.key)}</td>
+            <td style="font-size:12px;">${escapeHtml(l.summary)}</td>
+            <td><span class="status-pill ${cls}">${escapeHtml(l.status)}</span></td>
+            <td><button class="btn btn-secondary btn-sm" onclick="openLogPayload(${LOGS.indexOf(l)})">JSON</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderDlq() {
+      const el = document.getElementById('dlqContainer');
+      if (!DLQ_ITEMS.length) {
+        el.innerHTML = `
+          <div class="empty-state">
+            <h4>Dead Letter Queue kosong</h4>
+            <p>Seluruh event Kafka antara New PST, Power Inspect, dan New Srintami berhasil dikonsumsi tanpa error.</p>
+          </div>
+        `;
+        return;
+      }
+
+      el.innerHTML = `
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Arah</th>
+                <th>Topic &amp; Message Key</th>
+                <th>Kendala Consumer</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${DLQ_ITEMS.map(d => `
+                <tr>
+                  <td class="mono" style="font-weight:700; color:var(--danger);">${escapeHtml(d.id)}</td>
+                  <td><span class="dir-badge ${d.dir === 'OUT' ? 'out' : 'in'}">${d.dir === 'OUT' ? 'NPST → PI' : 'PI/NS → NPST'}</span></td>
+                  <td>
+                    <div class="mono" style="font-weight:600; font-size:11.5px; color:var(--pln-blue);">${escapeHtml(d.topic)}</div>
+                    <div class="mono" style="font-size:11px; color:var(--text-hint);">${escapeHtml(d.key)}</div>
+                  </td>
+                  <td>
+                    <div style="font-weight:600;">${escapeHtml(d.title)}</div>
+                    <div style="font-size:11.5px; color:var(--text-secondary); margin-top:2px;">${escapeHtml(d.detail)}</div>
+                  </td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-primary btn-sm" onclick="replayDlq('${d.id}')">${escapeHtml(d.actionLabel)}</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function replayTopic(topicName) {
+      const t = KAFKA_TOPICS.find(x => x.topic === topicName);
+      if (!t) return;
+      const now = '02 Des 2026, 09:50';
+      t.lag = 0;
+      t.status = 'Aktif';
+      t.lastMsg = now;
+      t.events24h += 5;
+
+      LOGS.unshift({
+        time: now,
+        topic: t.topic,
+        offset: `p0 · #${Math.floor(10000 + Math.random() * 89999)}`,
+        dir: t.dir,
+        key: `${t.key}: REPLAY`,
+        summary: `Manual replay topic ${t.domain} (5 event)`,
+        status: 'Committed',
+        payload: t.schema
+      });
+
+      renderAll();
+      showToast(`Topic ${t.topic} selesai di-replay (lag = 0)`);
+    }
+
+    function resyncUnit(unitId) {
+      const u = UNIT_MONITORING.find(x => x.id === unitId);
+      if (!u) return;
+      const now = '02 Des 2026, 09:51';
+      u.status = 'Sinkron';
+      u.lastSync = now;
+      if (u.id === 'U1') u.unitSync = '413 / 413';
+      if (u.id === 'U3') u.assetSync = '10.902 / 10.902';
+
+      LOGS.unshift({
+        time: now,
+        topic: 'npst.master.unit',
+        offset: 'p1 · #22119',
+        dir: 'OUT',
+        key: `id_functloc: ${u.upt}`,
+        summary: `Replay stream 2 arah unit ${u.upt} selesai`,
+        status: 'Committed',
+        payload: { unit: u.upt, uiw: u.uiw, key_type: 'id_functloc + techidentno', status: 'COMMITTED' }
+      });
+
+      renderAll();
+      showToast(`Stream unit ${u.upt} berhasil di-replay`);
+    }
+
+    function replayDlq(dlqId) {
+      const idx = DLQ_ITEMS.findIndex(x => x.id === dlqId);
+      if (idx === -1) return;
+      const item = DLQ_ITEMS.splice(idx, 1)[0];
+      const now = '02 Des 2026, 09:52';
+
+      LOGS.unshift({
+        time: now,
+        topic: item.topic,
+        offset: 'dlq-replay · OK',
+        dir: item.dir,
+        key: item.key,
+        summary: `Replay DLQ ${item.id} berhasil dikonsumsi`,
+        status: 'Committed',
+        payload: { dlq_id: item.id, topic: item.topic, key: item.key, action: item.actionLabel, status: 'COMMITTED' }
+      });
+
+      renderAll();
+      showToast(`${item.id} berhasil di-replay ke consumer`);
+    }
+
+    function onPeriodChange(val) {
+      const p = PERIOD_KPI[val] || PERIOD_KPI.today;
+      document.getElementById('kpiEventsCount').textContent = p.events;
+      document.getElementById('kpiPeriodSub').textContent = p.sub;
+      showToast(`Periode monitoring: ${p.sub}`);
+    }
+
+    function refreshMonitoring() {
+      document.getElementById('heroLastUpdate').textContent = '02 Des 2026, 09:52';
+      showToast('Status monitoring Kafka diperbarui');
+    }
+
+    function openSchemaDrawer(topicName) {
+      const t = KAFKA_TOPICS.find(x => x.topic === topicName);
+      if (!t) return;
+      document.getElementById('drawerTitle').textContent = `Kafka Event Schema — ${t.topic}`;
+      document.getElementById('drawerBody').innerHTML = `
+        <div style="margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <span class="dir-badge ${t.dir === 'OUT' ? 'out' : 'in'}">${escapeHtml(t.dirLabel)}</span>
+          <span class="key-pill">Key: ${escapeHtml(t.key)}</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">Domain: <strong>${escapeHtml(t.domain)}</strong></div>
+        <div class="code-block">${escapeHtml(JSON.stringify(t.schema, null, 2))}</div>
+      `;
+      document.getElementById('drawerBackdrop').classList.add('open');
+      document.getElementById('detailDrawer').classList.add('open');
+    }
+
+    function openLogPayload(idx) {
+      const l = LOGS[idx];
+      if (!l) return;
+      document.getElementById('drawerTitle').textContent = `Kafka Payload — ${l.topic}`;
+      document.getElementById('drawerBody').innerHTML = `
+        <div style="margin-bottom:12px; font-size:12px; color:var(--text-secondary);">
+          <strong>${escapeHtml(l.key)}</strong> · ${escapeHtml(l.offset)}
+        </div>
+        <div class="code-block">${escapeHtml(JSON.stringify(l.payload, null, 2))}</div>
+      `;
+      document.getElementById('drawerBackdrop').classList.add('open');
+      document.getElementById('detailDrawer').classList.add('open');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawerBackdrop').classList.remove('open');
+      document.getElementById('detailDrawer').classList.remove('open');
+    }
+
+    function exportLogsCsv() {
+      const header = 'Timestamp,Topic,Offset,Arah,Key,Ringkasan,Status\n';
+      const rows = LOGS.map(l => `"${l.time}","${l.topic}","${l.offset}","${l.dir === 'OUT' ? 'NPST->PI' : 'PI/NS->NPST'}","${l.key}","${l.summary}","${l.status}"`).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'monitoring-kafka-pi-newpst.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Stream log Kafka diekspor ke CSV');
+    }
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      document.getElementById(`panel-${tabId}`)?.classList.add('active');
+    }
+
+    function switchTabByName(tabId) {
+      const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+      switchTab(tabId, btn);
+    }
+
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    renderAll();
+  </script>
+</body>
+
+</html>
