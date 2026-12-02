@@ -532,12 +532,22 @@
 
     .lightbox-dialog {
       background: #FFFFFF;
-      border-radius: var(--radius-md);
-      width: 100%;
-      max-width: 780px;
-      border: 1px solid var(--border);
-      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+      border-radius: 0;
+      width: 760px;
+      max-width: 94vw;
+      height: 100vh;
+      max-height: 100vh;
+      border-left: 1px solid var(--border);
+      box-shadow: -10px 0 32px rgba(15, 23, 42, 0.18);
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-backdrop.open .lightbox-dialog {
+      transform: translateX(0);
     }
 
     .lightbox-toolbar {
@@ -587,8 +597,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 410px;
-      max-height: 55vh;
+      flex: 1;
+      min-height: 360px;
       overflow: hidden;
     }
 
@@ -1769,30 +1779,46 @@
       overflow-y: auto;
     }
 
-    /* ================= UPLOAD MODAL ================= */
+    /* ================= RIGHT SLIDE-OVER OVERLAYS (FULL PAGE HEIGHT) ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.4);
+      background: rgba(15, 23, 42, 0.38);
       z-index: 220;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      display: flex;
+      align-items: stretch;
+      justify-content: flex-end;
+      padding: 0;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
     }
 
     .modal-backdrop.open {
-      display: flex;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
     }
 
     .modal-dialog {
       background: #FFFFFF;
-      border-radius: var(--radius-md);
-      width: 100%;
-      max-width: 460px;
-      border: 1px solid var(--border);
-      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.16);
+      border-radius: 0;
+      width: 520px;
+      max-width: 94vw;
+      height: 100vh;
+      max-height: 100vh;
+      border-left: 1px solid var(--border);
+      box-shadow: -10px 0 32px rgba(15, 23, 42, 0.16);
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-backdrop.open .modal-dialog {
+      transform: translateX(0);
     }
 
     .modal-header {
@@ -1801,6 +1827,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-shrink: 0;
     }
 
     .modal-header h3 {
@@ -1813,6 +1840,8 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      flex: 1;
+      overflow-y: auto;
     }
 
     .modal-footer {
@@ -1822,6 +1851,7 @@
       display: flex;
       justify-content: flex-end;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .dropzone {
@@ -2274,10 +2304,6 @@
               <div class="identity-text">
                 <div class="kicker-row">
                   <span class="kicker-label" id="heroJenis">POWER TRANSFORMER</span>
-                  <span class="kicker-sep">·</span>
-                  <span class="kicker-meta" id="heroPasangan">OUTDOOR</span>
-                  <span class="kicker-sep">·</span>
-                  <span class="kicker-meta" id="heroStandard">IEC 60076-SERIES</span>
                 </div>
                 <div class="asset-title-row">
                   <h1 class="asset-title" id="heroTitle">SFZ-60000/150 — BAY TRAFO #1 150/22 KV</h1>
@@ -2291,6 +2317,13 @@
                     <span class="meta-chip-label">Techidentno</span>
                     <button class="copy-trigger" onclick="copyTechidentno()" title="Salin Techidentno">
                       <span id="heroTechidentno">11774101201200000001</span>
+                      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg>
+                    </button>
+                  </div>
+                  <div class="meta-chip">
+                    <span class="meta-chip-label">EQ Number SAP</span>
+                    <button class="copy-trigger" onclick="copyEqNumber()" title="Salin EQ Number SAP">
+                      <span id="heroEqNumber">1000048291</span>
                       <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg>
                     </button>
                   </div>
@@ -2319,7 +2352,7 @@
             </div>
             <div class="telemetry-cell">
               <span class="telemetry-label" id="kpiTeganganLabel">Tegangan Operasi</span>
-              <div class="telemetry-value tabular" id="kpiTegangan">150 / 22 kV <span class="telemetry-sub">YNyn0+d</span></div>
+              <div class="telemetry-value tabular" id="kpiTegangan">150 / 22 kV</div>
             </div>
             <div class="telemetry-cell">
               <span class="telemetry-label">Lokasi Gardu Induk / Koridor</span>
@@ -2382,15 +2415,23 @@
                   <div class="kv-grid" id="identityKvGrid"></div>
                 </div>
 
-                <!-- Parameter Utama Nameplate -->
+                <!-- Valuasi Aset + Riwayat Pembuatan Valuasi -->
                 <div class="section-block">
                   <div class="section-heading">
-                    <h3>Parameter Utama Nameplate</h3>
-                    <button class="btn btn-ghost btn-sm" id="viewAllSpecsBtn" onclick="switchTabByName('spesifikasi')" style="color:var(--pln-blue);">
-                      Lihat seluruh 56 spesifikasi →
+                    <div>
+                      <h3>Valuasi Aset</h3>
+                      <span class="section-sub" id="valuationSubLabel">Nilai perolehan, nilai buku, dan riwayat pembuatan valuasi</span>
+                    </div>
+                    <button class="btn btn-primary btn-sm" onclick="openValuationModal()">
+                      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                      Update Valuasi
                     </button>
                   </div>
-                  <div class="nameplate-grid" id="nameplateGrid"></div>
+                  <div id="valuationSummaryContainer"></div>
+                  <div style="margin-top:14px;">
+                    <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:8px;">Riwayat Pembuatan Valuasi</div>
+                    <div id="valuationHistoryContainer"></div>
+                  </div>
                 </div>
 
                 <!-- Usia & Siklus Hidup -->
@@ -2707,6 +2748,89 @@
     </div>
   </div>
 
+  <!-- MODAL UPDATE VALUASI ASET -->
+  <div class="modal-backdrop" id="valuationModal" onclick="if(event.target===this) closeValuationModal()">
+    <div class="modal-dialog" style="width:520px;">
+      <div class="modal-header">
+        <h3>Update Valuasi Aset</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeValuationModal()" aria-label="Tutup">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-field">
+            <label for="valYear">Tahun Valuasi</label>
+            <input type="number" id="valYear" value="2026" min="2000" max="2040" />
+          </div>
+          <div class="form-field">
+            <label for="valMethod">Metode / Dasar Valuasi</label>
+            <select id="valMethod">
+              <option value="Revaluasi KJPP">Revaluasi KJPP</option>
+              <option value="SAP FI-AA (Nilai Buku)">SAP FI-AA (Nilai Buku)</option>
+              <option value="Harga Perolehan Kontrak">Harga Perolehan Kontrak</option>
+              <option value="Estimasi Replacement Cost">Estimasi Replacement Cost</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="valAcquisition">Nilai Perolehan (Rp)</label>
+          <input type="number" id="valAcquisition" placeholder="Contoh: 18500000000" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-field">
+            <label for="valBook">Nilai Buku / NBV (Rp)</label>
+            <input type="number" id="valBook" placeholder="Contoh: 14183333333" />
+          </div>
+          <div class="form-field">
+            <label for="valReplacement">Nilai Penggantian / RCN (Rp)</label>
+            <input type="number" id="valReplacement" placeholder="Contoh: 21400000000" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Upload File Landasan Valuasi (PDF, JPG, PNG, XLSX)</label>
+          <div class="dropzone" onclick="document.getElementById('valFileInput').click()" style="padding:16px 14px;">
+            <input type="file" id="valFileInput" accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls" style="display:none;" onchange="onValFileSelected(event)" />
+            <svg width="20" height="20" fill="none" stroke="var(--pln-blue)" stroke-width="1.8" viewBox="0 0 24 24" style="margin-bottom:4px;"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <div style="font-size:12.5px; font-weight:600; color:var(--text-primary);" id="valDropzoneLabel">Klik untuk memilih file landasan valuasi</div>
+            <div style="font-size:11px; color:var(--text-hint); margin-top:2px;">Maksimal 10 MB · Pencatatan pembuat otomatis oleh sistem</div>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="valNote">Catatan Perubahan</label>
+          <input type="text" id="valNote" placeholder="Penyesuaian nilai buku & revaluasi aset tahunan" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeValuationModal()">Batal</button>
+        <button class="btn btn-primary" onclick="submitValuationUpdate()">Simpan Valuasi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER PREVIEW FILE LANDASAN VALUASI (INLINE PDF VIEWER) -->
+  <div class="modal-backdrop" id="valFilePreviewModal" onclick="if(event.target===this) closeValFilePreview()">
+    <div class="modal-dialog" style="width:760px;">
+      <div class="modal-header">
+        <div style="min-width:0;">
+          <h3 id="valPreviewTitle" style="font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">File Landasan Valuasi</h3>
+          <div id="valPreviewSub" style="font-size:11.5px; color:var(--text-hint); margin-top:2px;"></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closeValFilePreview()" aria-label="Tutup">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="valPreviewBody" style="padding:0; background:#1E293B; overflow:hidden;"></div>
+      <div class="modal-footer" style="justify-content:space-between; align-items:center;">
+        <a id="valPreviewDownload" href="#" download class="btn btn-secondary">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          Download PDF
+        </a>
+        <button class="btn btn-primary" onclick="closeValFilePreview()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
   <!-- PROTOTYPE STATE SIMULATOR -->
   <button type="button" class="sim-fab" id="simFabBtn" onclick="toggleSimPanel()">
     <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"></path></svg>
@@ -2775,6 +2899,16 @@
           <span class="sim-slider"></span>
         </label>
       </div>
+      <div class="sim-row">
+        <div class="sim-row-label">
+          <span>6. Valuasi Aset</span>
+          <span class="sim-row-sub" id="simStatusValuation">Ada data (2 riwayat)</span>
+        </div>
+        <label class="sim-switch">
+          <input type="checkbox" id="simToggleValuation" checked onchange="toggleSimState('valuation', this.checked)" />
+          <span class="sim-slider"></span>
+        </label>
+      </div>
     </div>
   </div>
 
@@ -2803,6 +2937,7 @@
     const ASSETS_DB = {
       '11774101201200000001': {
         techidentno: '11774101201200000001',
+        eqNumberSap: '1000048291',
         nia: '',
         jenisAset: 'Power Transformer',
         merk: 'XD SAKTI INDONESIA',
@@ -2952,11 +3087,42 @@
         ],
         linkedAssets: [],
         documents: [],
-        history: []
+        history: [],
+        valuations: [
+          {
+            createdAt: '15 Jan 2026, 10:20',
+            tahun: 2026,
+            nilaiPerolehan: 18500000000,
+            nilaiBuku: 14183333333,
+            nilaiPenggantian: 21400000000,
+            metode: 'Revaluasi KJPP',
+            fileName: 'BA_Valuasi_KJPP_2026_GI150kV_Mataram.pdf',
+            fileSize: '2.4 MB',
+            fileUrl: 'assets/BA_Valuasi_KJPP_2026_GI150kV_Mataram.pdf',
+            fileType: 'pdf',
+            author: 'Ardan (System)',
+            catatan: 'Revaluasi tahunan aset transmisi 150kV'
+          },
+          {
+            createdAt: '10 Jan 2024, 14:05',
+            tahun: 2024,
+            nilaiPerolehan: 18500000000,
+            nilaiBuku: 15416666667,
+            nilaiPenggantian: 19800000000,
+            metode: 'SAP FI-AA (Nilai Buku)',
+            fileName: 'Laporan_Nilai_Buku_SAP_FIAA_2024.pdf',
+            fileSize: '1.1 MB',
+            fileUrl: 'assets/Laporan_Nilai_Buku_SAP_FIAA_2024.pdf',
+            fileType: 'pdf',
+            author: 'System Sinkronisasi SAP',
+            catatan: 'Penarikan awal nilai buku dari SAP EAM / FI-AA'
+          }
+        ]
       },
 
       'TECH-2026-001': {
         techidentno: 'TECH-2026-001',
+        eqNumberSap: '1000051102',
         nia: 'NIA-889021',
         jenisAset: 'Air Bushing',
         merk: 'A-EBERLE',
@@ -3020,6 +3186,7 @@
 
       'TECH-2026-002': {
         techidentno: 'TECH-2026-002',
+        eqNumberSap: '1000051199',
         nia: 'NIA-889022',
         jenisAset: 'Transformator',
         merk: 'ABB',
@@ -3142,6 +3309,11 @@
     const currentAsset = ASSETS_DB[requestedId] || ASSETS_DB['11774101201200000001'];
     if (!currentAsset.opHistory) currentAsset.opHistory = [];
     if (!currentAsset.approvals) currentAsset.approvals = [];
+    if (!currentAsset.valuations) currentAsset.valuations = [];
+
+    const initialValuationsBackup = JSON.parse(JSON.stringify(
+      currentAsset.valuations.length ? currentAsset.valuations : ASSETS_DB['11774101201200000001'].valuations
+    ));
 
     // Store initial baseline so toggles can cleanly restore empty/initial state
     const initialBaseline = {
@@ -3159,7 +3331,8 @@
       usiaOperasi: currentAsset.usia.usiaOperasi !== '',
       linked: currentAsset.linkedAssets.length > 0,
       docsHistory: currentAsset.documents.length > 0 || currentAsset.history.length > 0,
-      approval: currentAsset.approvals.length > 0
+      approval: currentAsset.approvals.length > 0,
+      valuation: currentAsset.valuations.length > 0
     };
 
     let activeSpecCategory = 'ALL';
@@ -3175,12 +3348,11 @@
       // Hero Header
       renderAssetPhoto();
       document.getElementById('heroJenis').textContent = a.jenisAset.toUpperCase();
-      document.getElementById('heroPasangan').textContent = a.pasangan;
-      document.getElementById('heroStandard').textContent = a.standard;
       const bayName = a.lokasi[a.lokasi.length - 1]?.value || a.penempatan;
       document.getElementById('heroTitle').textContent = `${a.tipeAset} — ${bayName}`;
       document.getElementById('heroStatusText').textContent = a.status;
       document.getElementById('heroTechidentno').textContent = a.techidentno;
+      document.getElementById('heroEqNumber').textContent = a.eqNumberSap || '—';
       document.getElementById('heroMerk').textContent = a.merk;
       document.getElementById('heroSerial').textContent = a.serialId || '—';
       document.getElementById('heroPhasa').textContent = a.phasa || '—';
@@ -3189,7 +3361,7 @@
       document.getElementById('kpiDayaLabel').textContent = a.kpi.dayaLabel || 'Kapasitas Daya';
       document.getElementById('kpiTeganganLabel').textContent = a.kpi.teganganLabel || 'Tegangan Operasi';
       document.getElementById('kpiDaya').innerHTML = `${a.kpi.daya} <span class="telemetry-sub">${a.kpi.cooling}</span>`;
-      document.getElementById('kpiTegangan').innerHTML = `${a.kpi.tegangan} <span class="telemetry-sub">${a.kpi.vector}</span>`;
+      document.getElementById('kpiTegangan').textContent = a.kpi.tegangan;
       const level4 = a.lokasi[3]?.value || a.penempatan || '—';
       const level5 = a.lokasi[4]?.value || '';
       document.getElementById('kpiLokasi').innerHTML = level5
@@ -3200,21 +3372,12 @@
         ? `Usia Operasi: ${a.usia.usiaOperasi} Tahun`
         : 'Usia Operasi: Belum tercatat';
 
-      // Badges & Dynamic Spec CTA
+      // Badges
       document.getElementById('specTotalBadge').textContent = a.specs.length;
-      document.getElementById('viewAllSpecsBtn').textContent = `Lihat seluruh ${a.specs.length} spesifikasi →`;
       document.getElementById('linkedTotalBadge').textContent = a.linkedAssets.length;
       document.getElementById('docTotalBadge').textContent = a.documents.length;
 
       renderAhiSection();
-
-      // Nameplate Highlights
-      document.getElementById('nameplateGrid').innerHTML = a.nameplate.map(np => `
-        <div class="nameplate-box">
-          <span class="np-label">${np.label}</span>
-          <span class="np-val">${np.val}${np.unit ? `<span class="np-unit">${np.unit}</span>` : ''}</span>
-        </div>
-      `).join('');
 
       // Identitas Aset Key-Value Grid
       const identityFields = [
@@ -3222,6 +3385,7 @@
         { label: 'Merk / Pabrikan', val: a.merk },
         { label: 'Tipe Aset', val: a.tipeAset, mono: true },
         { label: 'Techidentno', val: a.techidentno, mono: true },
+        { label: 'EQ Number SAP', val: a.eqNumberSap, mono: true },
         { label: 'NIA (No. Induk Aset)', val: a.nia },
         { label: 'Serial ID', val: a.serialId, mono: true },
         { label: 'Phasa', val: a.phasa },
@@ -3234,6 +3398,9 @@
           <span class="kv-value ${f.val ? (f.mono ? 'mono' : '') : 'empty'}">${f.val || 'Belum diisi'}</span>
         </div>
       `).join('');
+
+      // Valuasi Aset + Riwayat Pembuatan Valuasi
+      renderValuation();
 
       // Usia Aset Grid + Lifecycle Bar + KPI Usia
       renderUsiaSection();
@@ -3378,6 +3545,202 @@
       `;
     }
 
+    function formatRupiah(num) {
+      if (num === null || num === undefined || num === '') return 'Belum tercatat';
+      return 'Rp ' + Number(num).toLocaleString('id-ID');
+    }
+
+    function renderValuation() {
+      const list = currentAsset.valuations || [];
+      const sumEl = document.getElementById('valuationSummaryContainer');
+      const histEl = document.getElementById('valuationHistoryContainer');
+
+      if (!list.length) {
+        sumEl.innerHTML = `
+          <div class="empty-state" style="border:1px solid var(--border); border-radius:var(--radius-sm); padding:24px 16px;">
+            <h4>Belum ada data valuasi aset</h4>
+            <p>Klik <strong>Update Valuasi</strong> untuk mencatat nilai perolehan, nilai buku (NBV), dan nilai penggantian aset ini.</p>
+          </div>
+        `;
+        histEl.innerHTML = `
+          <div style="font-size:12px; color:var(--text-hint); padding:10px 12px; border:1px dashed var(--border); border-radius:var(--radius-sm);">
+            Belum ada riwayat pembuatan valuasi.
+          </div>
+        `;
+        return;
+      }
+
+      const latest = list[0];
+      sumEl.innerHTML = `
+        <div class="nameplate-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+          <div class="nameplate-box">
+            <span class="np-label">Nilai Perolehan</span>
+            <span class="np-val" style="font-size:13.5px;">${formatRupiah(latest.nilaiPerolehan)}</span>
+          </div>
+          <div class="nameplate-box">
+            <span class="np-label">Nilai Buku (NBV)</span>
+            <span class="np-val" style="font-size:13.5px; color:var(--pln-blue);">${formatRupiah(latest.nilaiBuku)}</span>
+          </div>
+          <div class="nameplate-box">
+            <span class="np-label">Nilai Penggantian (RCN)</span>
+            <span class="np-val" style="font-size:13.5px;">${formatRupiah(latest.nilaiPenggantian)}</span>
+          </div>
+          <div class="nameplate-box">
+            <span class="np-label">Tahun &amp; Metode Valuasi</span>
+            <span class="np-val" style="font-size:13px;">${latest.tahun} · ${escapeHtml(latest.metode)}</span>
+            <span style="font-size:10.5px; color:var(--text-hint); margin-top:2px;">Dibuat: ${escapeHtml(latest.createdAt)}</span>
+          </div>
+        </div>
+        <div class="doc-item" style="margin-top:10px; background:var(--surface-subtle);">
+          <div class="doc-item-left">
+            <div class="doc-icon">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            </div>
+            <div style="min-width:0;">
+              <div style="font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.03em; color:var(--pln-blue);">File Landasan Valuasi Terupdate (Periode ${latest.tahun})</div>
+              <div class="doc-name">${escapeHtml(latest.fileName || 'Belum ada file terlampir')}</div>
+              <div class="doc-meta">${escapeHtml(latest.fileSize || '-')} · ${escapeHtml(latest.metode)} · ${escapeHtml(latest.author)}</div>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="openValFilePreview(0)">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            Lihat File
+          </button>
+        </div>
+      `;
+
+      histEl.innerHTML = `
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tgl Pembuatan</th>
+                <th>Tahun</th>
+                <th>Nilai Perolehan</th>
+                <th>Nilai Buku (NBV)</th>
+                <th>Nilai Penggantian</th>
+                <th>Metode</th>
+                <th>Oleh (System)</th>
+                <th>File Landasan</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map((v, idx) => `
+                <tr>
+                  <td class="mono" style="font-size:11px; white-space:nowrap;">${escapeHtml(v.createdAt)}</td>
+                  <td class="mono" style="font-weight:700;">${v.tahun}</td>
+                  <td class="mono" style="font-size:11.5px; white-space:nowrap;">${formatRupiah(v.nilaiPerolehan)}</td>
+                  <td class="mono" style="font-size:11.5px; font-weight:600; color:var(--pln-blue); white-space:nowrap;">${formatRupiah(v.nilaiBuku)}</td>
+                  <td class="mono" style="font-size:11.5px; white-space:nowrap;">${formatRupiah(v.nilaiPenggantian)}</td>
+                  <td style="font-weight:600; font-size:11.5px;">${escapeHtml(v.metode)}</td>
+                  <td style="font-size:11.5px; color:var(--text-secondary);">${escapeHtml(v.author)}</td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-secondary btn-sm" onclick="openValFilePreview(${idx})" title="${escapeHtml(v.fileName || '')}">Lihat File</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    let pendingValFile = null;
+
+    function openValuationModal() {
+      pendingValFile = null;
+      const latest = (currentAsset.valuations || [])[0];
+      document.getElementById('valYear').value = latest ? latest.tahun : 2026;
+      document.getElementById('valMethod').value = latest ? latest.metode : 'Revaluasi KJPP';
+      document.getElementById('valAcquisition').value = latest ? latest.nilaiPerolehan : 18500000000;
+      document.getElementById('valBook').value = latest ? latest.nilaiBuku : 14183333333;
+      document.getElementById('valReplacement').value = latest ? latest.nilaiPenggantian : 21400000000;
+      document.getElementById('valFileInput').value = '';
+      document.getElementById('valDropzoneLabel').textContent = 'Klik untuk memilih file landasan valuasi';
+      document.getElementById('valNote').value = '';
+      document.getElementById('valuationModal').classList.add('open');
+    }
+
+    function closeValuationModal() {
+      document.getElementById('valuationModal').classList.remove('open');
+    }
+
+    function onValFileSelected(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const sizeStr = file.size > 1024 * 1024
+        ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
+        : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+      document.getElementById('valDropzoneLabel').textContent = `${file.name} (${sizeStr})`;
+      const objUrl = URL.createObjectURL(file);
+      const isImg = file.type.startsWith('image/');
+      pendingValFile = { name: file.name, size: sizeStr, url: objUrl, type: isImg ? 'image' : 'pdf' };
+    }
+
+    function submitValuationUpdate() {
+      const tahun = parseInt(document.getElementById('valYear').value, 10) || 2026;
+      const metode = document.getElementById('valMethod').value;
+      const nilaiPerolehan = parseInt(document.getElementById('valAcquisition').value, 10) || 0;
+      const nilaiBuku = parseInt(document.getElementById('valBook').value, 10) || 0;
+      const nilaiPenggantian = parseInt(document.getElementById('valReplacement').value, 10) || 0;
+      const fileName = pendingValFile ? pendingValFile.name : `Landasan_Valuasi_${tahun}_${currentAsset.techidentno.slice(-4)}.pdf`;
+      const fileSize = pendingValFile ? pendingValFile.size : '1.4 MB';
+      const fileUrl = pendingValFile ? pendingValFile.url : 'assets/BA_Valuasi_KJPP_2026_GI150kV_Mataram.pdf';
+      const fileType = pendingValFile ? pendingValFile.type : 'pdf';
+      const catatan = document.getElementById('valNote').value.trim() || 'Pembaruan valuasi aset';
+
+      if (!currentAsset.valuations) currentAsset.valuations = [];
+      currentAsset.valuations.unshift({
+        createdAt: '02 Des 2026, 12:28',
+        tahun,
+        nilaiPerolehan,
+        nilaiBuku,
+        nilaiPenggantian,
+        metode,
+        fileName,
+        fileSize,
+        fileUrl,
+        fileType,
+        author: 'Ardan (by System)',
+        catatan
+      });
+      simFlags.valuation = true;
+      renderValuation();
+      syncSimControls();
+      closeValuationModal();
+      showToast(`Valuasi tahun ${tahun} & file landasan tersimpan`);
+    }
+
+    function openValFilePreview(idx) {
+      const v = (currentAsset.valuations || [])[idx];
+      if (!v) return;
+      const url = v.fileUrl || 'assets/BA_Valuasi_KJPP_2026_GI150kV_Mataram.pdf';
+      document.getElementById('valPreviewTitle').textContent = v.fileName || 'File Landasan Valuasi';
+      document.getElementById('valPreviewSub').textContent = `Periode Valuasi ${v.tahun} · ${v.metode} · ${v.fileSize || '-'} · ${v.createdAt}`;
+      const dl = document.getElementById('valPreviewDownload');
+      dl.href = url;
+      dl.download = v.fileName || 'landasan-valuasi.pdf';
+
+      const body = document.getElementById('valPreviewBody');
+      if (v.fileType === 'image') {
+        body.innerHTML = `<div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; padding:16px;"><img src="${url}" alt="Preview" style="max-width:100%; max-height:100%; object-fit:contain;" /></div>`;
+      } else {
+        body.innerHTML = `<iframe src="${url}#toolbar=1&navpanes=0&view=FitH" title="Preview PDF ${escapeHtml(v.fileName)}" style="width:100%; height:100%; border:none; display:block; background:#525659;"></iframe>`;
+      }
+      document.getElementById('valFilePreviewModal').classList.add('open');
+    }
+
+    function closeValFilePreview() {
+      document.getElementById('valFilePreviewModal').classList.remove('open');
+    }
+
+    function copyEqNumber() {
+      const val = currentAsset.eqNumberSap || '';
+      if (!val) return;
+      if (navigator.clipboard) navigator.clipboard.writeText(val).catch(() => {});
+      showToast(`EQ Number SAP ${val} disalin`);
+    }
+
     // ================= PROTOTYPE SIMULATOR CONTROLS =================
     function toggleSimPanel() {
       document.getElementById('simPanel').classList.toggle('open');
@@ -3398,6 +3761,9 @@
 
       document.getElementById('simToggleApproval').checked = simFlags.approval;
       document.getElementById('simStatusApproval').textContent = simFlags.approval ? `Ada data (${currentAsset.approvals.length} tiket)` : 'Kosong (0 approval)';
+
+      document.getElementById('simToggleValuation').checked = simFlags.valuation;
+      document.getElementById('simStatusValuation').textContent = simFlags.valuation ? `Ada data (${(currentAsset.valuations || []).length} riwayat)` : 'Kosong (Empty State)';
     }
 
     function toggleSimState(key, enabled) {
@@ -3422,6 +3788,9 @@
       } else if (key === 'approval') {
         currentAsset.approvals = enabled ? JSON.parse(JSON.stringify(SIM_MOCK_DATA.approvals)) : [];
         renderApproval();
+      } else if (key === 'valuation') {
+        currentAsset.valuations = enabled ? JSON.parse(JSON.stringify(initialValuationsBackup)) : [];
+        renderValuation();
       }
 
       syncSimControls();
@@ -3429,7 +3798,7 @@
     }
 
     function setAllSimStates(enabled) {
-      ['opHistory', 'usiaOperasi', 'linked', 'docsHistory', 'approval'].forEach(k => {
+      ['opHistory', 'usiaOperasi', 'linked', 'docsHistory', 'approval', 'valuation'].forEach(k => {
         simFlags[k] = enabled;
       });
       currentAsset.opHistory = enabled ? JSON.parse(JSON.stringify(SIM_MOCK_DATA.opHistory)) : [];
@@ -3439,6 +3808,7 @@
       currentAsset.documents = enabled ? JSON.parse(JSON.stringify(SIM_MOCK_DATA.documents)) : [];
       currentAsset.history = enabled ? JSON.parse(JSON.stringify(SIM_MOCK_DATA.history)) : [];
       currentAsset.approvals = enabled ? JSON.parse(JSON.stringify(SIM_MOCK_DATA.approvals)) : [];
+      currentAsset.valuations = enabled ? JSON.parse(JSON.stringify(initialValuationsBackup)) : [];
 
       document.getElementById('linkedTotalBadge').textContent = currentAsset.linkedAssets.length;
       renderUsiaSection();
@@ -3447,6 +3817,7 @@
       renderDocuments();
       renderHistoryData();
       renderApproval();
+      renderValuation();
       syncSimControls();
       showToast(enabled ? 'Semua state disimulasikan: Ada Data' : 'Semua state direset ke Empty State');
     }
@@ -3922,6 +4293,8 @@
       if (e.key === 'Escape') {
         closeHistoryDrawer();
         closePhotoLightbox();
+        closeValuationModal();
+        closeValFilePreview();
       } else if (document.getElementById('photoLightboxModal').classList.contains('open')) {
         if (e.key === 'ArrowRight') stepCarousel(1);
         if (e.key === 'ArrowLeft') stepCarousel(-1);
