@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Power Inspect — Master Item Sumber Daya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-core: #F6F9FF;
+      --bg-surface: #FFFFFF;
+      --primary: #2671D9;
+      --primary-dark: #1F5592;
+      --primary-soft: #EBF3FE;
+      --secondary: #697586;
+      --text-main: #1F2937;
+      --text-strong: #111827;
+      --border-light: #E5E7EB;
+      --border-input: #CBD5E1;
+      --status-green: #0EA976;
+      --status-green-bg: #ECFDF5;
+      --status-red: #F44336;
+      --status-red-bg: #FEF2F2;
+      --tonal-btn: #EEEEEE;
+      --tonal-btn-hover: #E0E0E0;
+      --sidebar-w: 74px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg-core);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w);
+      background: var(--bg-surface); border-right: 1px solid var(--border-light);
+      display: flex; flex-direction: column; align-items: center; padding: 14px 8px 12px; z-index: 40;
+    }
+    .brand-logo {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      margin-bottom: 18px; text-decoration: none; user-select: none;
+    }
+    .brand-logo .pln-box {
+      width: 34px; height: 34px; background: #FFF200; border-radius: 3px;
+      display: flex; align-items: center; justify-content: center; border: 1px solid #F3E400;
+    }
+    .brand-logo .pln-text { font-size: 12px; font-weight: 800; color: #00A2B9; letter-spacing: 0.4px; line-height: 1; }
+
+    .sidebar-nav {
+      flex: 1; width: 100%; overflow-y: auto;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .nav-btn {
+      width: 42px; height: 42px; border-radius: 10px; border: none; background: transparent;
+      color: #4B5563; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.15s, color 0.15s; text-decoration: none; flex-shrink: 0;
+    }
+    .nav-btn:hover { background: #F3F4F6; color: var(--primary); }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
+    .nav-btn svg {
+      width: 21px; height: 21px; stroke: currentColor; fill: none;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .sidebar-bottom {
+      width: 100%; padding-top: 10px; border-top: 1px solid #F1F5F9;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .nav-btn.logout { color: #EF4444; }
+    .nav-btn.logout:hover { background: #FEF2F2; color: #DC2626; }
+
+    .submenu-popover {
+      position: fixed; left: 78px; top: 118px; width: 245px;
+      background: var(--bg-surface); border: 1px solid var(--border-light);
+      border-radius: 10px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      padding: 8px; display: none; z-index: 60;
+    }
+    .submenu-popover.open { display: block; }
+    .submenu-title {
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+      color: var(--secondary); padding: 6px 10px 8px; letter-spacing: 0.4px;
+    }
+    .submenu-link {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 10px; border-radius: 8px; text-decoration: none;
+      color: var(--text-main); font-size: 13.5px; font-weight: 500;
+    }
+    .submenu-link:hover { background: #F3F4F6; color: var(--primary); }
+    .submenu-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+
+    /* ================= MAIN ================= */
+    .main-wrapper {
+      margin-left: var(--sidebar-w); flex: 1; min-width: 0;
+      display: flex; flex-direction: column; min-height: 100vh;
+    }
+    .top-utility {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 32px 0; font-size: 12px; color: var(--secondary); flex-wrap: wrap; gap: 8px;
+    }
+    .utility-left { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+    .utility-left svg { width: 14px; height: 14px; stroke: var(--secondary); fill: none; stroke-width: 1.8; }
+
+    .page-header {
+      padding: 10px 32px 14px;
+      display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;
+    }
+    .page-title { font-size: 28px; font-weight: 700; color: var(--text-strong); letter-spacing: -0.02em; }
+    .page-breadcrumb { margin-top: 4px; font-size: 14px; color: var(--secondary); }
+
+    .quick-nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .quick-pill {
+      padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border-input);
+      background: var(--bg-surface); color: var(--text-main);
+      font-size: 12.5px; font-weight: 600; text-decoration: none; transition: all 0.15s;
+    }
+    .quick-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .quick-pill.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+
+    .content-area { padding: 4px 32px 32px; flex: 1; }
+
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 14px; margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .search-box { position: relative; width: 250px; }
+    .search-box input {
+      width: 100%; height: 42px; padding: 0 38px 0 14px;
+      background: var(--bg-surface); border: 1px solid var(--border-input); border-radius: 8px;
+      font-family: inherit; font-size: 14px; color: var(--text-main); outline: none;
+    }
+    .search-box input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(38, 113, 217, 0.12); }
+    .search-icon {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--primary); pointer-events: none; display: flex;
+    }
+
+    .filter-select {
+      height: 42px; padding: 0 14px; background: var(--bg-surface);
+      border: 1px solid var(--border-input); border-radius: 8px;
+      font-family: inherit; font-size: 14px; color: var(--text-main); outline: none; cursor: pointer;
+    }
+
+    .segmented-group {
+      display: inline-flex; background: #F1F5F9; padding: 3px;
+      border-radius: 8px; border: 1px solid var(--border-light); gap: 2px;
+    }
+    .segmented-btn {
+      border: none; background: transparent; color: var(--secondary);
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      padding: 7px 14px; border-radius: 6px; cursor: pointer; transition: all 0.15s;
+    }
+    .segmented-btn.active {
+      background: var(--bg-surface); color: var(--primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .btn-primary {
+      height: 42px; padding: 0 18px; border: none; background: var(--primary); color: #FFFFFF;
+      font-family: inherit; font-size: 14px; font-weight: 600; border-radius: 8px;
+      display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-outline {
+      height: 40px; padding: 0 16px; border: 1px solid var(--border-input); background: var(--bg-surface);
+      color: var(--text-main); font-family: inherit; font-size: 13.5px; font-weight: 600;
+      border-radius: 8px; cursor: pointer;
+    }
+
+    /* ================= TABLE ================= */
+    .table-card {
+      background: var(--bg-surface); border: 1px solid var(--border-light);
+      border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+    .table-scroll { width: 100%; overflow-x: auto; }
+    table.pi-table { width: 100%; border-collapse: collapse; min-width: 920px; }
+    table.pi-table thead th {
+      background: var(--bg-surface); color: #374151; font-size: 13.5px; font-weight: 600;
+      text-align: left; padding: 15px 14px; border-bottom: 1px solid var(--border-light); white-space: nowrap;
+    }
+    table.pi-table tbody tr { border-bottom: 1px solid #F1F5F9; transition: background 0.12s; }
+    table.pi-table tbody tr:last-child { border-bottom: none; }
+    table.pi-table tbody tr:hover { background: #F4F6FA; }
+    table.pi-table tbody td { padding: 13px 14px; font-size: 13.5px; vertical-align: middle; }
+
+    .col-no { width: 52px; text-align: center !important; color: #4B5563; }
+    .col-aksi { width: 106px; text-align: center !important; }
+
+    .tipe-pill {
+      display: inline-block; padding: 3px 10px; border-radius: 6px;
+      background: var(--primary-soft); color: var(--primary); font-size: 12.5px; font-weight: 600;
+    }
+    .code-chip {
+      display: inline-block; padding: 3px 9px; border-radius: 6px;
+      background: #F1F5F9; color: #0F172A; font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12.5px; font-weight: 600;
+    }
+    .badge-status {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 99px; font-size: 12.5px; font-weight: 600;
+    }
+    .badge-aktif { background: var(--status-green-bg); color: var(--status-green); }
+    .badge-nonaktif { background: var(--status-red-bg); color: var(--status-red); }
+    .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .aksi-group { display: inline-flex; gap: 6px; }
+    .btn-aksi {
+      width: 32px; height: 32px; border-radius: 8px; border: none;
+      background: var(--tonal-btn); color: #333333;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .btn-aksi:hover { background: var(--tonal-btn-hover); color: var(--primary); }
+    .btn-aksi.danger:hover { background: #FEE2E2; color: var(--status-red); }
+
+    .table-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 4px 0; font-size: 13px; color: var(--secondary);
+    }
+
+    /* ================= MODAL ================= */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      background: var(--bg-surface); border-radius: 12px; width: 100%; max-width: 600px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22); overflow: hidden;
+    }
+    .modal-header {
+      padding: 18px 22px; border-bottom: 1px solid var(--border-light);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-title { font-size: 17px; font-weight: 700; color: var(--text-strong); }
+    .modal-close {
+      border: none; background: transparent; font-size: 22px; color: #6B7280;
+      width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
+    }
+    .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 15px; }
+    .modal-footer {
+      padding: 14px 22px; border-top: 1px solid var(--border-light);
+      display: flex; justify-content: flex-end; gap: 10px;
+    }
+
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 560px) { .form-grid-2 { grid-template-columns: 1fr; } }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 13px; font-weight: 600; color: #374151; }
+    .req { color: var(--status-red); }
+    .form-control {
+      height: 41px; padding: 0 12px; border: 1px solid var(--border-input);
+      border-radius: 8px; font-family: inherit; font-size: 14px; color: var(--text-main); outline: none;
+    }
+    textarea.form-control { height: 74px; padding: 10px 12px; resize: vertical; }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(38, 113, 217, 0.12); }
+    .form-hint { font-size: 12px; color: var(--secondary); }
+    .form-error { font-size: 12px; color: var(--status-red); display: none; }
+    .form-error.show { display: block; }
+
+    .toast {
+      position: fixed; right: 24px; bottom: 24px; background: #111827; color: #FFFFFF;
+      padding: 12px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); opacity: 0; transform: translateY(12px);
+      pointer-events: none; transition: all 0.2s ease; z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" aria-label="Navigasi Utama">
+    <a class="brand-logo" href="../tindak-lanjut/tindak-lanjut-inspeksi.html" title="Power Inspect — PLN">
+      <div class="pln-box">
+        <svg viewBox="0 0 36 36" width="32" height="32">
+          <path d="M5 12 Q10 9 15 12 T25 12 T31 12" stroke="#00A2B9" stroke-width="2.2" fill="none"/>
+          <path d="M5 18 Q10 15 15 18 T25 18 T31 18" stroke="#00A2B9" stroke-width="2.2" fill="none"/>
+          <path d="M5 24 Q10 21 15 24 T25 24 T31 24" stroke="#00A2B9" stroke-width="2.2" fill="none"/>
+          <polygon points="21,4 11,19 18,19 14,32 25,16 18,16" fill="#E31E24"/>
+        </svg>
+      </div>
+      <span class="pln-text">PLN</span>
+    </a>
+
+    <nav class="sidebar-nav">
+      <button class="nav-btn" title="Dashboard">
+        <svg viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
+      </button>
+      <button class="nav-btn active" id="masterMenuBtn" title="Master Data">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>
+      </button>
+      <button class="nav-btn" title="Asset Register">
+        <svg viewBox="0 0 24 24"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      <a class="nav-btn" href="../tindak-lanjut/tindak-lanjut-inspeksi.html" title="Tindak Lanjut Inspeksi">
+        <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 10h16"/><path d="M10 15l2 2 4-4"/></svg>
+      </a>
+      <button class="nav-btn" title="Inspeksi Asset">
+        <svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 012-2h2M4 16v2a2 2 0 002 2h2M16 4h2a2 2 0 012 2v2M16 20h2a2 2 0 002-2v-2"/><circle cx="11" cy="11" r="3"/><path d="M15 15l-1.8-1.8"/></svg>
+      </button>
+      <button class="nav-btn" title="Monitoring & Laporan">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="nav-btn" title="Akun"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/></svg></button>
+      <button class="nav-btn logout" title="Logout"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M14 4h5a2 2 0 012 2v12a2 2 0 01-2 2h-5"/></svg></button>
+    </div>
+  </aside>
+
+  <!-- Submenu Popover -->
+  <div class="submenu-popover" id="masterPopover">
+    <div class="submenu-title">Master Data Maximo</div>
+    <a class="submenu-link" href="master-tipe-sumber-daya.html">Master Tipe Sumber Daya</a>
+    <a class="submenu-link active" href="master-item-sumber-daya.html">Master Item Sumber Daya</a>
+    <div class="submenu-title" style="margin-top:6px;">Inspeksi</div>
+    <a class="submenu-link" href="../tindak-lanjut/tindak-lanjut-inspeksi.html">Tindak Lanjut Inspeksi</a>
+  </div>
+
+  <!-- ================= MAIN WRAPPER ================= -->
+  <div class="main-wrapper">
+    <div class="top-utility">
+      <div class="utility-left">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><circle cx="7" cy="7" r="1"/><circle cx="7" cy="17" r="1"/></svg>
+        <span>Server Training</span>
+      </div>
+      <div>Contact us : helpdesk.pi@iconpln.co.id | Security Issue : soc@pln.co.id</div>
+    </div>
+
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Master Data</h1>
+        <div class="page-breadcrumb">Master Item Sumber Daya (Detail per Tipe — Integrasi Maximo)</div>
+      </div>
+      <div class="quick-nav-pills">
+        <a class="quick-pill" href="master-tipe-sumber-daya.html">Master Tipe Sumber Daya</a>
+        <a class="quick-pill active" href="master-item-sumber-daya.html">Master Item Sumber Daya</a>
+        <a class="quick-pill" href="../tindak-lanjut/tindak-lanjut-inspeksi.html">Tindak Lanjut Inspeksi</a>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Cari Nama / Kode Sumber Daya" autocomplete="off" />
+            <span class="search-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+            </span>
+          </div>
+          <select id="tipeFilter" class="filter-select">
+            <option value="">Semua Tipe Sumber Daya</option>
+          </select>
+          <!-- Segmented Pill Status Filter -->
+          <div class="segmented-group" id="statusFilterGroup">
+            <button type="button" class="segmented-btn active" data-val="">Semua</button>
+            <button type="button" class="segmented-btn" data-val="Aktif">Aktif</button>
+            <button type="button" class="segmented-btn" data-val="Nonaktif">Nonaktif</button>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="addBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Tambah Data</span>
+        </button>
+      </div>
+
+      <section class="table-card">
+        <div class="table-scroll">
+          <table class="pi-table">
+            <thead>
+              <tr>
+                <th class="col-no">No.</th>
+                <th>Tipe Sumber Daya</th>
+                <th>Nama Sumber Daya</th>
+                <th>Kode Sumber Daya (Maximo/SAP)</th>
+                <th>Satuan</th>
+                <th>Keterangan</th>
+                <th>Status</th>
+                <th class="col-aksi">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="table-footer">
+        <span id="countLabel">Menampilkan 0 Data</span>
+        <span>FK: ID_TIPE → Master Tipe Sumber Daya | ID_SATUAN → Master Satuan (Nullable)</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= MODAL TAMBAH / EDIT ================= -->
+  <div class="modal-overlay" id="formModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Tambah Master Item Sumber Daya</h2>
+        <button class="modal-close" id="closeModalBtn">&times;</button>
+      </div>
+      <form id="itemForm">
+        <div class="modal-body">
+          <input type="hidden" id="editId" />
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="inTipe">Tipe Sumber Daya (ID_TIPE) <span class="req">*</span></label>
+              <select id="inTipe" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="inKode">Kode Sumber Daya (Maximo/SAP) <span class="req">*</span></label>
+              <input type="text" id="inKode" class="form-control" placeholder="Contoh: MAT-SF6-001" required />
+            </div>
+          </div>
+          <div class="form-error" id="dupError">Kombinasi Tipe Sumber Daya dan Kode Sumber Daya sudah terdaftar.</div>
+
+          <div class="form-group">
+            <label for="inNama">Nama Sumber Daya <span class="req">*</span></label>
+            <input type="text" id="inNama" class="form-control" placeholder="Contoh: Gas SF6 Tabung 50kg / Tim HAR GI" required />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="inSatuan">Satuan (Master Satuan — Opsional)</label>
+              <select id="inSatuan" class="form-control"></select>
+              <div class="form-hint">Boleh kosong (nullable), misal untuk tipe Worker.</div>
+            </div>
+            <div class="form-group">
+              <label>Status <span class="req">*</span></label>
+              <input type="hidden" id="inStatus" value="Aktif" />
+              <div class="segmented-group" id="formStatusGroup" style="width: fit-content; margin-top: 2px;">
+                <button type="button" class="segmented-btn active" data-val="Aktif">Aktif</button>
+                <button type="button" class="segmented-btn" data-val="Nonaktif">Nonaktif</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="inKet">Keterangan</label>
+            <textarea id="inKet" class="form-control" placeholder="Catatan spesifikasi atau penggunaan item"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" id="cancelModalBtn">Batal</button>
+          <button type="submit" class="btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY_TIPE = "pi_hifi_master_tipe_v1";
+    const STORAGE_KEY_ITEM = "pi_hifi_master_item_v1";
+
+    const DEFAULT_TIPE = [
+      { id: 1, nama: "Material", kode_maximo: "ITEM", keterangan: "Material pengganti / suku cadang", status: "Aktif" },
+      { id: 2, nama: "Worker", kode_maximo: "LABOR", keterangan: "Petugas pelaksana / Group Role", status: "Aktif" },
+      { id: 3, nama: "Jasa", kode_maximo: "SERVICE", keterangan: "Pekerjaan jasa vendor eksternal", status: "Aktif" },
+      { id: 4, nama: "Tools", kode_maximo: "TOOL", keterangan: "Peralatan kerja & alat ukur", status: "Aktif" }
+    ];
+
+    const MASTER_SATUAN = [
+      { id: "", nama: "- Tanpa Satuan (Opsional) -" },
+      { id: 1, nama: "Unit" },
+      { id: 2, nama: "Set" },
+      { id: 3, nama: "Pcs" },
+      { id: 4, nama: "Kg" },
+      { id: 5, nama: "Liter" },
+      { id: 6, nama: "Meter" },
+      { id: 7, nama: "Paket" },
+      { id: 8, nama: "Hari" },
+      { id: 9, nama: "Orang" }
+    ];
+
+    const DEFAULT_ITEMS = [
+      { id: 1, id_tipe: 1, nama: "Gas SF6 Tabung 50 Kg", kode_sumber_daya: "MAT-SF6-050", id_satuan: 4, keterangan: "Gas isolasi PMT 150kV", status: "Aktif" },
+      { id: 2, id_tipe: 1, nama: "Oli Isolasi Trafo (Nynas)", kode_sumber_daya: "MAT-OLI-102", id_satuan: 5, keterangan: "Minyak isolasi kelas I", status: "Aktif" },
+      { id: 3, id_tipe: 1, nama: "Silica Gel Breather Orange", kode_sumber_daya: "MAT-SLG-011", id_satuan: 4, keterangan: "Penggantian breather trafo", status: "Aktif" },
+      { id: 4, id_tipe: 1, nama: "Seal O-Ring Lemari Kontrol CB", kode_sumber_daya: "MAT-SLR-008", id_satuan: 3, keterangan: "Seal karet tahan cuaca", status: "Aktif" },
+      { id: 5, id_tipe: 2, nama: "Group Role — Tim HAR GI", kode_sumber_daya: "GRP-HAR-GI", id_satuan: "", keterangan: "Regu pemeliharaan Gardu Induk", status: "Aktif" },
+      { id: 6, id_tipe: 2, nama: "Group Role — Tim Proteksi & Meter", kode_sumber_daya: "GRP-HAR-PRO", id_satuan: "", keterangan: "Regu proteksi relay & SCADA", status: "Aktif" },
+      { id: 7, id_tipe: 3, nama: "Jasa Pengujian Tahanan Kontak & Keserempakan CB", kode_sumber_daya: "SRV-CB-TEST", id_satuan: 7, keterangan: "Vendor pengujian switchgear", status: "Aktif" },
+      { id: 8, id_tipe: 3, nama: "Jasa Purifikasi Minyak Trafo", kode_sumber_daya: "SRV-TRF-PUR", id_satuan: 7, keterangan: "Treatment & filter minyak trafo", status: "Aktif" },
+      { id: 9, id_tipe: 4, nama: "SF6 Gas Recovery & Filling Unit", kode_sumber_daya: "TLS-SF6-REC", id_satuan: 1, keterangan: "Alat pengisian & vakum SF6", status: "Aktif" },
+      { id: 10, id_tipe: 4, nama: "Thermal Imaging Camera (FLIR)", kode_sumber_daya: "TLS-THM-004", id_satuan: 1, keterangan: "Inspeksi thermovisi hotspot", status: "Aktif" }
+    ];
+
+    function loadTipe() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_TIPE);
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p) && p.length) return p; }
+      } catch (e) {}
+      localStorage.setItem(STORAGE_KEY_TIPE, JSON.stringify(DEFAULT_TIPE));
+      return [...DEFAULT_TIPE];
+    }
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_ITEM);
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p) && p.length) return p; }
+      } catch (e) {}
+      localStorage.setItem(STORAGE_KEY_ITEM, JSON.stringify(DEFAULT_ITEMS));
+      return [...DEFAULT_ITEMS];
+    }
+
+    function saveItems(list) { localStorage.setItem(STORAGE_KEY_ITEM, JSON.stringify(list)); }
+
+    let tipeList = loadTipe();
+    let itemList = loadItems();
+    let activeStatusFilter = "";
+
+    function getTipeName(id) {
+      const t = tipeList.find(x => String(x.id) === String(id));
+      return t ? `${t.nama} (${t.kode_maximo})` : "-";
+    }
+    function getSatuanName(id) {
+      if (id === "" || id === null || id === undefined) return "-";
+      const s = MASTER_SATUAN.find(x => String(x.id) === String(id));
+      return s ? s.nama : "-";
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2500);
+    }
+
+    function setFormStatus(val) {
+      document.getElementById("inStatus").value = val;
+      document.querySelectorAll("#formStatusGroup .segmented-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.val === val);
+      });
+    }
+
+    document.querySelectorAll("#formStatusGroup .segmented-btn").forEach(btn => {
+      btn.addEventListener("click", () => setFormStatus(btn.dataset.val));
+    });
+
+    document.querySelectorAll("#statusFilterGroup .segmented-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeStatusFilter = btn.dataset.val;
+        document.querySelectorAll("#statusFilterGroup .segmented-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTable();
+      });
+    });
+
+    function populateDropdowns() {
+      const filterEl = document.getElementById("tipeFilter");
+      filterEl.innerHTML = `<option value="">Semua Tipe Sumber Daya</option>` +
+        tipeList.map(t => `<option value="${t.id}">${t.nama} (${t.kode_maximo})</option>`).join("");
+
+      const inTipe = document.getElementById("inTipe");
+      const activeTipes = tipeList.filter(t => t.status === "Aktif");
+      inTipe.innerHTML = `<option value="">Pilih Tipe Sumber Daya</option>` +
+        activeTipes.map(t => `<option value="${t.id}">${t.nama} (${t.kode_maximo})</option>`).join("");
+
+      const inSatuan = document.getElementById("inSatuan");
+      inSatuan.innerHTML = MASTER_SATUAN.map(s => `<option value="${s.id}">${s.nama}</option>`).join("");
+    }
+
+    function renderTable() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const tf = document.getElementById("tipeFilter").value;
+
+      const rows = itemList.filter(item => {
+        if (tf && String(item.id_tipe) !== String(tf)) return false;
+        if (activeStatusFilter && item.status !== activeStatusFilter) return false;
+        if (q) {
+          const hay = `${item.nama} ${item.kode_sumber_daya} ${getTipeName(item.id_tipe)} ${item.keterangan || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById("tableBody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:#697586;">Tidak ada data Master Item Sumber Daya.</td></tr>`;
+      } else {
+        tbody.innerHTML = rows.map((item, idx) => `
+          <tr>
+            <td class="col-no">${idx + 1}</td>
+            <td><span class="tipe-pill">${getTipeName(item.id_tipe)}</span></td>
+            <td style="font-weight:600; color:#111827;">${item.nama}</td>
+            <td><span class="code-chip">${item.kode_sumber_daya}</span></td>
+            <td>${getSatuanName(item.id_satuan)}</td>
+            <td style="color:#4B5563;">${item.keterangan || "-"}</td>
+            <td>
+              <span class="badge-status ${item.status === "Aktif" ? "badge-aktif" : "badge-nonaktif"}">
+                <span class="badge-dot"></span>${item.status}
+              </span>
+            </td>
+            <td class="col-aksi">
+              <div class="aksi-group">
+                <button class="btn-aksi" title="Edit" onclick="openEdit(${item.id})">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </button>
+                <button class="btn-aksi danger" title="${item.status === "Aktif" ? "Nonaktifkan" : "Aktifkan"}" onclick="toggleStatus(${item.id})">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18.36 6.64a9 9 0 11-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      document.getElementById("countLabel").textContent = `Menampilkan ${rows.length} dari ${itemList.length} Data`;
+    }
+
+    function openAdd() {
+      tipeList = loadTipe();
+      populateDropdowns();
+      document.getElementById("modalTitle").textContent = "Tambah Master Item Sumber Daya";
+      document.getElementById("editId").value = "";
+      document.getElementById("inTipe").value = "";
+      document.getElementById("inKode").value = "";
+      document.getElementById("inNama").value = "";
+      document.getElementById("inSatuan").value = "";
+      document.getElementById("inKet").value = "";
+      setFormStatus("Aktif");
+      document.getElementById("dupError").classList.remove("show");
+      document.getElementById("formModal").classList.add("open");
+    }
+
+    function openEdit(id) {
+      tipeList = loadTipe();
+      populateDropdowns();
+      const item = itemList.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById("modalTitle").textContent = "Ubah Master Item Sumber Daya";
+      document.getElementById("editId").value = item.id;
+      document.getElementById("inTipe").value = item.id_tipe;
+      document.getElementById("inKode").value = item.kode_sumber_daya;
+      document.getElementById("inNama").value = item.nama;
+      document.getElementById("inSatuan").value = item.id_satuan === "" || item.id_satuan === null ? "" : item.id_satuan;
+      document.getElementById("inKet").value = item.keterangan || "";
+      setFormStatus(item.status);
+      document.getElementById("dupError").classList.remove("show");
+      document.getElementById("formModal").classList.add("open");
+    }
+
+    function toggleStatus(id) {
+      const item = itemList.find(x => x.id === id);
+      if (!item) return;
+      item.status = item.status === "Aktif" ? "Nonaktif" : "Aktif";
+      saveItems(itemList);
+      renderTable();
+      showToast(`Status "${item.nama}" diubah menjadi ${item.status}.`);
+    }
+
+    function closeModal() { document.getElementById("formModal").classList.remove("open"); }
+
+    document.getElementById("addBtn").addEventListener("click", openAdd);
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+    document.getElementById("formModal").addEventListener("click", e => { if (e.target.id === "formModal") closeModal(); });
+
+    document.getElementById("itemForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const editId = document.getElementById("editId").value;
+      const id_tipe = parseInt(document.getElementById("inTipe").value, 10);
+      const kode_sumber_daya = document.getElementById("inKode").value.trim().toUpperCase();
+      const nama = document.getElementById("inNama").value.trim();
+      const rawSat = document.getElementById("inSatuan").value;
+      const id_satuan = rawSat === "" ? "" : parseInt(rawSat, 10);
+      const keterangan = document.getElementById("inKet").value.trim();
+      const status = document.getElementById("inStatus").value;
+
+      const dup = itemList.find(x =>
+        String(x.id_tipe) === String(id_tipe) &&
+        x.kode_sumber_daya.toUpperCase() === kode_sumber_daya &&
+        String(x.id) !== String(editId)
+      );
+      if (dup) {
+        document.getElementById("dupError").classList.add("show");
+        return;
+      }
+      document.getElementById("dupError").classList.remove("show");
+
+      if (editId) {
+        const idx = itemList.findIndex(x => String(x.id) === String(editId));
+        if (idx >= 0) itemList[idx] = { ...itemList[idx], id_tipe, kode_sumber_daya, nama, id_satuan, keterangan, status };
+        showToast(`Item "${nama}" berhasil diperbarui.`);
+      } else {
+        const nextId = itemList.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+        itemList.push({ id: nextId, id_tipe, kode_sumber_daya, nama, id_satuan, keterangan, status });
+        showToast(`Item "${nama}" berhasil ditambahkan.`);
+      }
+
+      saveItems(itemList);
+      closeModal();
+      renderTable();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderTable);
+    document.getElementById("tipeFilter").addEventListener("change", renderTable);
+
+    const masterBtn = document.getElementById("masterMenuBtn");
+    const masterPop = document.getElementById("masterPopover");
+    masterBtn.addEventListener("click", e => { e.stopPropagation(); masterPop.classList.toggle("open"); });
+    document.addEventListener("click", () => masterPop.classList.remove("open"));
+
+    populateDropdowns();
+    renderTable();
+  </script>
+</body>
+</html>

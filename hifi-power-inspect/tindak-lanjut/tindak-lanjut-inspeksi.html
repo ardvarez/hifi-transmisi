@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Power Inspect — Tindak Lanjut Inspeksi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-core: #F6F9FF;
+      --bg-surface: #FFFFFF;
+      --primary: #2671D9;
+      --primary-dark: #1F5592;
+      --primary-soft: #EBF3FE;
+      --secondary: #697586;
+      --text-main: #1F2937;
+      --text-strong: #111827;
+      --border-light: #E5E7EB;
+      --border-input: #CBD5E1;
+      --status-red: #F44336;
+      --status-orange: #F08800;
+      --status-poor: #FF6363;
+      --ahi-good: #0EA976;
+      --tonal-btn: #EEEEEE;
+      --tonal-btn-hover: #E0E0E0;
+      --sidebar-w: 74px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg-core);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    /* ================= LEFT RAIL SIDEBAR ================= */
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w);
+      background: var(--bg-surface); border-right: 1px solid var(--border-light);
+      display: flex; flex-direction: column; align-items: center; padding: 14px 8px 12px; z-index: 40;
+    }
+    .brand-logo {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      margin-bottom: 18px; text-decoration: none; user-select: none;
+    }
+    .brand-logo .pln-box {
+      width: 34px; height: 34px; background: #FFF200; border-radius: 3px;
+      display: flex; align-items: center; justify-content: center; border: 1px solid #F3E400;
+    }
+    .brand-logo .pln-text { font-size: 12px; font-weight: 800; color: #00A2B9; letter-spacing: 0.4px; line-height: 1; }
+
+    .sidebar-nav {
+      flex: 1; width: 100%; overflow-y: auto;
+      display: flex; flex-direction: column; align-items: center; gap: 6px; padding-right: 2px;
+    }
+    .nav-btn {
+      width: 42px; height: 42px; border-radius: 10px; border: none; background: transparent;
+      color: #4B5563; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.15s, color 0.15s; text-decoration: none; flex-shrink: 0;
+    }
+    .nav-btn:hover { background: #F3F4F6; color: var(--primary); }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
+    .nav-btn svg {
+      width: 21px; height: 21px; stroke: currentColor; fill: none;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .sidebar-bottom {
+      width: 100%; padding-top: 10px; border-top: 1px solid #F1F5F9;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .nav-btn.logout { color: #EF4444; }
+    .nav-btn.logout:hover { background: #FEF2F2; color: #DC2626; }
+
+    .submenu-popover {
+      position: fixed; left: 78px; top: 118px; width: 245px;
+      background: var(--bg-surface); border: 1px solid var(--border-light);
+      border-radius: 10px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      padding: 8px; display: none; z-index: 60;
+    }
+    .submenu-popover.open { display: block; }
+    .submenu-title {
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+      color: var(--secondary); padding: 6px 10px 8px; letter-spacing: 0.4px;
+    }
+    .submenu-link {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 10px; border-radius: 8px; text-decoration: none;
+      color: var(--text-main); font-size: 13.5px; font-weight: 500;
+    }
+    .submenu-link:hover { background: #F3F4F6; color: var(--primary); }
+    .submenu-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+
+    /* ================= MAIN ================= */
+    .main-wrapper {
+      margin-left: var(--sidebar-w); flex: 1; min-width: 0;
+      display: flex; flex-direction: column; min-height: 100vh;
+    }
+    .top-utility {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 32px 0; font-size: 12px; color: var(--secondary); flex-wrap: wrap; gap: 8px;
+    }
+    .utility-left { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+    .utility-left svg { width: 14px; height: 14px; stroke: var(--secondary); fill: none; stroke-width: 1.8; }
+
+    .page-header {
+      padding: 10px 32px 14px;
+      display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;
+    }
+    .page-title { font-size: 28px; font-weight: 700; color: var(--text-strong); letter-spacing: -0.02em; line-height: 1.25; }
+    .page-breadcrumb { margin-top: 4px; font-size: 14px; color: var(--secondary); }
+
+    .quick-nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .quick-pill {
+      padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border-input);
+      background: var(--bg-surface); color: var(--text-main);
+      font-size: 12.5px; font-weight: 600; text-decoration: none; transition: all 0.15s;
+    }
+    .quick-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .quick-pill.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+
+    /* ================= CONTENT ================= */
+    .content-area { padding: 4px 32px 32px; flex: 1; }
+
+    .toolbar { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+    .search-box { position: relative; width: 242px; }
+    .search-box input {
+      width: 100%; height: 42px; padding: 0 38px 0 14px;
+      background: var(--bg-surface); border: 1px solid var(--border-input); border-radius: 8px;
+      font-family: inherit; font-size: 14px; color: var(--text-main); outline: none;
+    }
+    .search-box input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(38, 113, 217, 0.12); }
+    .search-box .search-icon-btn {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      border: none; background: transparent; color: var(--primary); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; padding: 4px;
+    }
+
+    .btn-filter {
+      height: 42px; padding: 0 18px; background: var(--bg-surface);
+      border: 1px solid var(--border-input); border-radius: 8px; color: var(--primary);
+      font-family: inherit; font-size: 14px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    }
+    .btn-filter:hover { background: var(--primary-soft); border-color: var(--primary); }
+    .btn-filter .filter-badge {
+      background: var(--primary); color: #fff; font-size: 11px; font-weight: 700;
+      padding: 1px 6px; border-radius: 99px; display: none;
+    }
+    .btn-filter .filter-badge.show { display: inline-block; }
+
+    /* ================= TABLE CARD ================= */
+    .table-card {
+      background: var(--bg-surface); border: 1px solid var(--border-light);
+      border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+    .table-scroll { width: 100%; overflow-x: auto; }
+    table.pi-table { width: 100%; border-collapse: collapse; min-width: 900px; }
+    table.pi-table thead th {
+      background: var(--bg-surface); color: #374151; font-size: 13.5px; font-weight: 600;
+      text-align: left; padding: 16px 14px; border-bottom: 1px solid var(--border-light);
+      white-space: nowrap; user-select: none;
+    }
+    table.pi-table thead th.sortable { cursor: pointer; }
+    table.pi-table thead th.sortable:hover { color: var(--primary); }
+    .th-inner { display: inline-flex; align-items: center; gap: 6px; }
+    .sort-icon { width: 14px; height: 14px; color: #9CA3AF; }
+    th.sort-asc .sort-icon, th.sort-desc .sort-icon { color: var(--primary); }
+
+    table.pi-table tbody tr { border-bottom: 1px solid #F1F5F9; transition: background 0.12s; }
+    table.pi-table tbody tr:last-child { border-bottom: none; }
+    table.pi-table tbody tr:hover { background: #F4F6FA; }
+    table.pi-table tbody td { padding: 13px 14px; color: #374151; font-size: 13.5px; vertical-align: middle; }
+
+    .col-no { width: 56px; text-align: center !important; color: #4B5563; }
+    .col-aset { width: 29%; min-width: 240px; }
+    .col-bay { width: 19%; min-width: 160px; }
+    .col-gi { width: 16%; min-width: 140px; }
+    .col-ultg { width: 14%; min-width: 125px; }
+    .col-status { width: 13%; min-width: 120px; }
+    .col-aksi { width: 72px; text-align: center !important; }
+
+    .status-belum { color: var(--status-red); font-weight: 700; font-size: 13.5px; }
+    .status-sedang { color: var(--status-orange); font-weight: 700; font-size: 13.5px; }
+
+    .btn-aksi {
+      width: 34px; height: 34px; border-radius: 8px; border: none;
+      background: var(--tonal-btn); color: #333333;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .btn-aksi:hover { background: var(--tonal-btn-hover); color: var(--primary); }
+    .btn-aksi svg { width: 18px; height: 18px; }
+
+    .pagination-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 4px 4px; flex-wrap: wrap; gap: 12px; font-size: 13.5px; color: var(--secondary);
+    }
+    .per-page-wrap { display: inline-flex; align-items: center; gap: 10px; }
+    .per-page-select {
+      border: none; border-bottom: 1px solid #CBD5E1; background: transparent;
+      padding: 4px 8px 4px 4px; font-family: inherit; font-size: 14px; font-weight: 500;
+      color: var(--text-strong); outline: none; cursor: pointer;
+    }
+    .pagination-controls { display: inline-flex; align-items: center; gap: 4px; }
+    .page-btn {
+      min-width: 34px; height: 34px; padding: 0 8px; border-radius: 6px; border: none;
+      background: transparent; color: #374151; font-family: inherit; font-size: 13.5px;
+      font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .page-btn:hover:not(:disabled):not(.active) { background: #E5E7EB; }
+    .page-btn.active { background: var(--primary); color: #FFFFFF; font-weight: 600; }
+    .page-btn:disabled { color: #CBD5E1; cursor: not-allowed; }
+
+    /* ================= MODALS ================= */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-overlay.top-layer { z-index: 130; background: rgba(15, 23, 42, 0.55); }
+
+    .modal-card {
+      background: var(--bg-surface); border-radius: 12px; width: 100%; max-height: 92vh;
+      display: flex; flex-direction: column; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22); overflow: hidden;
+    }
+    .modal-filter { max-width: 960px; }
+    #detailModal.modal-overlay,
+    #resourceModal.modal-overlay {
+      justify-content: flex-end;
+      align-items: stretch;
+      padding: 0;
+    }
+    .modal-detail,
+    .modal-action {
+      width: 90%;
+      max-width: 90vw;
+      height: 100vh;
+      max-height: 100vh;
+      border-radius: 16px 0 0 16px;
+      box-shadow: -12px 0 40px rgba(15, 23, 42, 0.22);
+    }
+    #detailModal.open .modal-detail,
+    #resourceModal.open .modal-action {
+      animation: slideInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    .v2-header-left { display: flex; align-items: flex-start; gap: 12px; }
+    .v2-back-btn {
+      width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border-light);
+      background: #fff; color: var(--text-strong); cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; margin-top: 2px;
+    }
+    .v2-back-btn:hover { background: #F3F4F6; color: var(--primary); }
+    .v2-breadcrumb { font-size: 12.5px; color: #6B7280; margin-top: 4px; display: flex; align-items: center; gap: 6px; }
+    .v2-breadcrumb a { color: var(--primary); text-decoration: none; font-weight: 500; cursor: pointer; }
+    .v2-breadcrumb a:hover { text-decoration: underline; }
+    .v2-asset-summary {
+      background: #F8FAFC; border: 1px solid var(--border-light); border-radius: 10px;
+      padding: 12px 16px; margin-bottom: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 24px;
+    }
+    .v2-asset-summary-item { display: flex; flex-direction: column; gap: 2px; }
+    .v2-asset-summary-item span:first-child { font-size: 11.5px; color: #6B7280; font-weight: 500; }
+    .v2-asset-summary-item span:last-child { font-size: 13.5px; color: #111827; font-weight: 700; }
+    .v2-form-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 18px; margin-bottom: 16px;
+    }
+    @media (max-width: 960px) {
+      .v2-asset-summary, .v2-form-grid { grid-template-columns: 1fr; }
+    }
+    .v2-section-divider {
+      border-top: 1px solid var(--border-light); margin: 18px 0 14px; padding-top: 14px;
+      font-size: 13px; font-weight: 700; color: var(--text-strong); display: flex; align-items: center; justify-content: space-between;
+    }
+    .form-control:disabled { background: #F3F4F6; color: #6B7280; cursor: not-allowed; }
+    textarea.form-control { height: auto; min-height: 76px; padding: 10px 12px; resize: vertical; }
+
+    .modal-header {
+      padding: 18px 24px; border-bottom: 1px solid var(--border-light);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+    }
+    .modal-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .modal-title { font-size: 18px; font-weight: 700; color: var(--text-strong); }
+    .modal-subtitle { font-size: 13px; color: var(--secondary); margin-top: 2px; }
+    .modal-close {
+      border: none; background: transparent; color: #6B7280; width: 32px; height: 32px;
+      border-radius: 8px; cursor: pointer; font-size: 20px; line-height: 1;
+    }
+    .modal-close:hover { background: #F3F4F6; color: var(--text-strong); }
+
+    .modal-body { padding: 22px 24px; overflow-y: auto; flex: 1; }
+    .modal-footer {
+      padding: 14px 24px; border-top: 1px solid var(--border-light);
+      display: flex; justify-content: flex-end; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+
+    .filter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 24px; }
+    @media (max-width: 720px) { .filter-grid { grid-template-columns: 1fr; } }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 13px; font-weight: 600; color: #374151; }
+    .req { color: var(--status-red); }
+    .form-control {
+      height: 41px; padding: 0 12px; border: 1px solid var(--border-input);
+      border-radius: 8px; font-family: inherit; font-size: 14px; color: var(--text-main);
+      background: var(--bg-surface); outline: none;
+    }
+    textarea.form-control { height: 74px; padding: 10px 12px; resize: vertical; }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(38, 113, 217, 0.12); }
+    .form-control:disabled { background: #F3F4F6; color: #9CA3AF; cursor: not-allowed; }
+
+    .btn-text-red {
+      height: 40px; padding: 0 16px; border: none; background: transparent; color: var(--status-red);
+      font-family: inherit; font-size: 13.5px; font-weight: 600; border-radius: 8px; cursor: pointer;
+    }
+    .btn-text-red:hover { background: #FEF2F2; }
+
+    .btn-outline {
+      height: 40px; padding: 0 16px; border: 1px solid var(--border-input); background: var(--bg-surface);
+      color: var(--text-main); font-family: inherit; font-size: 13.5px; font-weight: 600; border-radius: 8px; cursor: pointer;
+    }
+    .btn-outline:hover { background: #F8FAFC; }
+
+    .btn-primary {
+      height: 40px; padding: 0 20px; border: none; background: var(--primary); color: #FFFFFF;
+      font-family: inherit; font-size: 13.5px; font-weight: 600; border-radius: 8px; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    /* ================= MULTI-SELECT CHECKLIST DROPDOWN (STANDARD INPUT UI) ================= */
+    .multi-dropdown { position: relative; width: 100%; }
+    .multi-trigger {
+      min-height: 41px; padding: 6px 34px 6px 12px; border: 1px solid var(--border-input);
+      border-radius: 8px; background: var(--bg-surface); cursor: pointer;
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px; position: relative;
+      font-size: 13.5px; color: var(--text-main);
+    }
+    .multi-trigger:hover { border-color: var(--primary); }
+    .multi-trigger .placeholder { color: #9CA3AF; }
+    .multi-trigger .caret {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--secondary); pointer-events: none;
+    }
+    .multi-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 8px; border-radius: 6px; background: var(--primary-soft);
+      color: var(--primary); font-size: 12px; font-weight: 600;
+    }
+    .multi-menu {
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px);
+      background: var(--bg-surface); border: 1px solid var(--border-input);
+      border-radius: 8px; box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
+      max-height: 220px; overflow-y: auto; display: none; z-index: 150; padding: 6px;
+    }
+    .multi-menu.open { display: block; }
+    .multi-option {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 13.5px;
+    }
+    .multi-option:hover { background: #F3F4F6; }
+    .multi-option-left { display: flex; align-items: center; gap: 9px; }
+    .multi-option input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--primary); }
+
+    /* ================= DETAIL SUMMARY ================= */
+    .detail-summary-grid {
+      display: grid; grid-template-columns: 1fr 1fr 260px; gap: 18px; margin-bottom: 20px;
+    }
+    @media (max-width: 960px) { .detail-summary-grid { grid-template-columns: 1fr; } }
+
+    .info-panel {
+      border: 1px solid var(--border-light); border-radius: 10px; padding: 14px 16px; background: #FAFBFD;
+    }
+    .info-panel-title { font-size: 14px; font-weight: 700; color: var(--text-strong); margin-bottom: 10px; }
+    .info-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 7px 0; border-bottom: 1px solid #EAECEF; font-size: 13px;
+    }
+    .info-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .info-label { color: var(--secondary); flex-shrink: 0; }
+    .info-value { color: var(--text-strong); font-weight: 600; text-align: right; }
+
+    .ahi-card {
+      background: var(--ahi-good); color: #FFFFFF; border-radius: 12px; padding: 20px;
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 170px;
+    }
+    .ahi-icon-circle {
+      width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, 0.22);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ahi-score { font-size: 28px; font-weight: 700; margin-top: 16px; line-height: 1.2; }
+    .ahi-label { font-size: 13px; opacity: 0.92; margin-top: 4px; }
+
+    .detail-toolbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .detail-toolbar-left { display: flex; align-items: center; gap: 12px; }
+
+    .btn-tetapkan {
+      height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--primary);
+      background: var(--primary-soft); color: var(--primary); font-family: inherit;
+      font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    }
+    .btn-tetapkan:hover:not(:disabled) { background: var(--primary); color: #FFFFFF; }
+    .btn-tetapkan:disabled { border-color: #E2E8F0; background: #F8FAFC; color: #94A3B8; cursor: not-allowed; }
+
+    .inner-table-wrap { border: 1px solid var(--border-light); border-radius: 10px; overflow-x: auto; }
+    table.inner-table { width: 100%; border-collapse: collapse; min-width: 1380px; }
+    table.inner-table thead th {
+      background: #F8FAFC; color: #374151; font-size: 12.5px; font-weight: 600;
+      padding: 12px 12px; text-align: left; border-bottom: 1px solid var(--border-light); white-space: nowrap;
+    }
+    table.inner-table tbody td {
+      padding: 12px 12px; font-size: 13px; border-bottom: 1px solid #F1F5F9; white-space: nowrap;
+    }
+    .skala-poor { color: var(--status-poor); font-weight: 700; }
+
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px;
+      border-radius: 99px; font-size: 11.5px; font-weight: 700;
+    }
+    .sync-sent { background: #ECFDF5; color: #0EA976; }
+    .sync-failed { background: #FEF2F2; color: #DC2626; }
+    .sync-draft { background: #F1F5F9; color: #475569; }
+    .sync-none { color: #94A3B8; }
+
+    .btn-mini {
+      padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border-input);
+      background: #FFFFFF; color: var(--primary); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-mini:hover { background: var(--primary-soft); border-color: var(--primary); }
+    .btn-mini.retry { color: #DC2626; border-color: #FCA5A5; background: #FEF2F2; }
+    .btn-mini.retry:hover { background: #FEE2E2; }
+
+    /* ================= RESOURCE FORM ================= */
+    .wo-banner {
+      background: var(--primary-soft); border: 1px solid #BFDBFE; border-radius: 10px;
+      padding: 12px 16px; margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      font-size: 13px; color: #1E3A8A;
+    }
+
+    .resource-group-box {
+      border: 1px solid var(--border-light); border-radius: 10px; padding: 14px 16px;
+      margin-top: 14px; background: #FAFBFD;
+    }
+    .resource-group-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; font-weight: 700; font-size: 13.5px; color: var(--text-strong);
+    }
+    .selected-items-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .resource-item-row {
+      display: grid; grid-template-columns: 1fr 125px 80px 64px 28px;
+      align-items: center; gap: 10px; padding: 8px 10px; background: #FFFFFF;
+      border: 1px solid #EAECEF; border-radius: 8px; font-size: 13px;
+    }
+    .qty-input {
+      width: 100%; height: 32px; padding: 0 8px; border: 1px solid var(--border-input);
+      border-radius: 6px; font-family: inherit; font-size: 13px; text-align: center;
+    }
+    .code-tag {
+      font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11.5px;
+      background: #F1F5F9; padding: 2px 6px; border-radius: 4px; color: #334155;
+    }
+    .btn-remove-sm {
+      border: none; background: transparent; color: #94A3B8; font-size: 16px; cursor: pointer;
+    }
+    .btn-remove-sm:hover { color: var(--status-red); }
+
+    .sim-box {
+      margin-top: 14px; padding: 10px 14px; border-radius: 8px;
+      background: #FFFBEB; border: 1px solid #FDE68A; font-size: 12.5px; color: #92400E;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed; right: 24px; bottom: 24px; background: #111827; color: #FFFFFF;
+      padding: 12px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); opacity: 0; transform: translateY(12px);
+      pointer-events: none; transition: all 0.2s ease; z-index: 250;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" aria-label="Navigasi Utama">
+    <a class="brand-logo" href="tindak-lanjut-inspeksi.html" title="Power Inspect — PLN">
+      <div class="pln-box">
+        <svg viewBox="0 0 36 36" width="32" height="32">
+          <path d="M5 12 Q10 9 15 12 T25 12 T31 12" stroke="#00A2B9" stroke-width="2.2" fill="none"/>
+          <path d="M5 18 Q10 15 15 18 T25 18 T31 18" stroke="#00A2B9" stroke-width="2.2" fill="none"/>
+          <path d="M5 24 Q10 21 15 24 T25 24 T31 24" stroke="#00A2B9" stroke-width="2.2" fill="none"/>
+          <polygon points="21,4 11,19 18,19 14,32 25,16 18,16" fill="#E31E24"/>
+        </svg>
+      </div>
+      <span class="pln-text">PLN</span>
+    </a>
+
+    <nav class="sidebar-nav">
+      <button class="nav-btn" title="Dashboard">
+        <svg viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
+      </button>
+      <button class="nav-btn" id="masterMenuBtn" title="Master Data">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>
+      </button>
+      <button class="nav-btn" title="Asset Register">
+        <svg viewBox="0 0 24 24"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      <a class="nav-btn active" href="tindak-lanjut-inspeksi.html" title="Tindak Lanjut Inspeksi">
+        <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 10h16"/><path d="M10 15l2 2 4-4"/></svg>
+      </a>
+      <button class="nav-btn" title="Inspeksi Asset">
+        <svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 012-2h2M4 16v2a2 2 0 002 2h2M16 4h2a2 2 0 012 2v2M16 20h2a2 2 0 002-2v-2"/><circle cx="11" cy="11" r="3"/><path d="M15 15l-1.8-1.8"/></svg>
+      </button>
+      <button class="nav-btn" title="Monitoring & Laporan">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="nav-btn" title="Akun"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/></svg></button>
+      <button class="nav-btn logout" title="Logout"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M14 4h5a2 2 0 012 2v12a2 2 0 01-2 2h-5"/></svg></button>
+    </div>
+  </aside>
+
+  <!-- Submenu Popover -->
+  <div class="submenu-popover" id="masterPopover">
+    <div class="submenu-title">Master Data Maximo</div>
+    <a class="submenu-link" href="../Master/master-tipe-sumber-daya.html">Master Tipe Sumber Daya</a>
+    <a class="submenu-link" href="../Master/master-item-sumber-daya.html">Master Item Sumber Daya</a>
+    <div class="submenu-title" style="margin-top:6px;">Inspeksi</div>
+    <a class="submenu-link active" href="tindak-lanjut-inspeksi.html">Tindak Lanjut Inspeksi</a>
+  </div>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <div class="top-utility">
+      <div class="utility-left">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><circle cx="7" cy="7" r="1"/><circle cx="7" cy="17" r="1"/></svg>
+        <span>Server Training</span>
+      </div>
+      <div>Contact us : helpdesk.pi@iconpln.co.id | Security Issue : soc@pln.co.id</div>
+    </div>
+
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Inspeksi</h1>
+        <div class="page-breadcrumb">Tindak Lanjut Inspeksi</div>
+      </div>
+      <div class="quick-nav-pills">
+        <a class="quick-pill" href="../Master/master-tipe-sumber-daya.html">Master Tipe Sumber Daya</a>
+        <a class="quick-pill" href="../Master/master-item-sumber-daya.html">Master Item Sumber Daya</a>
+        <a class="quick-pill active" href="tindak-lanjut-inspeksi.html">Tindak Lanjut Inspeksi</a>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <div class="toolbar">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Cari Aset" autocomplete="off" />
+          <button class="search-icon-btn" id="searchBtn" title="Cari">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          </button>
+        </div>
+
+        <button class="btn-filter" id="openFilterBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          <span>Filter</span>
+          <span class="filter-badge" id="filterBadge">0</span>
+        </button>
+      </div>
+
+      <section class="table-card">
+        <div class="table-scroll">
+          <table class="pi-table">
+            <thead>
+              <tr>
+                <th class="col-no">No.</th>
+                <th class="col-aset sortable" data-key="namaAset"><span class="th-inner">Nama Aset <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg></span></th>
+                <th class="col-bay sortable" data-key="bay"><span class="th-inner">Bay <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg></span></th>
+                <th class="col-gi sortable" data-key="garduInduk"><span class="th-inner">Gardu Induk <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg></span></th>
+                <th class="col-ultg sortable" data-key="ultg"><span class="th-inner">ULTG/UP2B <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg></span></th>
+                <th class="col-status sortable" data-key="status"><span class="th-inner">Status <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg></span></th>
+                <th class="col-aksi">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="pagination-bar">
+        <div class="per-page-wrap">
+          <span>Menampilkan</span>
+          <select class="per-page-select" id="perPageSelect">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+          </select>
+          <span id="totalDataLabel">dari 12 Data</span>
+        </div>
+        <div class="pagination-controls" id="paginationControls"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= MODAL: FILTER ================= -->
+  <div class="modal-overlay" id="filterModal" role="dialog" aria-modal="true">
+    <div class="modal-card modal-filter">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2671D9" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+          <h2 class="modal-title">Filter</h2>
+        </div>
+        <button class="modal-close" data-close="filterModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="filter-grid">
+          <div class="form-group"><label for="fRegional">Regional</label><select id="fRegional" class="form-control"><option value="">Pilih Regional</option><option value="TSJ">TSJ</option><option value="TKS">TKS</option><option value="OSL">OSL</option><option value="PUSAT">PUSAT</option><option value="SHAP">SHAP</option></select></div>
+          <div class="form-group"><label for="fUnitInduk">Unit Induk</label><select id="fUnitInduk" class="form-control" disabled><option value="">Pilih Unit Induk</option></select></div>
+          <div class="form-group"><label for="fUnitPelaksana">Unit Pelaksana</label><select id="fUnitPelaksana" class="form-control" disabled><option value="">Pilih Unit Pelaksana</option></select></div>
+          <div class="form-group"><label for="fUltg">ULTG</label><select id="fUltg" class="form-control" disabled><option value="">Pilih ULTG</option></select></div>
+          <div class="form-group"><label for="fGarduInduk">Gardu Induk</label><select id="fGarduInduk" class="form-control" disabled><option value="">Pilih Gardu Induk</option></select></div>
+          <div class="form-group"><label for="fBay">Bay</label><select id="fBay" class="form-control" disabled><option value="">Pilih Bay</option></select></div>
+          <div class="form-group"><label for="fStatus">Status</label><select id="fStatus" class="form-control"><option value="">Pilih Status</option><option value="Belum Tindak Lanjut">Belum Tindak Lanjut</option><option value="Sedang Tindak Lanjut">Sedang Tindak Lanjut</option></select></div>
+          <div class="form-group"><label for="fNamaAset">Nama Aset</label><input type="text" id="fNamaAset" class="form-control" placeholder="Masukkan Nama Aset" /></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-text-red" id="resetFilterBtn">RESET</button>
+        <button class="btn-primary" id="applyFilterBtn">CARI DATA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: DETAIL TINDAK LANJUT ================= -->
+  <div class="modal-overlay" id="detailModal" role="dialog" aria-modal="true">
+    <div class="modal-card modal-detail">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Detail Tindak Lanjut</h2>
+          <div class="modal-subtitle">Detail Tindak Lanjut & Integrasi Sumber Daya Maximo (Acuan WO: Power Inspect)</div>
+        </div>
+        <button class="modal-close" data-close="detailModal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="detail-summary-grid">
+          <div class="info-panel">
+            <div class="info-panel-title">Lokasi Aset</div>
+            <div class="info-row"><span class="info-label">UIT</span><span class="info-value" id="dUit">-</span></div>
+            <div class="info-row"><span class="info-label">UPT</span><span class="info-value" id="dUpt">-</span></div>
+            <div class="info-row"><span class="info-label">ULTG</span><span class="info-value" id="dUltg">-</span></div>
+            <div class="info-row"><span class="info-label">Gardu Induk</span><span class="info-value" id="dGi">-</span></div>
+            <div class="info-row"><span class="info-label">Bay</span><span class="info-value" id="dBay">-</span></div>
+          </div>
+
+          <div class="info-panel">
+            <div class="info-panel-title">Identitas Aset</div>
+            <div class="info-row"><span class="info-label">Jenis Aset</span><span class="info-value" id="dJenis">-</span></div>
+            <div class="info-row"><span class="info-label">Merk</span><span class="info-value" id="dMerk">-</span></div>
+            <div class="info-row"><span class="info-label">Tipe</span><span class="info-value" id="dTipe">-</span></div>
+            <div class="info-row"><span class="info-label">Phasa</span><span class="info-value" id="dPhasa">-</span></div>
+            <div class="info-row"><span class="info-label">Serial ID</span><span class="info-value" id="dSerial">-</span></div>
+          </div>
+
+          <div class="ahi-card">
+            <div class="ahi-icon-circle">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"><line x1="6" y1="18" x2="6" y2="12"/><line x1="12" y1="18" x2="12" y2="7"/><line x1="18" y1="18" x2="18" y2="10"/></svg>
+            </div>
+            <div>
+              <div class="ahi-score" id="dAhiScore">2 - Good</div>
+              <div class="ahi-label">Asset Health Index</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-toolbar">
+          <div class="detail-toolbar-left">
+            <div class="search-box" style="width: 230px;">
+              <input type="text" id="detailSearchInput" placeholder="Cari Parameter" autocomplete="off" />
+              <span class="search-icon-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></span>
+            </div>
+          </div>
+
+          <button class="btn-tetapkan" id="tetapkanBtn" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+            <span>TETAPKAN TINDAK LANJUT</span>
+          </button>
+        </div>
+
+        <div class="inner-table-wrap">
+          <table class="inner-table">
+            <thead>
+              <tr>
+                <th style="width: 42px; text-align: center;"><input type="checkbox" id="checkAllDetail" /></th>
+                <th>No.</th>
+                <th>Status Tindak Lanjut</th>
+                <th>Nomor Tindak Lanjut (WO PI)</th>
+                <th>Sync Maximo</th>
+                <th>Klasifikasi</th>
+                <th>Parameter</th>
+                <th>Skala Kondisi</th>
+                <th>Tingkat</th>
+                <th>Nomor Inspeksi</th>
+                <th>Waktu Temuan</th>
+                <th>Ditetapkan Oleh</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="detailTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar" style="padding-top: 12px;">
+          <div class="per-page-wrap">
+            <span>Menampilkan</span>
+            <select class="per-page-select"><option selected>All</option></select>
+            <span id="detailCountLabel">dari 1 Data</span>
+          </div>
+          <div class="pagination-controls">
+            <button class="page-btn" disabled>&lt;</button>
+            <button class="page-btn active">1</button>
+            <button class="page-btn" disabled>&gt;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: TETAPKAN TINDAK LANJUT / TAMBAHAN (V2 + RQ.P2M.1169 & 1133) ================= -->
+  <div class="modal-overlay top-layer" id="resourceModal" role="dialog" aria-modal="true">
+    <div class="modal-card modal-action">
+      <div class="modal-header">
+        <div class="v2-header-left">
+          <button type="button" class="v2-back-btn" id="resBackBtn" title="Kembali ke Detail Tindak Lanjut" data-close="resourceModal">&larr;</button>
+          <div>
+            <h2 class="modal-title" id="resModalTitle">Tetapkan Tindak Lanjut</h2>
+            <div class="v2-breadcrumb" id="resBreadcrumb">
+              <a data-close="resourceModal">Detail Tindak Lanjut</a>
+              <span>&rsaquo;</span>
+              <span>Tetapkan Tindak Lanjut</span>
+            </div>
+            <div class="modal-subtitle" id="resModalSubtitle" style="display:none;"></div>
+          </div>
+        </div>
+        <button class="modal-close" data-close="resourceModal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- V2: Ringkasan Aset & Tabel Temuan Terpilih (hanya mode TETAPKAN) -->
+        <div id="v2TetapkanWrap">
+          <div class="v2-asset-summary">
+            <div class="v2-asset-summary-item">
+              <span>Aset</span>
+              <span id="v2AssetName">-</span>
+            </div>
+            <div class="v2-asset-summary-item">
+              <span>Gardu Induk</span>
+              <span id="v2AssetGi">-</span>
+            </div>
+            <div class="v2-asset-summary-item">
+              <span>Bay</span>
+              <span id="v2AssetBay">-</span>
+            </div>
+          </div>
+
+          <div class="table-wrap" style="margin-bottom: 18px;">
+            <table class="data-table" style="min-width: 1180px;">
+              <thead>
+                <tr>
+                  <th style="width:44px;">No.</th>
+                  <th>Parameter (Skala Kondisi)</th>
+                  <th>Uraian - Sub Uraian</th>
+                  <th>Hasil Inspeksi</th>
+                  <th>Nomor Inspeksi</th>
+                  <th>Waktu Temuan</th>
+                  <th>Rekomendasi</th>
+                  <th>Saran Tindak Lanjut</th>
+                  <th>Tenggat Waktu</th>
+                  <th>Sisa Hari</th>
+                  <th style="width:70px; text-align:center;">Foto</th>
+                </tr>
+              </thead>
+              <tbody id="v2SelectedFindingsBody"></tbody>
+            </table>
+          </div>
+
+          <div class="v2-form-grid">
+            <div class="form-group">
+              <label for="inKlasifikasiTl">Klasifikasi Tindak Lanjut <span class="req">*</span></label>
+              <select id="inKlasifikasiTl" class="form-control" onchange="renderKlasifikasiFields(this.value)">
+                <option value="">Pilih Klasifikasi Tindak Lanjut</option>
+                <option value="Inspeksi">Inspeksi</option>
+                <option value="Perbaikan">Perbaikan</option>
+                <option value="Pergantian">Pergantian</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="v2DynamicFields" class="v2-form-grid" style="display:none;"></div>
+        </div>
+
+        <div class="wo-banner" id="tamWoBanner" style="display:none;">
+          <div><strong>Acuan WO Power Inspect:</strong> <span id="resWoNumber">WO-PI/2026/12/0065</span></div>
+          <div><strong>Temuan Terpilih:</strong> <span id="resSelectedInfo">-</span></div>
+        </div>
+
+        <div class="form-group" id="alasanWrap" style="display:none; margin-bottom: 14px;">
+          <label for="inAlasan">Alasan Kebutuhan Tambahan Material / Tools <span class="req">*</span></label>
+          <textarea id="inAlasan" class="form-control" placeholder="Jelaskan alasan penambahan material/tools saat eksekusi untuk approval Maximo"></textarea>
+        </div>
+
+        <div class="v2-section-divider" id="maximoSectionTitle">
+          <span>Kebutuhan Sumber Daya (Integrasi Outbound Maximo)</span>
+          <span style="font-size:12px; font-weight:500; color:#697586;" id="maximoReqHint">Wajib diisi untuk Klasifikasi Pergantian</span>
+        </div>
+
+        <!-- Multi-Select Checklist Dropdown: Master Tipe Sumber Daya -->
+        <div class="form-group">
+          <label>Tipe Sumber Daya (Multi-Select Checklist) <span class="req" id="tipeSumberReq">*</span></label>
+          <div class="multi-dropdown" id="tipeMultiDropdown">
+            <div class="multi-trigger" id="tipeMultiTrigger">
+              <span class="placeholder">Pilih Tipe Sumber Daya (Jasa / Worker / Material / Tools)</span>
+              <span class="caret">&#9662;</span>
+            </div>
+            <div class="multi-menu" id="tipeMultiMenu"></div>
+          </div>
+        </div>
+
+        <!-- Per-Type Multi-Select Item Checklist Dropdowns -->
+        <div id="resourceGroupsContainer"></div>
+
+        <!-- Simulasi Response Maximo -->
+        <div class="sim-box">
+          <span><strong>Simulasi Integrasi API Maximo:</strong> pilih skenario hasil pengiriman saat klik Submit</span>
+          <label style="display:inline-flex; align-items:center; gap:6px; font-weight:600; cursor:pointer;">
+            <input type="checkbox" id="simFailToggle" /> Simulasikan Gagal Koneksi (Status FAILED — Uji Retry)
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-outline" data-close="resourceModal">Batal</button>
+        <button class="btn-outline" id="saveDraftBtn">Simpan Draft</button>
+        <button class="btn-primary" id="submitMaximoBtn">SUBMIT</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY_TIPE = "pi_hifi_master_tipe_v1";
+    const STORAGE_KEY_ITEM = "pi_hifi_master_item_v1";
+
+    const DEFAULT_TIPE = [
+      { id: 1, nama: "Material", kode_maximo: "ITEM", keterangan: "Material pengganti / suku cadang", status: "Aktif" },
+      { id: 2, nama: "Worker", kode_maximo: "LABOR", keterangan: "Petugas pelaksana / Group Role", status: "Aktif" },
+      { id: 3, nama: "Jasa", kode_maximo: "SERVICE", keterangan: "Pekerjaan jasa vendor eksternal", status: "Aktif" },
+      { id: 4, nama: "Tools", kode_maximo: "TOOL", keterangan: "Peralatan kerja & alat ukur", status: "Aktif" }
+    ];
+
+    const MASTER_SATUAN = { 1: "Unit", 2: "Set", 3: "Pcs", 4: "Kg", 5: "Liter", 6: "Meter", 7: "Paket", 8: "Hari", 9: "Orang" };
+
+    const M_VENDOR = [
+      { id: 1, kode_vendor: "VND-001", nama_vendor: "PT Haleyora Power" },
+      { id: 2, kode_vendor: "VND-002", nama_vendor: "PT PLN Nusantara Power Services" },
+      { id: 3, kode_vendor: "VND-003", nama_vendor: "PT Mitra Listrik Nusantara" },
+      { id: 4, kode_vendor: "VND-004", nama_vendor: "PT ABB Sakti Industri" },
+      { id: 5, kode_vendor: "VND-005", nama_vendor: "PT Siemens Indonesia" },
+      { id: 6, kode_vendor: "VND-006", nama_vendor: "PT Trafoindo Prima Perkasa" }
+    ];
+
+    const DEFAULT_ITEMS = [
+      { id: 1, id_tipe: 1, nama: "Gas SF6 Tabung 50 Kg", kode_sumber_daya: "MAT-SF6-050", id_satuan: 4, keterangan: "Gas isolasi PMT 150kV", status: "Aktif" },
+      { id: 2, id_tipe: 1, nama: "Oli Isolasi Trafo (Nynas)", kode_sumber_daya: "MAT-OLI-102", id_satuan: 5, keterangan: "Minyak isolasi kelas I", status: "Aktif" },
+      { id: 3, id_tipe: 1, nama: "Silica Gel Breather Orange", kode_sumber_daya: "MAT-SLG-011", id_satuan: 4, keterangan: "Penggantian breather trafo", status: "Aktif" },
+      { id: 4, id_tipe: 1, nama: "Seal O-Ring Lemari Kontrol CB", kode_sumber_daya: "MAT-SLR-008", id_satuan: 3, keterangan: "Seal karet tahan cuaca", status: "Aktif" },
+      { id: 5, id_tipe: 2, nama: "Group Role — Tim HAR GI", kode_sumber_daya: "GRP-HAR-GI", id_satuan: "", keterangan: "Regu pemeliharaan GI", status: "Aktif" },
+      { id: 6, id_tipe: 2, nama: "Group Role — Tim Proteksi & Meter", kode_sumber_daya: "GRP-HAR-PRO", id_satuan: "", keterangan: "Regu proteksi relay", status: "Aktif" },
+      { id: 7, id_tipe: 3, nama: "Jasa Pengujian Tahanan Kontak & Keserempakan CB", kode_sumber_daya: "SRV-CB-TEST", id_satuan: 7, keterangan: "Vendor pengujian switchgear", status: "Aktif" },
+      { id: 8, id_tipe: 3, nama: "Jasa Purifikasi Minyak Trafo", kode_sumber_daya: "SRV-TRF-PUR", id_satuan: 7, keterangan: "Treatment minyak trafo", status: "Aktif" },
+      { id: 9, id_tipe: 4, nama: "SF6 Gas Recovery & Filling Unit", kode_sumber_daya: "TLS-SF6-REC", id_satuan: 1, keterangan: "Alat pengisian SF6", status: "Aktif" },
+      { id: 10, id_tipe: 4, nama: "Thermal Imaging Camera (FLIR)", kode_sumber_daya: "TLS-THM-004", id_satuan: 1, keterangan: "Inspeksi thermovisi", status: "Aktif" }
+    ];
+
+    function loadMasterTipe() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_TIPE);
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p) && p.length) return p.filter(x => x.status === "Aktif"); }
+      } catch (e) {}
+      localStorage.setItem(STORAGE_KEY_TIPE, JSON.stringify(DEFAULT_TIPE));
+      return DEFAULT_TIPE;
+    }
+
+    function loadMasterItem() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_ITEM);
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p) && p.length) return p.filter(x => x.status === "Aktif"); }
+      } catch (e) {}
+      localStorage.setItem(STORAGE_KEY_ITEM, JSON.stringify(DEFAULT_ITEMS));
+      return DEFAULT_ITEMS;
+    }
+
+    const ASSETS_DATA = [
+      { id: 1, regional: "TSJ", uit: "UIT JBM", upt: "UPT PROBOLINGGO", ultg: "ULTG PROBOLINGGO", garduInduk: "GI 150KV PAITON", bay: "5B1 DIAMETER#1 150KV", namaAset: "5B1 DIAMETER#1 150KV - Circuit Breaker - 19273", jenisAset: "Circuit Breaker", merk: "ABB", tipe: "LTB 170D1/B", phasa: "RST", serialId: "19273", ahiScore: "2 - Good", status: "Belum Tindak Lanjut", findings: [{ id: "TL-101", statusTl: "Belum Tindak Lanjut", nomorTl: "-", syncStatus: "NONE", klasifikasi: "Anomali", parameter: "Tekanan Gas SF6 Kompartemen", skalaKondisi: "4 - Poor", tingkat: "Level 1", nomorInspeksi: "INS/2026/11/00192", waktuTemuan: "24 Nov 2026 09:15", ditetapkanOleh: "-", resources: [] }] },
+      { id: 2, regional: "TSJ", uit: "UIT JBM", upt: "UPT SURABAYA", ultg: "ULTG KRIAN", garduInduk: "GI 150KV SURABAYA BARAT", bay: "BUSBAR A 150KV", namaAset: "BUSBAR A 150KV () - Potential Transformer - 21824", jenisAset: "Potential Transformer", merk: "ALSTOM", tipe: "CVT-170", phasa: "R", serialId: "21824", ahiScore: "2 - Good", status: "Sedang Tindak Lanjut", findings: [{ id: "TL-102", statusTl: "Sedang Tindak Lanjut", nomorTl: "WO-PI/2026/11/0048", syncStatus: "SENT", klasifikasi: "Anomali", parameter: "Level Minyak Isolasi PT", skalaKondisi: "4 - Poor", tingkat: "Level 1", nomorInspeksi: "INS/2026/11/00188", waktuTemuan: "22 Nov 2026 14:20", ditetapkanOleh: "Asman HAR UPT Surabaya", resources: [] }] },
+      { id: 3, regional: "TSJ", uit: "UIT JBT", upt: "UPT PURWOKERTO", ultg: "ULTG PURWOKERTO", garduInduk: "GI 150KV KALIBAKAL", bay: "TRF#3 150/20KV", namaAset: "Busbar Differential (87B) - NR - NRJB2116191980220 - RST", jenisAset: "Relay Proteksi", merk: "NR", tipe: "PCS-915", phasa: "RST", serialId: "NRJB2116191980220", ahiScore: "2 - Good", status: "Belum Tindak Lanjut", findings: [{ id: "TL-103", statusTl: "Belum Tindak Lanjut", nomorTl: "-", syncStatus: "NONE", klasifikasi: "Anomali", parameter: "Indikator LED Alarm Relay 87B", skalaKondisi: "4 - Poor", tingkat: "Level 1", nomorInspeksi: "INS/2026/11/00201", waktuTemuan: "25 Nov 2026 10:05", ditetapkanOleh: "-", resources: [] }] },
+      { id: 4, regional: "TSJ", uit: "UIT JBB", upt: "UPT BEKASI", ultg: "ULTG BEKASI", garduInduk: "GIS 150KV NEW TAMBUN", bay: "IBT#2 500/150KV (LV)", namaAset: "CB Failure (50 BF)+Short Zone Protection (51 SZP) - SIEMENS - BM1707007766 - RST", jenisAset: "Relay Proteksi", merk: "SIEMENS", tipe: "7SJ82", phasa: "RST", serialId: "BM1707007766", ahiScore: "2 - Good", status: "Belum Tindak Lanjut", findings: [{ id: "TL-104", statusTl: "Belum Tindak Lanjut", nomorTl: "-", syncStatus: "NONE", klasifikasi: "Anomali", parameter: "Status Komunikasi IEC 61850", skalaKondisi: "4 - Poor", tingkat: "Level 2", nomorInspeksi: "INS/2026/11/00210", waktuTemuan: "26 Nov 2026 08:40", ditetapkanOleh: "-", resources: [] }] },
+      { id: 5, regional: "TSJ", uit: "UIT JBT", upt: "UPT CIREBON", ultg: "ULTG CIREBON", garduInduk: "GI 150KV MANDIRANCAN", bay: "TRF#1 150/20KV", namaAset: "Circuit Breaker - ABB - 17502010 - RST", jenisAset: "Circuit Breaker", merk: "ABB", tipe: "HPL 170B1", phasa: "RST", serialId: "17502010", ahiScore: "2 - Good", status: "Belum Tindak Lanjut", findings: [{ id: "TL-105", statusTl: "Belum Tindak Lanjut", nomorTl: "-", syncStatus: "NONE", klasifikasi: "Anomali", parameter: "Kebocoran Oli Mekanik Penggerak", skalaKondisi: "4 - Poor", tingkat: "Level 1", nomorInspeksi: "INS/2026/11/00215", waktuTemuan: "26 Nov 2026 11:30", ditetapkanOleh: "-", resources: [] }] },
+      { id: 6, regional: "TSJ", uit: "UIT JBT", upt: "UPT SALATIGA", ultg: "ULTG SURAKARTA", garduInduk: "GI 150KV GONDANGREJO", bay: "PHT 150KV PALUR#1", namaAset: "Circuit Breaker - ABB - 1HSB01127089 - RST", jenisAset: "Circuit Breaker", merk: "ABB", tipe: "LTB 170D1", phasa: "RST", serialId: "1HSB01127089", ahiScore: "2 - Good", status: "Belum Tindak Lanjut", findings: [{ id: "TL-106", statusTl: "Belum Tindak Lanjut", nomorTl: "-", syncStatus: "NONE", klasifikasi: "Anomali", parameter: "Heater Box Mekanik CB", skalaKondisi: "4 - Poor", tingkat: "Level 1", nomorInspeksi: "INS/2026/11/00218", waktuTemuan: "27 Nov 2026 09:00", ditetapkanOleh: "-", resources: [] }] },
+      { id: 7, regional: "TSJ", uit: "UIT JBT", upt: "UPT SEMARANG", ultg: "ULTG REMBANG", garduInduk: "GI 150KV REMBANG", bay: "PHT 150KV PLTU REMBANG/SLUKE#2", namaAset: "Circuit Breaker - ABB - 1HSB 0837041-B1/R - RST", jenisAset: "Circuit Breaker", merk: "ABB", tipe: "LTB 170D1", phasa: "RST", serialId: "1HSB 0837041-B1/R", ahiScore: "2 - Good", status: "Belum Tindak Lanjut", findings: [{ id: "TL-107", statusTl: "Belum Tindak Lanjut", nomorTl: "-", syncStatus: "NONE", klasifikasi: "Anomali", parameter: "Counter Kerja CB Phasa R", skalaKondisi: "4 - Poor", tingkat: "Level 1", nomorInspeksi: "INS/2026/11/00220", waktuTemuan: "27 Nov 2026 13:10", ditetapkanOleh: "-", resources: [] }] },
+      { id: 8, regional: "TSJ", uit: "UIT JBT", upt: "UPT SALATIGA", ultg: "ULTG SURAKARTA", garduInduk: "GI 150KV SRAGEN", bay: "TRF#1 150/20KV (INC)", namaAset: "Circuit Breaker - ABB - 1YHP000117A3503 - RST", jenisAset: "Circuit Breaker", merk: "ABB", tipe: "LTB 170D1", phasa: "RST", serialId: "1YHP000117A3503", ahiScore: "2 - Good", status: "Belum Tindak Lanjut", findings: [{ id: "TL-108", statusTl: "Belum Tindak Lanjut", nomorTl: "-", syncStatus: "NONE", klasifikasi: "Anomali", parameter: "Kondisi Seal Pintu Lemari Kontrol", skalaKondisi: "4 - Poor", tingkat: "Level 1", nomorInspeksi: "INS/2026/11/00223", waktuTemuan: "28 Nov 2026 10:45", ditetapkanOleh: "-", resources: [] }] },
+      { id: 9, regional: "TSJ", uit: "UIT JBB", upt: "UPT BEKASI", ultg: "ULTG BEKASI", garduInduk: "GI 150KV GANDAMEKAR", bay: "PHT 150KV RAJAPAKSI#2", namaAset: "Circuit Breaker - ABB - 40000638 - RST", jenisAset: "Circuit Breaker", merk: "ABB", tipe: "HPL 170", phasa: "RST", serialId: "40000638", ahiScore: "2 - Good", status: "Sedang Tindak Lanjut", findings: [{ id: "TL-109", statusTl: "Sedang Tindak Lanjut", nomorTl: "WO-PI/2026/11/0052", syncStatus: "FAILED", klasifikasi: "Anomali", parameter: "Thermovisi Klem Konduktor CB", skalaKondisi: "4 - Poor", tingkat: "Level 1", nomorInspeksi: "INS/2026/11/00225", waktuTemuan: "28 Nov 2026 15:00", ditetapkanOleh: "Asman HAR UPT Bekasi", resources: [] }] },
+      { id: 10, regional: "TSJ", uit: "UIT JBB", upt: "UPT KARAWANG", ultg: "ULTG KARAWANG", garduInduk: "GI 150KV KOSAMBI BARU", bay: "PHT 150KV SUKATANI#1", namaAset: "Circuit Breaker - ABB - IHSB.054.0118A - RST", jenisAset: "Circuit Breaker", merk: "ABB", tipe: "LTB 170D1", phasa: "RST", serialId: "IHSB.054.0118A", ahiScore: "2 - Good", status: "Belum Tindak Lanjut", findings: [{ id: "TL-110", statusTl: "Belum Tindak Lanjut", nomorTl: "-", syncStatus: "NONE", klasifikasi: "Anomali", parameter: "Densimeter Gas SF6", skalaKondisi: "4 - Poor", tingkat: "Level 1", nomorInspeksi: "INS/2026/11/00230", waktuTemuan: "29 Nov 2026 08:30", ditetapkanOleh: "-", resources: [] }] },
+      { id: 11, regional: "TKS", uit: "UIT SULBAGSEL", upt: "UPT MAKASSAR", ultg: "ULTG PANAKKUKANG", garduInduk: "GI 150KV TELLO", bay: "TRF#2 150/20KV", namaAset: "Power Transformer - UNINDO - UN20180922 - RST", jenisAset: "Power Transformer", merk: "UNINDO", tipe: "60 MVA", phasa: "RST", serialId: "UN20180922", ahiScore: "2 - Good", status: "Belum Tindak Lanjut", findings: [{ id: "TL-111", statusTl: "Belum Tindak Lanjut", nomorTl: "-", syncStatus: "NONE", klasifikasi: "Anomali", parameter: "Silica Gel Breather Trafo", skalaKondisi: "4 - Poor", tingkat: "Level 1", nomorInspeksi: "INS/2026/11/00235", waktuTemuan: "30 Nov 2026 10:15", ditetapkanOleh: "-", resources: [] }] },
+      { id: 12, regional: "TKS", uit: "UIT SULBAGSEL", upt: "UPT MAKASSAR", ultg: "ULTG MAROS", garduInduk: "GI 150KV MANDAI", bay: "PHT 150KV PANGKEP#1", namaAset: "Current Transformer - ARTECHE - ART889201 - RST", jenisAset: "Current Transformer", merk: "ARTECHE", tipe: "CA-170", phasa: "RST", serialId: "ART889201", ahiScore: "2 - Good", status: "Sedang Tindak Lanjut", findings: [{ id: "TL-112", statusTl: "Sedang Tindak Lanjut", nomorTl: "WO-PI/2026/11/0061", syncStatus: "SENT", klasifikasi: "Anomali", parameter: "Bellow Indikator Minyak CT", skalaKondisi: "4 - Poor", tingkat: "Level 1", nomorInspeksi: "INS/2026/11/00240", waktuTemuan: "01 Des 2026 09:20", ditetapkanOleh: "Asman HAR UPT Makassar", resources: [] }] }
+    ];
+
+    const state = {
+      search: "", sortKey: null, sortDir: "asc", page: 1, perPage: 10,
+      filters: { regional: "", uit: "", upt: "", ultg: "", gi: "", bay: "", status: "", namaAset: "" },
+      activeAsset: null,
+      detailSearch: "",
+      resourceModalMode: "TETAPKAN",
+      targetFindingIds: [],
+      selectedTypeIds: new Set(),
+      selectedItemsMap: new Map(), // itemId -> { itemId, tipeId, qty }
+      woCounter: 65
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function getFilteredData() {
+      const q = state.search.trim().toLowerCase();
+      const f = state.filters;
+      let rows = ASSETS_DATA.filter(item => {
+        if (q) {
+          const hay = `${item.namaAset} ${item.bay} ${item.garduInduk} ${item.ultg} ${item.status}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (f.regional && item.regional !== f.regional) return false;
+        if (f.uit && item.uit !== f.uit) return false;
+        if (f.upt && item.upt !== f.upt) return false;
+        if (f.ultg && item.ultg !== f.ultg) return false;
+        if (f.gi && item.garduInduk !== f.gi) return false;
+        if (f.bay && item.bay !== f.bay) return false;
+        if (f.status && item.status !== f.status) return false;
+        if (f.namaAset && !item.namaAset.toLowerCase().includes(f.namaAset.toLowerCase())) return false;
+        return true;
+      });
+      if (state.sortKey) {
+        rows = [...rows].sort((a, b) => {
+          const va = (a[state.sortKey] || "").toLowerCase();
+          const vb = (b[state.sortKey] || "").toLowerCase();
+          return va < vb ? (state.sortDir === "asc" ? -1 : 1) : va > vb ? (state.sortDir === "asc" ? 1 : -1) : 0;
+        });
+      }
+      return rows;
+    }
+
+    function renderTable() {
+      const rows = getFilteredData();
+      const total = rows.length;
+      const totalPages = Math.max(1, Math.ceil(total / state.perPage));
+      if (state.page > totalPages) state.page = totalPages;
+      const start = (state.page - 1) * state.perPage;
+      const pageRows = rows.slice(start, start + state.perPage);
+      const tbody = document.getElementById("tableBody");
+
+      if (!pageRows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:36px; color:#697586;">Tidak ada data tindak lanjut inspeksi.</td></tr>`;
+      } else {
+        tbody.innerHTML = pageRows.map((item, idx) => `
+          <tr>
+            <td class="col-no">${start + idx + 1}</td>
+            <td class="col-aset">${item.namaAset}</td>
+            <td class="col-bay">${item.bay}</td>
+            <td class="col-gi">${item.garduInduk}</td>
+            <td class="col-ultg">${item.ultg}</td>
+            <td class="col-status"><span class="${item.status === "Sedang Tindak Lanjut" ? "status-sedang" : "status-belum"}">${item.status}</span></td>
+            <td class="col-aksi">
+              <button class="btn-aksi" title="Lihat Detail" onclick="openDetailModal(${item.id})">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><circle cx="11.5" cy="14.5" r="2.5"/><path d="M13.5 16.5L15.5 18.5"/></svg>
+              </button>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      document.getElementById("totalDataLabel").textContent = `dari ${total} Data`;
+      renderPagination(totalPages);
+      const activeCount = Object.values(state.filters).filter(v => v && v.trim() !== "").length;
+      const badge = document.getElementById("filterBadge");
+      badge.textContent = activeCount;
+      badge.classList.toggle("show", activeCount > 0);
+    }
+
+    function renderPagination(totalPages) {
+      let html = `<button class="page-btn" ${state.page === 1 ? "disabled" : ""} onclick="goPage(${state.page - 1})">&lt;</button>`;
+      for (let p = 1; p <= totalPages; p++) {
+        html += `<button class="page-btn ${p === state.page ? "active" : ""}" onclick="goPage(${p})">${p}</button>`;
+      }
+      html += `<button class="page-btn" ${state.page === totalPages ? "disabled" : ""} onclick="goPage(${state.page + 1})">&gt;</button>`;
+      document.getElementById("paginationControls").innerHTML = html;
+    }
+
+    function goPage(p) { state.page = p; renderTable(); }
+
+    document.querySelectorAll("th.sortable").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.key;
+        state.sortDir = (state.sortKey === key && state.sortDir === "asc") ? "desc" : "asc";
+        state.sortKey = key;
+        document.querySelectorAll("th.sortable").forEach(el => el.classList.remove("sort-asc", "sort-desc"));
+        th.classList.add(state.sortDir === "asc" ? "sort-asc" : "sort-desc");
+        renderTable();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", e => { state.search = e.target.value; state.page = 1; renderTable(); });
+    document.getElementById("perPageSelect").addEventListener("change", e => { state.perPage = parseInt(e.target.value, 10); state.page = 1; renderTable(); });
+
+    // ================= FILTER MODAL =================
+    function populateSelect(el, items, placeholder) {
+      el.innerHTML = `<option value="">${placeholder}</option>` + items.map(v => `<option value="${v}">${v}</option>`).join("");
+      el.disabled = items.length === 0;
+    }
+    const uniqueVals = (arr, key) => [...new Set(arr.map(x => x[key]).filter(Boolean))];
+    const fRegional = document.getElementById("fRegional"), fUnitInduk = document.getElementById("fUnitInduk"),
+          fUnitPelaksana = document.getElementById("fUnitPelaksana"), fUltg = document.getElementById("fUltg"),
+          fGarduInduk = document.getElementById("fGarduInduk"), fBay = document.getElementById("fBay");
+
+    fRegional.addEventListener("change", () => {
+      const sub = fRegional.value ? ASSETS_DATA.filter(x => x.regional === fRegional.value) : [];
+      populateSelect(fUnitInduk, uniqueVals(sub, "uit"), "Pilih Unit Induk");
+      populateSelect(fUnitPelaksana, [], "Pilih Unit Pelaksana"); populateSelect(fUltg, [], "Pilih ULTG");
+      populateSelect(fGarduInduk, [], "Pilih Gardu Induk"); populateSelect(fBay, [], "Pilih Bay");
+    });
+    fUnitInduk.addEventListener("change", () => {
+      const sub = ASSETS_DATA.filter(x => x.regional === fRegional.value && x.uit === fUnitInduk.value);
+      populateSelect(fUnitPelaksana, uniqueVals(sub, "upt"), "Pilih Unit Pelaksana");
+      populateSelect(fUltg, [], "Pilih ULTG"); populateSelect(fGarduInduk, [], "Pilih Gardu Induk"); populateSelect(fBay, [], "Pilih Bay");
+    });
+    fUnitPelaksana.addEventListener("change", () => {
+      const sub = ASSETS_DATA.filter(x => x.uit === fUnitInduk.value && x.upt === fUnitPelaksana.value);
+      populateSelect(fUltg, uniqueVals(sub, "ultg"), "Pilih ULTG");
+      populateSelect(fGarduInduk, [], "Pilih Gardu Induk"); populateSelect(fBay, [], "Pilih Bay");
+    });
+    fUltg.addEventListener("change", () => {
+      const sub = ASSETS_DATA.filter(x => x.upt === fUnitPelaksana.value && x.ultg === fUltg.value);
+      populateSelect(fGarduInduk, uniqueVals(sub, "garduInduk"), "Pilih Gardu Induk");
+      populateSelect(fBay, [], "Pilih Bay");
+    });
+    fGarduInduk.addEventListener("change", () => {
+      const sub = ASSETS_DATA.filter(x => x.ultg === fUltg.value && x.garduInduk === fGarduInduk.value);
+      populateSelect(fBay, uniqueVals(sub, "bay"), "Pilih Bay");
+    });
+
+    document.getElementById("openFilterBtn").addEventListener("click", () => document.getElementById("filterModal").classList.add("open"));
+    document.getElementById("resetFilterBtn").addEventListener("click", () => {
+      fRegional.value = ""; populateSelect(fUnitInduk, [], "Pilih Unit Induk"); populateSelect(fUnitPelaksana, [], "Pilih Unit Pelaksana");
+      populateSelect(fUltg, [], "Pilih ULTG"); populateSelect(fGarduInduk, [], "Pilih Gardu Induk"); populateSelect(fBay, [], "Pilih Bay");
+      document.getElementById("fStatus").value = ""; document.getElementById("fNamaAset").value = "";
+      state.filters = { regional: "", uit: "", upt: "", ultg: "", gi: "", bay: "", status: "", namaAset: "" };
+      state.page = 1; renderTable(); showToast("Filter direset.");
+    });
+    document.getElementById("applyFilterBtn").addEventListener("click", () => {
+      state.filters = {
+        regional: fRegional.value, uit: fUnitInduk.value, upt: fUnitPelaksana.value, ultg: fUltg.value,
+        gi: fGarduInduk.value, bay: fBay.value, status: document.getElementById("fStatus").value,
+        namaAset: document.getElementById("fNamaAset").value.trim()
+      };
+      state.page = 1; renderTable(); document.getElementById("filterModal").classList.remove("open");
+    });
+
+    // ================= DETAIL MODAL =================
+    function openDetailModal(assetId) {
+      const asset = ASSETS_DATA.find(a => a.id === assetId);
+      if (!asset) return;
+      state.activeAsset = asset;
+      state.detailSearch = "";
+      document.getElementById("detailSearchInput").value = "";
+      document.getElementById("dUit").textContent = asset.uit;
+      document.getElementById("dUpt").textContent = asset.upt;
+      document.getElementById("dUltg").textContent = asset.ultg;
+      document.getElementById("dGi").textContent = asset.garduInduk;
+      document.getElementById("dBay").textContent = asset.bay;
+      document.getElementById("dJenis").textContent = asset.jenisAset;
+      document.getElementById("dMerk").textContent = asset.merk;
+      document.getElementById("dTipe").textContent = asset.tipe;
+      document.getElementById("dPhasa").textContent = asset.phasa;
+      document.getElementById("dSerial").textContent = asset.serialId;
+      document.getElementById("dAhiScore").textContent = asset.ahiScore;
+      renderDetailTable();
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function renderSyncBadge(syncStatus) {
+      if (syncStatus === "SENT") return `<span class="sync-pill sync-sent">SENT</span>`;
+      if (syncStatus === "FAILED") return `<span class="sync-pill sync-failed">FAILED</span>`;
+      if (syncStatus === "DRAFT") return `<span class="sync-pill sync-draft">DRAFT</span>`;
+      return `<span class="sync-none">-</span>`;
+    }
+
+    function renderDetailTable() {
+      const asset = state.activeAsset;
+      if (!asset) return;
+      const q = state.detailSearch.trim().toLowerCase();
+      const items = asset.findings.filter(f => !q || f.parameter.toLowerCase().includes(q));
+      const tbody = document.getElementById("detailTableBody");
+
+      tbody.innerHTML = items.map((f, idx) => {
+        const stClass = f.statusTl === "Sedang Tindak Lanjut" ? "status-sedang" : "status-belum";
+        let aksiHtml = "";
+        if (f.syncStatus === "FAILED") {
+          aksiHtml += `<button class="btn-mini retry" onclick="retrySync('${f.id}')">Retry Maximo</button> `;
+        }
+        if (f.statusTl === "Sedang Tindak Lanjut") {
+          aksiHtml += `<button class="btn-mini" onclick="openTambahanModal('${f.id}')">+ Tambah Material/Tools</button>`;
+        } else {
+          aksiHtml = `<span style="color:#94A3B8; font-size:12px;">Centang & Tetapkan</span>`;
+        }
+        return `
+          <tr>
+            <td style="text-align:center;"><input type="checkbox" class="detail-row-cb" data-id="${f.id}" /></td>
+            <td>${idx + 1}</td>
+            <td><span class="${stClass}">${f.statusTl}</span></td>
+            <td><strong>${f.nomorTl}</strong></td>
+            <td>${renderSyncBadge(f.syncStatus)}</td>
+            <td>${f.klasifikasi}</td>
+            <td>${f.parameter}</td>
+            <td><span class="skala-poor">${f.skalaKondisi}</span></td>
+            <td>${f.tingkat}</td>
+            <td>${f.nomorInspeksi}</td>
+            <td>${f.waktuTemuan}</td>
+            <td>${f.ditetapkanOleh}</td>
+            <td>${aksiHtml}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("detailCountLabel").textContent = `dari ${items.length} Data`;
+      document.getElementById("checkAllDetail").checked = false;
+      syncTetapkanBtn();
+      tbody.querySelectorAll(".detail-row-cb").forEach(cb => cb.addEventListener("change", syncTetapkanBtn));
+    }
+
+    function syncTetapkanBtn() {
+      const checked = document.querySelectorAll(".detail-row-cb:checked").length;
+      document.getElementById("tetapkanBtn").disabled = checked === 0;
+    }
+
+    document.getElementById("checkAllDetail").addEventListener("change", e => {
+      document.querySelectorAll(".detail-row-cb").forEach(cb => cb.checked = e.target.checked);
+      syncTetapkanBtn();
+    });
+    document.getElementById("detailSearchInput").addEventListener("input", e => { state.detailSearch = e.target.value; renderDetailTable(); });
+
+    function renderKlasifikasiFields(klasifikasi) {
+      const wrap = document.getElementById("v2DynamicFields");
+      const reqStar = document.getElementById("tipeSumberReq");
+      const reqHint = document.getElementById("maximoReqHint");
+      const autoNo = `TL2026000002${state.woCounter}`;
+
+      if (!klasifikasi) {
+        wrap.style.display = "none";
+        wrap.innerHTML = "";
+        if (reqStar) reqStar.style.display = "none";
+        if (reqHint) reqHint.textContent = "Wajib diisi untuk Klasifikasi Pergantian";
+        return;
+      }
+
+      wrap.style.display = "grid";
+      if (reqStar) reqStar.style.display = klasifikasi === "Pergantian" ? "inline" : "none";
+      if (reqHint) reqHint.textContent = klasifikasi === "Pergantian"
+        ? "Wajib pilih minimal 1 Item Sumber Daya untuk Pergantian"
+        : "Opsional untuk Klasifikasi " + klasifikasi;
+
+      if (klasifikasi === "Inspeksi") {
+        wrap.innerHTML = `
+          <div class="form-group">
+            <label>Nomor Tindak Lanjut</label>
+            <input type="text" id="v2NomorTl" class="form-control" value="${autoNo}" placeholder="Masukkan Nomor Tindak Lanjut" disabled />
+          </div>
+          <div class="form-group">
+            <label>Periode</label>
+            <select id="v2Periode" class="form-control">
+              <option value="">Pilih Periode</option>
+              <option>Harian</option><option>Mingguan</option><option>2 Mingguan</option>
+              <option>Kondisional</option><option>Bulanan</option><option>3 Bulanan</option>
+              <option>6 Bulanan</option><option>Tahunan</option><option>2 Tahunan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tanggal Mulai Terbit</label>
+            <input type="date" id="v2TglMulaiTerbit" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Tanggal Selesai Terbit</label>
+            <input type="date" id="v2TglSelesaiTerbit" class="form-control" disabled />
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label>Formulir Inspeksi</label>
+            <textarea id="v2FormInspeksi" class="form-control" disabled>Form IL3 - ${state.activeAsset ? state.activeAsset.jenisAset : "Peralatan"} - 2 Tahunan</textarea>
+          </div>
+          <div class="form-group" style="grid-column: span 3;">
+            <label>Deskripsi</label>
+            <textarea id="v2Deskripsi" class="form-control" placeholder="Masukkan Deskripsi"></textarea>
+          </div>
+        `;
+      } else if (klasifikasi === "Perbaikan") {
+        wrap.innerHTML = `
+          <div class="form-group">
+            <label>Nomor Tindak Lanjut</label>
+            <input type="text" id="v2NomorTl" class="form-control" value="${autoNo}" placeholder="Masukkan Nomor Tindak Lanjut" disabled />
+          </div>
+          <div class="form-group">
+            <label>Periode</label>
+            <select id="v2Periode" class="form-control" disabled>
+              <option selected>Kondisional</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tanggal Perbaikan</label>
+            <input type="date" id="v2TglPerbaikan" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Tanggal Mulai Inspeksi</label>
+            <input type="date" id="v2TglMulaiInspeksi" class="form-control" disabled />
+          </div>
+          <div class="form-group">
+            <label>Tanggal Selesai Inspeksi</label>
+            <input type="date" id="v2TglSelesaiInspeksi" class="form-control" disabled />
+          </div>
+          <div class="form-group">
+            <label>Formulir Inspeksi</label>
+            <textarea id="v2FormInspeksi" class="form-control" disabled>Form IL3 - ${state.activeAsset ? state.activeAsset.jenisAset : "Peralatan"} - 2 Tahunan</textarea>
+          </div>
+          <div class="form-group" style="grid-column: span 3;">
+            <label>Deskripsi</label>
+            <textarea id="v2Deskripsi" class="form-control" placeholder="Masukkan Deskripsi"></textarea>
+          </div>
+        `;
+      } else if (klasifikasi === "Pergantian") {
+        wrap.innerHTML = `
+          <div class="form-group">
+            <label>Nomor Tindak Lanjut</label>
+            <input type="text" id="v2NomorTl" class="form-control" value="${autoNo}" placeholder="Masukkan Nomor Tindak Lanjut" disabled />
+          </div>
+          <div class="form-group">
+            <label>Tanggal Pergantian</label>
+            <input type="date" id="v2TglPergantian" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Techidentno <span style="color:#697586; font-weight:400;">(Opsional)</span></label>
+            <input type="text" id="v2Techidentno" class="form-control" placeholder="Masukkan Techidentno" />
+          </div>
+          <div class="form-group">
+            <label>Merk <span style="color:#697586; font-weight:400;">(Opsional)</span></label>
+            <input type="text" id="v2Merk" class="form-control" placeholder="Masukkan Merk" />
+          </div>
+          <div class="form-group">
+            <label>Serial ID <span style="color:#697586; font-weight:400;">(Opsional)</span></label>
+            <input type="text" id="v2SerialId" class="form-control" placeholder="Masukkan Serial ID" />
+          </div>
+          <div class="form-group" style="grid-column: span 3;">
+            <label>Deskripsi</label>
+            <textarea id="v2Deskripsi" class="form-control" placeholder="Masukkan Deskripsi"></textarea>
+          </div>
+        `;
+      }
+    }
+
+    // ================= RESOURCE MODAL (V2 + MULTI-SELECT CHECKLIST DROPDOWN) =================
+    function openResourceModal(mode, findingIds) {
+      state.resourceModalMode = mode;
+      state.targetFindingIds = findingIds;
+      state.selectedTypeIds = new Set();
+      state.selectedItemsMap = new Map();
+
+      const isTambahan = mode === "TAMBAHAN";
+      document.getElementById("resModalTitle").textContent = isTambahan
+        ? "Tambah Kebutuhan Material / Tools saat Eksekusi"
+        : "Tetapkan Tindak Lanjut";
+      document.getElementById("resBreadcrumb").style.display = isTambahan ? "none" : "flex";
+      document.getElementById("resBackBtn").style.display = isTambahan ? "none" : "inline-flex";
+      document.getElementById("resModalSubtitle").style.display = isTambahan ? "block" : "none";
+      document.getElementById("resModalSubtitle").textContent = isTambahan
+        ? "Referensi RTM: RQ.P2M.1133 & RQ.P2M.1132 — Pengajuan Approval Tambahan ke Maximo"
+        : "";
+
+      const firstFinding = state.activeAsset.findings.find(f => f.id === findingIds[0]);
+      const woNo = (firstFinding && firstFinding.nomorTl !== "-")
+        ? firstFinding.nomorTl
+        : `TL2026000002${state.woCounter}`;
+      document.getElementById("resWoNumber").textContent = woNo;
+      document.getElementById("resSelectedInfo").textContent = `${findingIds.length} temuan (${firstFinding ? firstFinding.parameter : ""})`;
+
+      document.getElementById("v2TetapkanWrap").style.display = isTambahan ? "none" : "block";
+      document.getElementById("tamWoBanner").style.display = isTambahan ? "flex" : "none";
+      document.getElementById("alasanWrap").style.display = isTambahan ? "flex" : "none";
+      document.getElementById("saveDraftBtn").style.display = isTambahan ? "none" : "inline-block";
+      document.getElementById("submitMaximoBtn").textContent = isTambahan ? "Submit Pengajuan ke Maximo" : "SUBMIT";
+      document.getElementById("inAlasan").value = "";
+      document.getElementById("simFailToggle").checked = false;
+
+      if (!isTambahan && state.activeAsset) {
+        document.getElementById("v2AssetName").textContent = state.activeAsset.namaAset || "-";
+        document.getElementById("v2AssetGi").textContent = state.activeAsset.garduInduk || "-";
+        document.getElementById("v2AssetBay").textContent = state.activeAsset.bay || "-";
+
+        const selectedFindings = state.activeAsset.findings.filter(f => findingIds.includes(f.id));
+        document.getElementById("v2SelectedFindingsBody").innerHTML = selectedFindings.map((f, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${f.parameter}</strong> <span class="skala-poor" style="margin-left:4px;">(${f.skalaKondisi})</span></td>
+            <td>Inspeksi ${state.activeAsset.jenisAset || "Peralatan"} - Kondisi Komponen</td>
+            <td>Temuan Lapangan</td>
+            <td>${f.nomorInspeksi}</td>
+            <td>${f.waktuTemuan}</td>
+            <td>Tindak lanjut sesuai standar pemeliharaan</td>
+            <td>Lakukan pemeriksaan &amp; penanganan lanjutan</td>
+            <td>09 Jan 2027</td>
+            <td>35 Hari</td>
+            <td style="text-align:center;">
+              <button type="button" class="btn-aksi" title="Lihat Foto Temuan" onclick="showToast('Preview foto temuan ${f.nomorInspeksi}')">&#128247;</button>
+            </td>
+          </tr>
+        `).join("");
+
+        const selKlas = document.getElementById("inKlasifikasiTl");
+        if (selKlas) selKlas.value = "";
+        renderKlasifikasiFields("");
+      } else {
+        document.getElementById("tipeSumberReq").style.display = "inline";
+        document.getElementById("maximoReqHint").textContent = "Wajib pilih minimal 1 Item Sumber Daya";
+      }
+
+      renderTipeDropdown();
+      renderResourceGroups();
+      document.getElementById("resourceModal").classList.add("open");
+    }
+
+    function renderTipeDropdown() {
+      const tipes = loadMasterTipe();
+      const trigger = document.getElementById("tipeMultiTrigger");
+      const menu = document.getElementById("tipeMultiMenu");
+
+      if (state.selectedTypeIds.size === 0) {
+        trigger.innerHTML = `<span class="placeholder">Pilih Tipe Sumber Daya (Jasa / Worker / Material / Tools)</span><span class="caret">&#9662;</span>`;
+      } else {
+        const chips = [...state.selectedTypeIds].map(id => {
+          const t = tipes.find(x => x.id === id);
+          return t ? `<span class="multi-chip">${t.nama} (${t.kode_maximo})</span>` : "";
+        }).join("");
+        trigger.innerHTML = `${chips}<span class="caret">&#9662;</span>`;
+      }
+
+      menu.innerHTML = tipes.map(t => {
+        const checked = state.selectedTypeIds.has(t.id);
+        return `
+          <label class="multi-option">
+            <span class="multi-option-left">
+              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleResourceType(${t.id}, this.checked)" />
+              <span><strong>${t.nama}</strong></span>
+            </span>
+            <span class="code-tag">${t.kode_maximo}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function toggleResourceType(typeId, isChecked) {
+      if (isChecked) {
+        state.selectedTypeIds.add(typeId);
+      } else {
+        state.selectedTypeIds.delete(typeId);
+        // Remove selected items belonging to unchecked type
+        for (const [itemId, rec] of state.selectedItemsMap.entries()) {
+          if (rec.tipeId === typeId) state.selectedItemsMap.delete(itemId);
+        }
+      }
+      renderTipeDropdown();
+      renderResourceGroups();
+    }
+
+    function toggleResourceItem(tipeId, itemId, isChecked) {
+      if (isChecked) {
+        if (!state.selectedItemsMap.has(itemId)) {
+          state.selectedItemsMap.set(itemId, { itemId, tipeId, qty: 1, vendor: "" });
+        }
+      } else {
+        state.selectedItemsMap.delete(itemId);
+      }
+      renderResourceGroups();
+    }
+
+    function updateItemQty(itemId, val) {
+      const rec = state.selectedItemsMap.get(itemId);
+      if (rec) rec.qty = Math.max(1, parseInt(val, 10) || 1);
+    }
+
+    function updateItemVendor(itemId, val) {
+      const rec = state.selectedItemsMap.get(itemId);
+      if (rec) rec.vendor = val;
+    }
+
+    function toggleItemDropdown(tid, e) {
+      e.stopPropagation();
+      const target = document.getElementById(`itemMenu_${tid}`);
+      document.querySelectorAll(".multi-menu").forEach(m => { if (m !== target) m.classList.remove("open"); });
+      if (target) target.classList.toggle("open");
+    }
+
+    function renderResourceGroups() {
+      const container = document.getElementById("resourceGroupsContainer");
+      if (state.selectedTypeIds.size === 0) {
+        container.innerHTML = `<div style="margin-top:12px; padding:14px; border:1px dashed #CBD5E1; border-radius:10px; text-align:center; color:#697586; font-size:13px;">Pilih minimal satu Tipe Sumber Daya dari dropdown di atas untuk memilih Item Sumber Daya.</div>`;
+        return;
+      }
+
+      const tipes = loadMasterTipe();
+      const allItems = loadMasterItem();
+
+      container.innerHTML = [...state.selectedTypeIds].map(tid => {
+        const tipe = tipes.find(t => t.id === tid);
+        const items = allItems.filter(it => String(it.id_tipe) === String(tid));
+        const selectedForType = items.filter(it => state.selectedItemsMap.has(it.id));
+
+        const triggerHtml = selectedForType.length === 0
+          ? `<span class="placeholder">Pilih Item ${tipe ? tipe.nama : ""} (Multi-Check)</span><span class="caret">&#9662;</span>`
+          : `${selectedForType.map(it => `<span class="multi-chip">${it.kode_sumber_daya}</span>`).join("")}<span class="caret">&#9662;</span>`;
+
+        const optionsHtml = items.length === 0
+          ? `<div style="padding:10px; color:#697586; font-size:12.5px;">Belum ada item aktif untuk tipe ini.</div>`
+          : items.map(it => {
+              const checked = state.selectedItemsMap.has(it.id);
+              return `
+                <label class="multi-option" onclick="event.stopPropagation()">
+                  <span class="multi-option-left">
+                    <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleResourceItem(${tid}, ${it.id}, this.checked)" />
+                    <span>${it.nama}</span>
+                  </span>
+                  <span class="code-tag">${it.kode_sumber_daya}</span>
+                </label>
+              `;
+            }).join("");
+
+        const isJasa = tipe && (tipe.kode_maximo === "SERVICE" || tipe.nama.toLowerCase() === "jasa");
+        const rowsHtml = selectedForType.map(it => {
+          const rec = state.selectedItemsMap.get(it.id);
+          const sat = it.id_satuan ? (MASTER_SATUAN[it.id_satuan] || "-") : "-";
+          const vendorOptionsHtml = M_VENDOR.map(v =>
+            `<option value="${v.id}" ${String(rec.vendor || "") === String(v.id) ? "selected" : ""}>${v.kode_vendor} - ${v.nama_vendor}</option>`
+          ).join("");
+          const vendorHtml = isJasa ? `
+            <div style="grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding-top: 8px; margin-top: 4px; border-top: 1px dashed #E5E7EB;">
+              <label style="font-size: 12px; font-weight: 600; color: #374151; white-space: nowrap;">Data Vendor (m_vendor):</label>
+              <select class="form-control" style="height: 36px; font-size: 12.5px; flex: 1;" onchange="updateItemVendor(${it.id}, this.value)">
+                <option value="">-- Pilih Vendor --</option>
+                ${vendorOptionsHtml}
+              </select>
+            </div>
+          ` : "";
+          return `
+            <div class="resource-item-row">
+              <div>
+                <div style="font-weight:600; color:#111827;">${it.nama}</div>
+                <div style="font-size:11.5px; color:#697586;">${it.keterangan || "-"}</div>
+              </div>
+              <span class="code-tag">${it.kode_sumber_daya}</span>
+              <input type="number" class="qty-input" min="1" step="1" value="${rec.qty}" onchange="updateItemQty(${it.id}, this.value)" />
+              <span style="font-size:12.5px; color:#4B5563;">${sat}</span>
+              <button type="button" class="btn-remove-sm" title="Hapus" onclick="toggleResourceItem(${tid}, ${it.id}, false)">&times;</button>
+              ${vendorHtml}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="resource-group-box">
+            <div class="resource-group-head">
+              <span>${tipe ? tipe.nama : ""} <span class="code-tag">${tipe ? tipe.kode_maximo : ""}</span></span>
+              <span style="font-size:12px; color:#697586; font-weight:500;">${selectedForType.length} item dipilih</span>
+            </div>
+            <div class="multi-dropdown">
+              <div class="multi-trigger" onclick="toggleItemDropdown(${tid}, event)">${triggerHtml}</div>
+              <div class="multi-menu" id="itemMenu_${tid}">${optionsHtml}</div>
+            </div>
+            ${rowsHtml ? `<div class="selected-items-list">${rowsHtml}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("tipeMultiTrigger").addEventListener("click", e => {
+      e.stopPropagation();
+      const menu = document.getElementById("tipeMultiMenu");
+      document.querySelectorAll(".multi-menu").forEach(m => { if (m !== menu) m.classList.remove("open"); });
+      menu.classList.toggle("open");
+    });
+    document.getElementById("tipeMultiMenu").addEventListener("click", e => e.stopPropagation());
+    document.addEventListener("click", () => {
+      document.querySelectorAll(".multi-menu").forEach(m => m.classList.remove("open"));
+      document.getElementById("masterPopover").classList.remove("open");
+    });
+
+    function submitResourceFlow(asDraft) {
+      const selectedRes = [...state.selectedItemsMap.values()];
+      const isTambahan = state.resourceModalMode === "TAMBAHAN";
+      const klasifikasi = isTambahan ? "" : (document.getElementById("inKlasifikasiTl")?.value || "");
+
+      if (!isTambahan && !klasifikasi) {
+        showToast("Pilih Klasifikasi Tindak Lanjut terlebih dahulu.");
+        return;
+      }
+      if ((isTambahan || klasifikasi === "Pergantian") && selectedRes.length === 0) {
+        showToast("Pilih minimal 1 Item Sumber Daya terlebih dahulu.");
+        return;
+      }
+      if (isTambahan && !document.getElementById("inAlasan").value.trim()) {
+        showToast("Alasan kebutuhan tambahan wajib diisi.");
+        return;
+      }
+
+      const simFail = document.getElementById("simFailToggle").checked;
+      const woNo = isTambahan
+        ? document.getElementById("resWoNumber").textContent
+        : (document.getElementById("v2NomorTl")?.value || document.getElementById("resWoNumber").textContent);
+      if (!isTambahan) state.woCounter++;
+
+      state.targetFindingIds.forEach(fid => {
+        const f = state.activeAsset.findings.find(x => x.id === fid);
+        if (!f) return;
+        f.nomorTl = woNo;
+        if (!isTambahan && klasifikasi) f.klasifikasi = klasifikasi;
+        f.statusTl = "Sedang Tindak Lanjut";
+        f.ditetapkanOleh = "ardan.multg";
+        f.resources = [...(f.resources || []), ...selectedRes];
+        f.syncStatus = asDraft ? "DRAFT" : (simFail ? "FAILED" : "SENT");
+      });
+
+      state.activeAsset.status = "Sedang Tindak Lanjut";
+      document.getElementById("resourceModal").classList.remove("open");
+      renderDetailTable();
+      renderTable();
+
+      if (asDraft) {
+        showToast(`Draft tersimpan (${selectedRes.length} item sumber daya).`);
+      } else if (simFail) {
+        showToast(`Gagal kirim ke Maximo (Status FAILED). Klik tombol Retry Maximo.`);
+      } else {
+        showToast(isTambahan
+          ? `Pengajuan tambahan (${selectedRes.length} item) terkirim ke Maximo untuk approval.`
+          : `Tindak Lanjut ${woNo} (${selectedRes.length} item) berhasil dikirim ke Maximo.`);
+      }
+    }
+
+    function retrySync(findingId) {
+      const f = state.activeAsset.findings.find(x => x.id === findingId);
+      if (!f) return;
+      f.syncStatus = "SENT";
+      renderDetailTable();
+      showToast(`Retry berhasil. Data ${f.nomorTl} terkirim ke Maximo (Status: SENT).`);
+    }
+
+    function openTambahanModal(findingId) { openResourceModal("TAMBAHAN", [findingId]); }
+
+    document.getElementById("tetapkanBtn").addEventListener("click", () => {
+      const ids = [...document.querySelectorAll(".detail-row-cb:checked")].map(cb => cb.dataset.id);
+      if (!ids.length) return;
+      openResourceModal("TETAPKAN", ids);
+    });
+    document.getElementById("saveDraftBtn").addEventListener("click", () => submitResourceFlow(true));
+    document.getElementById("submitMaximoBtn").addEventListener("click", () => submitResourceFlow(false));
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => document.getElementById(btn.dataset.close).classList.remove("open"));
+    });
+    document.querySelectorAll(".modal-overlay").forEach(overlay => {
+      overlay.addEventListener("click", e => { if (e.target === overlay) overlay.classList.remove("open"); });
+    });
+
+    const masterBtn = document.getElementById("masterMenuBtn");
+    const masterPop = document.getElementById("masterPopover");
+    masterBtn.addEventListener("click", e => { e.stopPropagation(); masterPop.classList.toggle("open"); });
+
+    renderTable();
+  </script>
+</body>
+</html>
