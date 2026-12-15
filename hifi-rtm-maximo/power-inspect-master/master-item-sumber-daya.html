@@ -395,7 +395,8 @@
                 <th class="col-no">No.</th>
                 <th>Tipe Sumber Daya</th>
                 <th>Nama Sumber Daya</th>
-                <th>Kode Sumber Daya (Maximo/SAP)</th>
+                <th>Kode Sumber Daya (Maximo)</th>
+                <th>Kode SAP</th>
                 <th>Satuan</th>
                 <th>Keterangan</th>
                 <th>Status</th>
@@ -409,7 +410,7 @@
 
       <div class="table-footer">
         <span id="countLabel">Menampilkan 0 Data</span>
-        <span>FK: ID_TIPE → Master Tipe Sumber Daya | ID_SATUAN → Master Satuan (Nullable)</span>
+        <span>FK: ID_TIPE → Master Tipe Sumber Daya | ID_SATUAN → Master Satuan (Nullable) | KODE_SAP (VARCHAR, Nullable)</span>
       </div>
     </main>
   </div>
@@ -430,15 +431,22 @@
               <select id="inTipe" class="form-control" required></select>
             </div>
             <div class="form-group">
-              <label for="inKode">Kode Sumber Daya (Maximo/SAP) <span class="req">*</span></label>
-              <input type="text" id="inKode" class="form-control" placeholder="Contoh: MAT-SF6-001" required />
+              <label for="inKode">Kode Sumber Daya (Maximo) <span class="req">*</span></label>
+              <input type="text" id="inKode" class="form-control" placeholder="Contoh: MAT-TRF-001" required />
             </div>
           </div>
           <div class="form-error" id="dupError">Kombinasi Tipe Sumber Daya dan Kode Sumber Daya sudah terdaftar.</div>
 
-          <div class="form-group">
-            <label for="inNama">Nama Sumber Daya <span class="req">*</span></label>
-            <input type="text" id="inNama" class="form-control" placeholder="Contoh: Gas SF6 Tabung 50kg / Tim HAR GI" required />
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="inNama">Nama Sumber Daya <span class="req">*</span></label>
+              <input type="text" id="inNama" class="form-control" placeholder="Contoh: TRF PWR;K;150/20kV;3P;60MVA" required />
+            </div>
+            <div class="form-group">
+              <label for="inKodeSap">Kode SAP (Opsional)</label>
+              <input type="text" id="inKodeSap" class="form-control" placeholder="Contoh: 000000000001020001 / 1010001" />
+              <div class="form-hint">Disimpan sebagai teks (leading zero terjaga); boleh kosong untuk Worker.</div>
+            </div>
           </div>
 
           <div class="form-grid-2">
@@ -474,7 +482,7 @@
 
   <script>
     const STORAGE_KEY_TIPE = "pi_hifi_master_tipe_v1";
-    const STORAGE_KEY_ITEM = "pi_hifi_master_item_v1";
+    const STORAGE_KEY_ITEM = "pi_hifi_master_item_rtm_v2";
 
     const DEFAULT_TIPE = [
       { id: 1, nama: "Material", kode_maximo: "ITEM", keterangan: "Material pengganti / suku cadang", status: "Aktif" },
@@ -497,16 +505,16 @@
     ];
 
     const DEFAULT_ITEMS = [
-      { id: 1, id_tipe: 1, nama: "Gas SF6 Tabung 50 Kg", kode_sumber_daya: "MAT-SF6-050", id_satuan: 4, keterangan: "Gas isolasi PMT 150kV", status: "Aktif" },
-      { id: 2, id_tipe: 1, nama: "Oli Isolasi Trafo (Nynas)", kode_sumber_daya: "MAT-OLI-102", id_satuan: 5, keterangan: "Minyak isolasi kelas I", status: "Aktif" },
-      { id: 3, id_tipe: 1, nama: "Silica Gel Breather Orange", kode_sumber_daya: "MAT-SLG-011", id_satuan: 4, keterangan: "Penggantian breather trafo", status: "Aktif" },
-      { id: 4, id_tipe: 1, nama: "Seal O-Ring Lemari Kontrol CB", kode_sumber_daya: "MAT-SLR-008", id_satuan: 3, keterangan: "Seal karet tahan cuaca", status: "Aktif" },
-      { id: 5, id_tipe: 2, nama: "Group Role — Tim HAR GI", kode_sumber_daya: "GRP-HAR-GI", id_satuan: "", keterangan: "Regu pemeliharaan Gardu Induk", status: "Aktif" },
-      { id: 6, id_tipe: 2, nama: "Group Role — Tim Proteksi & Meter", kode_sumber_daya: "GRP-HAR-PRO", id_satuan: "", keterangan: "Regu proteksi relay & SCADA", status: "Aktif" },
-      { id: 7, id_tipe: 3, nama: "Jasa Pengujian Tahanan Kontak & Keserempakan CB", kode_sumber_daya: "SRV-CB-TEST", id_satuan: 7, keterangan: "Vendor pengujian switchgear", status: "Aktif" },
-      { id: 8, id_tipe: 3, nama: "Jasa Purifikasi Minyak Trafo", kode_sumber_daya: "SRV-TRF-PUR", id_satuan: 7, keterangan: "Treatment & filter minyak trafo", status: "Aktif" },
-      { id: 9, id_tipe: 4, nama: "SF6 Gas Recovery & Filling Unit", kode_sumber_daya: "TLS-SF6-REC", id_satuan: 1, keterangan: "Alat pengisian & vakum SF6", status: "Aktif" },
-      { id: 10, id_tipe: 4, nama: "Thermal Imaging Camera (FLIR)", kode_sumber_daya: "TLS-THM-004", id_satuan: 1, keterangan: "Inspeksi thermovisi hotspot", status: "Aktif" }
+      { id: 1, id_tipe: 1, nama: "TRF PWR;K;150/20kV;3P;60MVA;YnYno;OD", kode_sumber_daya: "MAT-TRF-001", kode_sap: "000000000001020001", id_satuan: 1, keterangan: "Material SAP — Trafo Daya 150/20kV 60MVA", status: "Aktif" },
+      { id: 2, id_tipe: 1, nama: "TRF PWR;K;150/70kV;3P;100MVA;YNYno(d);OD", kode_sumber_daya: "MAT-TRF-002", kode_sap: "000000000001020002", id_satuan: 1, keterangan: "Material SAP — Trafo Daya 150/70kV 100MVA", status: "Aktif" },
+      { id: 3, id_tipe: 1, nama: "TRF PWR;K;500/150kV;1P;166MVA;YnYno;OD", kode_sumber_daya: "MAT-TRF-003", kode_sap: "000000000001020003", id_satuan: 1, keterangan: "Material SAP — Trafo Daya 500/150kV 166MVA", status: "Aktif" },
+      { id: 4, id_tipe: 1, nama: "TRF PWR;K;70/20kV;3P;20MVA;YnYno;OD", kode_sumber_daya: "MAT-TRF-005", kode_sap: "000000000001020005", id_satuan: 1, keterangan: "Material SAP — Trafo Daya 70/20kV 20MVA", status: "Aktif" },
+      { id: 5, id_tipe: 2, nama: "Group Role — Tim HAR GI", kode_sumber_daya: "GRP-HAR-GI", kode_sap: "", id_satuan: "", keterangan: "Regu pemeliharaan Gardu Induk", status: "Aktif" },
+      { id: 6, id_tipe: 2, nama: "Group Role — Tim Proteksi & Meter", kode_sumber_daya: "GRP-HAR-PRO", kode_sap: "", id_satuan: "", keterangan: "Regu proteksi relay & SCADA", status: "Aktif" },
+      { id: 7, id_tipe: 3, nama: "Jasa Bongkar Antena Radio Base Station", kode_sumber_daya: "SRV-1010001", kode_sap: "1010001", id_satuan: 7, keterangan: "Service Master SAP — Activity number 1010001", status: "Aktif" },
+      { id: 8, id_tipe: 3, nama: "Jasa Bongkar lemari pembagi DS di gardu", kode_sumber_daya: "SRV-1010004", kode_sap: "1010004", id_satuan: 7, keterangan: "Service Master SAP — Activity number 1010004", status: "Aktif" },
+      { id: 9, id_tipe: 4, nama: "SF6 Gas Recovery & Filling Unit", kode_sumber_daya: "TLS-SF6-REC", kode_sap: "", id_satuan: 1, keterangan: "Alat pengisian & vakum SF6", status: "Aktif" },
+      { id: 10, id_tipe: 4, nama: "Thermal Imaging Camera (FLIR)", kode_sumber_daya: "TLS-THM-004", kode_sap: "", id_satuan: 1, keterangan: "Inspeksi thermovisi hotspot", status: "Aktif" }
     ];
 
     function loadTipe() {
@@ -593,7 +601,7 @@
         if (tf && String(item.id_tipe) !== String(tf)) return false;
         if (activeStatusFilter && item.status !== activeStatusFilter) return false;
         if (q) {
-          const hay = `${item.nama} ${item.kode_sumber_daya} ${getTipeName(item.id_tipe)} ${item.keterangan || ""}`.toLowerCase();
+          const hay = `${item.nama} ${item.kode_sumber_daya} ${item.kode_sap || ""} ${getTipeName(item.id_tipe)} ${item.keterangan || ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -601,7 +609,7 @@
 
       const tbody = document.getElementById("tableBody");
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:#697586;">Tidak ada data Master Item Sumber Daya.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:32px; color:#697586;">Tidak ada data Master Item Sumber Daya.</td></tr>`;
       } else {
         tbody.innerHTML = rows.map((item, idx) => `
           <tr>
@@ -609,6 +617,7 @@
             <td><span class="tipe-pill">${getTipeName(item.id_tipe)}</span></td>
             <td style="font-weight:600; color:#111827;">${item.nama}</td>
             <td><span class="code-chip">${item.kode_sumber_daya}</span></td>
+            <td>${item.kode_sap ? `<span class="code-chip" style="background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE;">${item.kode_sap}</span>` : `<span style="color:#9CA3AF;">-</span>`}</td>
             <td>${getSatuanName(item.id_satuan)}</td>
             <td style="color:#4B5563;">${item.keterangan || "-"}</td>
             <td>
@@ -640,6 +649,7 @@
       document.getElementById("editId").value = "";
       document.getElementById("inTipe").value = "";
       document.getElementById("inKode").value = "";
+      document.getElementById("inKodeSap").value = "";
       document.getElementById("inNama").value = "";
       document.getElementById("inSatuan").value = "";
       document.getElementById("inKet").value = "";
@@ -657,6 +667,7 @@
       document.getElementById("editId").value = item.id;
       document.getElementById("inTipe").value = item.id_tipe;
       document.getElementById("inKode").value = item.kode_sumber_daya;
+      document.getElementById("inKodeSap").value = item.kode_sap || "";
       document.getElementById("inNama").value = item.nama;
       document.getElementById("inSatuan").value = item.id_satuan === "" || item.id_satuan === null ? "" : item.id_satuan;
       document.getElementById("inKet").value = item.keterangan || "";
@@ -686,6 +697,7 @@
       const editId = document.getElementById("editId").value;
       const id_tipe = parseInt(document.getElementById("inTipe").value, 10);
       const kode_sumber_daya = document.getElementById("inKode").value.trim().toUpperCase();
+      const kode_sap = document.getElementById("inKodeSap").value.trim();
       const nama = document.getElementById("inNama").value.trim();
       const rawSat = document.getElementById("inSatuan").value;
       const id_satuan = rawSat === "" ? "" : parseInt(rawSat, 10);
@@ -705,11 +717,11 @@
 
       if (editId) {
         const idx = itemList.findIndex(x => String(x.id) === String(editId));
-        if (idx >= 0) itemList[idx] = { ...itemList[idx], id_tipe, kode_sumber_daya, nama, id_satuan, keterangan, status };
+        if (idx >= 0) itemList[idx] = { ...itemList[idx], id_tipe, kode_sumber_daya, kode_sap, nama, id_satuan, keterangan, status };
         showToast(`Item "${nama}" berhasil diperbarui.`);
       } else {
         const nextId = itemList.reduce((m, x) => Math.max(m, x.id), 0) + 1;
-        itemList.push({ id: nextId, id_tipe, kode_sumber_daya, nama, id_satuan, keterangan, status });
+        itemList.push({ id: nextId, id_tipe, kode_sumber_daya, kode_sap, nama, id_satuan, keterangan, status });
         showToast(`Item "${nama}" berhasil ditambahkan.`);
       }
 
