@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Power Inspect — Master Menu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-core: #F6F9FF;
+      --bg-surface: #FFFFFF;
+      --primary: #2671D9;
+      --primary-dark: #1F5592;
+      --primary-soft: #EBF3FE;
+      --secondary: #697586;
+      --text-main: #1F2937;
+      --text-strong: #111827;
+      --border-light: #E5E7EB;
+      --border-input: #CBD5E1;
+      --status-green: #0EA976;
+      --status-green-bg: #ECFDF5;
+      --status-red: #F44336;
+      --status-red-bg: #FEF2F2;
+      --tonal-btn: #EEEEEE;
+      --tonal-btn-hover: #E0E0E0;
+      --sidebar-w: 74px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg-core);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    /* ================= LEFT RAIL SIDEBAR ================= */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 8px 12px;
+      z-index: 40;
+    }
+
+    .brand-logo {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      margin-bottom: 18px; text-decoration: none; user-select: none;
+    }
+    .brand-logo .pln-box {
+      width: 34px; height: 34px; background: #FFF200; border-radius: 3px;
+      display: flex; align-items: center; justify-content: center; border: 1px solid #F3E400;
+    }
+    .brand-logo .pln-text { font-size: 12px; font-weight: 800; color: #00A2B9; letter-spacing: 0.4px; line-height: 1; }
+
+    .sidebar-nav {
+      flex: 1; width: 100%; overflow-y: auto;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .nav-btn {
+      width: 42px; height: 42px; border-radius: 10px; border: none; background: transparent;
+      color: #4B5563; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.15s, color 0.15s; text-decoration: none; flex-shrink: 0;
+    }
+    .nav-btn:hover { background: #F3F4F6; color: var(--primary); }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
+    .nav-btn svg {
+      width: 21px; height: 21px; stroke: currentColor; fill: none;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .sidebar-bottom {
+      width: 100%; padding-top: 10px; border-top: 1px solid #F1F5F9;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .nav-btn.logout { color: #EF4444; }
+    .nav-btn.logout:hover { background: #FEF2F2; color: #DC2626; }
+
+    .submenu-popover {
+      position: fixed; left: 78px; top: 118px; width: 245px;
+      background: var(--bg-surface); border: 1px solid var(--border-light);
+      border-radius: 10px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      padding: 8px; display: none; z-index: 60;
+    }
+    .submenu-popover.open { display: block; }
+    .submenu-title {
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+      color: var(--secondary); padding: 6px 10px 8px; letter-spacing: 0.4px;
+    }
+    .submenu-link {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 10px; border-radius: 8px; text-decoration: none;
+      color: var(--text-main); font-size: 13.5px; font-weight: 500;
+    }
+    .submenu-link:hover { background: #F3F4F6; color: var(--primary); }
+    .submenu-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+
+    /* ================= MAIN ================= */
+    .main-wrapper {
+      margin-left: var(--sidebar-w); flex: 1; min-width: 0;
+      display: flex; flex-direction: column; min-height: 100vh;
+    }
+    .top-utility {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 24px 0; font-size: 12px; color: var(--secondary); flex-wrap: wrap; gap: 8px;
+    }
+    .utility-left { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+    .utility-left svg { width: 14px; height: 14px; stroke: var(--secondary); fill: none; stroke-width: 1.8; }
+
+    .page-header {
+      padding: 10px 24px 14px;
+      display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;
+    }
+    .page-title { font-size: 28px; font-weight: 700; color: var(--text-strong); letter-spacing: -0.02em; }
+    .page-breadcrumb { margin-top: 4px; font-size: 14px; color: var(--secondary); }
+
+    .quick-nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .quick-pill {
+      padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border-input);
+      background: var(--bg-surface); color: var(--text-main);
+      font-size: 12.5px; font-weight: 600; text-decoration: none; transition: all 0.15s;
+    }
+    .quick-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .quick-pill.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+
+    .content-area { padding: 4px 24px 32px; flex: 1; }
+
+    /* ================= SUMMARY STRIP ================= */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .summary-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .summary-label { font-size: 12px; color: var(--secondary); font-weight: 500; }
+    .summary-value { font-size: 20px; font-weight: 700; color: var(--text-strong); }
+
+    /* ================= TOOLBAR ================= */
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .toolbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .search-box { position: relative; width: 250px; }
+    .search-box input {
+      width: 100%; height: 40px; padding: 0 36px 0 13px;
+      background: var(--bg-surface); border: 1px solid var(--border-input); border-radius: 8px;
+      font-family: inherit; font-size: 13.5px; color: var(--text-main); outline: none;
+    }
+    .search-box input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(38, 113, 217, 0.12); }
+    .search-icon {
+      position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+      color: var(--primary); pointer-events: none; display: flex;
+    }
+
+    .filter-select {
+      height: 40px; padding: 8px 12px; border: 1px solid var(--border-input);
+      border-radius: 8px; background: var(--bg-surface); color: var(--text-main);
+      font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1.2; outline: none; cursor: pointer;
+    }
+    .filter-select:focus { border-color: var(--primary); }
+
+    .segmented-group {
+      display: inline-flex;
+      background: #F1F5F9;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      gap: 2px;
+    }
+    .segmented-btn {
+      border: none;
+      background: transparent;
+      color: var(--secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .segmented-btn.active {
+      background: var(--bg-surface);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .btn-primary {
+      height: 40px; padding: 0 16px; border: none; background: var(--primary); color: #FFFFFF;
+      font-family: inherit; font-size: 13.5px; font-weight: 600; border-radius: 8px;
+      display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-outline {
+      height: 40px; padding: 0 13px; border: 1px solid var(--border-input); background: var(--bg-surface);
+      color: var(--text-main); font-family: inherit; font-size: 13px; font-weight: 600;
+      border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-outline:hover { background: #F8FAFC; border-color: var(--primary); color: var(--primary); }
+
+    /* ================= TREE TABLE ================= */
+    .table-card {
+      background: var(--bg-surface); border: 1px solid var(--border-light);
+      border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+    .table-scroll { width: 100%; overflow-x: auto; }
+    table.pi-table { width: 100%; border-collapse: collapse; min-width: 880px; }
+    table.pi-table thead th {
+      background: var(--bg-surface); color: #374151; font-size: 12.5px; font-weight: 600;
+      text-align: left; padding: 13px 8px; border-bottom: 1px solid var(--border-light); white-space: nowrap;
+    }
+    table.pi-table tbody tr { border-bottom: 1px solid #F1F5F9; transition: background 0.12s; }
+    table.pi-table tbody tr:last-child { border-bottom: none; }
+    table.pi-table tbody tr:hover { background: #F4F6FA; }
+    table.pi-table tbody tr.row-ancestor-dim { opacity: 0.55; }
+    table.pi-table tbody td { padding: 10px 8px; font-size: 13px; vertical-align: middle; }
+
+    .col-urutan { width: 84px; text-align: center !important; white-space: nowrap; }
+    .col-aksi { width: 136px; text-align: center !important; white-space: nowrap; }
+
+    .tree-cell {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 220px;
+    }
+    .tree-indent {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .tree-guide {
+      width: 22px;
+      height: 28px;
+      position: relative;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .tree-guide::before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: -8px;
+      bottom: -8px;
+      border-left: 1.5px dashed #CBD5E1;
+    }
+    .tree-guide-last::before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: -8px;
+      height: 22px;
+      border-left: 1.5px dashed #CBD5E1;
+    }
+    .tree-guide-branch::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 14px;
+      width: 11px;
+      border-top: 1.5px dashed #CBD5E1;
+    }
+
+    .tree-toggle {
+      width: 22px; height: 22px;
+      border: 1px solid var(--border-light);
+      background: #F8FAFC;
+      border-radius: 6px;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; color: #475569; flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .tree-toggle:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+    .tree-toggle.leaf { visibility: hidden; pointer-events: none; }
+    .tree-toggle svg { width: 13px; height: 13px; transition: transform 0.15s; }
+    .tree-toggle.expanded svg { transform: rotate(90deg); }
+
+    .menu-name-wrap { display: flex; flex-direction: column; gap: 2px; }
+    .menu-name { font-weight: 600; color: var(--text-strong); display: flex; align-items: center; gap: 6px; }
+    .level-pill {
+      font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px;
+      background: #EEF2FF; color: #4338CA;
+    }
+    .level-pill.lvl-1 { background: #EBF3FE; color: #1D4ED8; }
+    .level-pill.lvl-2 { background: #ECFEFF; color: #0E7490; }
+    .level-pill.lvl-3 { background: #F5F3FF; color: #6D28D9; }
+    .level-pill.lvl-4 { background: #FFF7ED; color: #C2410C; }
+
+    .code-chip {
+      display: inline-block; padding: 3px 8px; border-radius: 6px;
+      background: #F1F5F9; color: #0F172A; font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .parent-chip {
+      display: inline-block; padding: 2px 7px; border-radius: 5px;
+      background: #F8FAFC; border: 1px solid #E2E8F0; color: #475569;
+      font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+    }
+
+    .badge-platform {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px;
+      border-radius: 6px; font-size: 12px; font-weight: 600;
+    }
+    .plat-web { background: #EBF3FE; color: #1D4ED8; }
+    .plat-mobile { background: #F3E8FF; color: #7E22CE; }
+
+    .badge-modul {
+      display: inline-block; padding: 3px 9px; border-radius: 6px;
+      font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .mod-pi { background: #E0F2FE; color: #0369A1; }
+    .mod-ps { background: #FEF3C7; color: #B45309; }
+    .mod-ffe { background: #FCE7F3; color: #BE185D; }
+    .mod-npst { background: #DCFCE7; color: #15803D; }
+
+    .status-toggle {
+      display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;
+    }
+    .status-toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .toggle-track {
+      position: relative; width: 38px; height: 22px; border-radius: 99px;
+      background: #CBD5E1; transition: background 0.18s ease; flex-shrink: 0;
+    }
+    .toggle-track::after {
+      content: ""; position: absolute; top: 3px; left: 3px;
+      width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25); transition: transform 0.18s ease;
+    }
+    .status-toggle input:checked + .toggle-track { background: var(--status-green); }
+    .status-toggle input:checked + .toggle-track::after { transform: translateX(16px); }
+    .toggle-label { font-size: 12px; font-weight: 600; min-width: 52px; }
+    .toggle-label.aktif { color: var(--status-green); }
+    .toggle-label.nonaktif { color: var(--secondary); }
+
+    .order-group {
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .order-num {
+      min-width: 24px; height: 24px; padding: 0 6px;
+      border-radius: 6px; background: #F1F5F9; color: var(--text-strong);
+      font-weight: 700; font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-order {
+      width: 22px; height: 22px; border: 1px solid var(--border-light); background: #FFFFFF;
+      border-radius: 5px; cursor: pointer; color: #475569; font-size: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-order:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+    .btn-order:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .aksi-group { display: inline-flex; gap: 5px; }
+    .btn-aksi {
+      width: 30px; height: 30px; border-radius: 8px; border: none;
+      background: var(--tonal-btn); color: #333333;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .btn-aksi:hover { background: var(--tonal-btn-hover); color: var(--primary); }
+    .btn-aksi.add-child:hover { background: var(--primary-soft); color: var(--primary); }
+    .btn-aksi.danger:hover { background: #FEE2E2; color: var(--status-red); }
+
+    .table-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 4px 0; font-size: 13px; color: var(--secondary); flex-wrap: wrap; gap: 8px;
+    }
+
+    /* ================= RIGHT DRAWER OVERLAY ================= */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: flex; justify-content: flex-end; align-items: stretch;
+      z-index: 100; padding: 0;
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+    .modal-card {
+      background: var(--bg-surface); border-radius: 14px 0 0 14px; width: min(680px, 94vw);
+      box-shadow: -12px 0 36px rgba(15, 23, 42, 0.22); overflow: hidden;
+      height: 100vh; max-height: 100vh; display: flex; flex-direction: column;
+      transform: translateX(100%); transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-overlay.open .modal-card { transform: translateX(0); }
+    .modal-header {
+      padding: 18px 22px; border-bottom: 1px solid var(--border-light);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-title { font-size: 17px; font-weight: 700; color: var(--text-strong); }
+    .modal-close {
+      border: none; background: transparent; font-size: 22px; color: #6B7280;
+      width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
+    }
+    .modal-close:hover { background: #F3F4F6; }
+
+    .modal-body {
+      padding: 20px 22px; display: flex; flex-direction: column; gap: 14px;
+      overflow-y: auto;
+    }
+    .modal-footer {
+      padding: 14px 22px; border-top: 1px solid var(--border-light);
+      display: flex; justify-content: flex-end; gap: 10px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 600px) {
+      .form-row-2 { grid-template-columns: 1fr; }
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 13px; font-weight: 600; color: #374151; }
+    .req { color: var(--status-red); }
+    .form-control {
+      height: 41px; padding: 0 12px; border: 1px solid var(--border-input);
+      border-radius: 8px; font-family: inherit; font-size: 14px; color: var(--text-main);
+      outline: none; background: var(--bg-surface);
+    }
+    select.form-control { padding: 8px 12px; line-height: 1.2; }
+    textarea.form-control { height: 74px; padding: 10px 12px; resize: vertical; }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(38, 113, 217, 0.12); }
+    .form-control:disabled { background: #F1F5F9; color: #64748B; cursor: not-allowed; }
+    .form-hint { font-size: 12px; color: var(--secondary); }
+    .form-error { font-size: 12px; color: var(--status-red); display: none; }
+    .form-error.show { display: block; }
+
+    .path-preview {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #F8FAFC;
+      border: 1px dashed var(--border-input);
+      font-size: 12.5px;
+      color: #475569;
+    }
+    .path-preview strong { color: var(--primary); }
+
+    .order-preview-box {
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      background: #F8FAFC;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .order-preview-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-strong);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .order-preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 148px;
+      overflow-y: auto;
+    }
+    .order-preview-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      font-size: 12px;
+      color: var(--text-main);
+    }
+    .order-preview-item.current {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+    .order-preview-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: #F1F5F9;
+      color: var(--text-strong);
+      font-weight: 700;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .order-preview-item.current .order-preview-num {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .toast {
+      position: fixed; right: 24px; bottom: 24px; background: #111827; color: #FFFFFF;
+      padding: 12px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); opacity: 0; transform: translateY(12px);
+      pointer-events: none; transition: all 0.2s ease; z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" aria-label="Navigasi Utama">
+    <a class="brand-logo" href="../tindak-lanjut/tindak-lanjut-inspeksi.html" title="Power Inspect — PLN">
+      <div class="pln-box">
+        <svg viewBox="0 0 36 36" width="32" height="32">
+          <path d="M5 12 Q10 9 15 12 T25 12 T31 12" stroke="#00A2B9" stroke-width="2.2" fill="none"/>
+          <path d="M5 18 Q10 15 15 18 T25 18 T31 18" stroke="#00A2B9" stroke-width="2.2" fill="none"/>
+          <path d="M5 24 Q10 21 15 24 T25 24 T31 24" stroke="#00A2B9" stroke-width="2.2" fill="none"/>
+          <polygon points="21,4 11,19 18,19 14,32 25,16 18,16" fill="#E31E24"/>
+        </svg>
+      </div>
+      <span class="pln-text">PLN</span>
+    </a>
+
+    <nav class="sidebar-nav">
+      <button class="nav-btn" title="Dashboard">
+        <svg viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
+      </button>
+      <button class="nav-btn active" id="masterMenuBtn" title="Master Data">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>
+      </button>
+      <button class="nav-btn" title="Asset Register">
+        <svg viewBox="0 0 24 24"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      <a class="nav-btn" href="../tindak-lanjut/tindak-lanjut-inspeksi.html" title="Tindak Lanjut Inspeksi">
+        <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 10h16"/><path d="M10 15l2 2 4-4"/></svg>
+      </a>
+      <button class="nav-btn" title="Inspeksi Asset">
+        <svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 012-2h2M4 16v2a2 2 0 002 2h2M16 4h2a2 2 0 012 2v2M16 20h2a2 2 0 002-2v-2"/><circle cx="11" cy="11" r="3"/><path d="M15 15l-1.8-1.8"/></svg>
+      </button>
+      <button class="nav-btn" title="Monitoring & Laporan">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="nav-btn" title="Akun"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/></svg></button>
+      <button class="nav-btn logout" title="Logout"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M14 4h5a2 2 0 012 2v12a2 2 0 01-2 2h-5"/></svg></button>
+    </div>
+  </aside>
+
+  <!-- Submenu Popover -->
+  <div class="submenu-popover" id="masterPopover">
+    <div class="submenu-title">Master Data Sistem</div>
+    <a class="submenu-link active" href="master-menu.html">Master Menu (Nested)</a>
+    <a class="submenu-link" href="management-user.html">Management User</a>
+    <div class="submenu-title" style="margin-top:6px;">Master Data Maximo</div>
+    <a class="submenu-link" href="master-tipe-sumber-daya.html">Master Tipe Sumber Daya</a>
+    <a class="submenu-link" href="master-item-sumber-daya.html">Master Item Sumber Daya</a>
+    <div class="submenu-title" style="margin-top:6px;">Inspeksi</div>
+    <a class="submenu-link" href="../tindak-lanjut/tindak-lanjut-inspeksi.html">Tindak Lanjut Inspeksi</a>
+  </div>
+
+  <!-- ================= MAIN WRAPPER ================= -->
+  <div class="main-wrapper">
+    <div class="top-utility">
+      <div class="utility-left">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><circle cx="7" cy="7" r="1"/><circle cx="7" cy="17" r="1"/></svg>
+        <span>Server Training</span>
+      </div>
+      <div>Contact us : helpdesk.pi@iconpln.co.id | Security Issue : soc@pln.co.id</div>
+    </div>
+
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Master Menu</h1>
+        <div class="page-breadcrumb">Konfigurasi Struktur Menu Bertingkat (Multi-Level Parent &amp; Child)</div>
+      </div>
+      <div class="quick-nav-pills">
+        <a class="quick-pill active" href="master-menu.html">Master Menu</a>
+        <a class="quick-pill" href="management-user.html">Management User</a>
+        <a class="quick-pill" href="master-tipe-sumber-daya.html">Master Tipe Sumber Daya</a>
+        <a class="quick-pill" href="master-item-sumber-daya.html">Master Item Sumber Daya</a>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <!-- Summary Cards -->
+      <div class="summary-strip" id="summaryStrip">
+        <div class="summary-card">
+          <span class="summary-label">Total Menu</span>
+          <span class="summary-value" id="statTotal">0</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Menu Root (Parent Utama)</span>
+          <span class="summary-value" id="statRoot">0</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Platform WEB / MOBILE</span>
+          <span class="summary-value" id="statPlatform">0 / 0</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Kedalaman Maksimal</span>
+          <span class="summary-value" id="statDepth">0 Level</span>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Cari Kode Menu / Nama Menu..." autocomplete="off" />
+            <span class="search-icon">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+            </span>
+          </div>
+
+          <select id="modulFilter" class="filter-select" aria-label="Filter Modul">
+            <option value="">Semua Modul</option>
+            <option value="Power Inspect">Power Inspect</option>
+            <option value="Power Swift">Power Swift</option>
+            <option value="FFE">FFE</option>
+            <option value="New PST">New PST</option>
+          </select>
+
+          <div class="segmented-group" id="platformFilterGroup">
+            <button type="button" class="segmented-btn active" data-val="">Semua</button>
+            <button type="button" class="segmented-btn" data-val="WEB">WEB</button>
+            <button type="button" class="segmented-btn" data-val="MOBILE">MOBILE</button>
+          </div>
+
+          <div class="segmented-group" id="statusFilterGroup">
+            <button type="button" class="segmented-btn active" data-val="">Semua</button>
+            <button type="button" class="segmented-btn" data-val="Aktif">Aktif</button>
+            <button type="button" class="segmented-btn" data-val="Nonaktif">Nonaktif</button>
+          </div>
+        </div>
+
+        <div class="toolbar-right">
+          <button type="button" class="btn-outline" id="expandAllBtn" title="Buka semua cabang">Expand All</button>
+          <button type="button" class="btn-outline" id="collapseAllBtn" title="Tutup semua cabang">Collapse All</button>
+          <button type="button" class="btn-primary" id="addBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Tambah Menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <section class="table-card">
+        <div class="table-scroll">
+          <table class="pi-table">
+            <thead>
+              <tr>
+                <th>Struktur Hierarki &amp; Nama Menu</th>
+                <th>Kode Menu</th>
+                <th>Parent Menu</th>
+                <th>Platform</th>
+                <th>Nama Modul</th>
+                <th class="col-urutan">Urutan</th>
+                <th>Keterangan</th>
+                <th class="col-aksi">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="table-footer">
+        <span id="countLabel">Menampilkan 0 Menu</span>
+        <span>Urutan otomatis dikelompokkan berdasarkan ID Parent Menu</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= MODAL TAMBAH / EDIT ================= -->
+  <div class="modal-overlay" id="formModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Tambah Master Menu</h2>
+        <button class="modal-close" id="closeModalBtn">&times;</button>
+      </div>
+      <form id="menuForm" style="display:flex; flex-direction:column; flex:1; min-height:0;">
+        <div class="modal-body">
+          <input type="hidden" id="editModeId" />
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="inNamaMenu">Nama Menu <span class="req">*</span></label>
+              <input type="text" id="inNamaMenu" class="form-control" placeholder="Contoh: Dashboard Peta" required />
+            </div>
+            <div class="form-group">
+              <label for="inIdMenu">Kode Menu <span style="font-size:11px;font-weight:600;color:#2671D9;background:#EBF3FE;padding:1px 6px;border-radius:4px;margin-left:4px;">Auto-Generate</span></label>
+              <input type="text" id="inIdMenu" class="form-control" readonly placeholder="Otomatis dari Nama Menu" style="background:#F8FAFC; color:#0F172A; font-weight:700; font-family:ui-monospace,SFMono-Regular,monospace;" />
+              <div class="form-hint">Format: [Parent-]HurufDepan+Angka (contoh: D1-DP1).</div>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="inLevel">Level Menu <span class="req">*</span></label>
+              <select id="inLevel" class="form-control" required></select>
+              <div class="form-hint">Maksimal Level DB + 1. Menentukan daftar Parent Menu.</div>
+            </div>
+            <div class="form-group">
+              <label for="inParent">Parent Menu</label>
+              <select id="inParent" class="form-control"></select>
+              <div class="form-hint" id="parentHint">Opsi parent diambil dari Level - 1.</div>
+            </div>
+          </div>
+
+          <div class="path-preview" id="pathPreview">Jalur Hierarki: <strong>Root (Level 1)</strong></div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="inUrl">URL / Route <span class="req">*</span></label>
+              <input type="text" id="inUrl" class="form-control" placeholder="/dashboard" required style="font-family:ui-monospace,SFMono-Regular,monospace; font-size:13px;" />
+              <div class="form-hint">Path route menu (contoh: /dashboard, /master/user).</div>
+            </div>
+            <div class="form-group">
+              <label for="inModul">Nama Modul <span class="req">*</span></label>
+              <select id="inModul" class="form-control" required>
+                <option value="Power Inspect">Power Inspect</option>
+                <option value="Power Swift">Power Swift</option>
+                <option value="FFE">FFE</option>
+                <option value="New PST">New PST</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="inUrutan">Urutan Menu <span class="req">*</span></label>
+              <input type="number" id="inUrutan" class="form-control" min="1" step="1" value="1" required />
+              <div class="form-hint" id="urutanHint">Urutan dalam grup parent terpilih.</div>
+            </div>
+            <div style="display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap;">
+              <div class="form-group">
+                <label>Platform <span class="req">*</span></label>
+                <input type="hidden" id="inPlatform" value="WEB" />
+                <div class="segmented-group" id="formPlatformGroup" style="width: fit-content;">
+                  <button type="button" class="segmented-btn active" data-val="WEB">WEB</button>
+                  <button type="button" class="segmented-btn" data-val="MOBILE">MOBILE</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Status Menu <span class="req">*</span></label>
+                <input type="hidden" id="inStatus" value="Aktif" />
+                <label class="status-toggle" style="height:41px;">
+                  <input type="checkbox" id="inStatusToggle" checked />
+                  <span class="toggle-track"></span>
+                  <span class="toggle-label aktif" id="inStatusLabel">Aktif</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="order-preview-box">
+              <div class="order-preview-title">
+                <span id="orderPreviewHeading">Preview Urutan Level 1 (Root)</span>
+                <span id="orderPreviewCount" style="font-weight:600; color:var(--secondary);">0 menu</span>
+              </div>
+              <div class="order-preview-list" id="orderPreviewList"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="inKet">Keterangan</label>
+            <textarea id="inKet" class="form-control" placeholder="Deskripsi singkat fungsi atau cakupan menu"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" id="cancelModalBtn">Batal</button>
+          <button type="submit" class="btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY_MENU = "pi_hifi_master_menu_v5";
+
+    // Acuan data eksisting m_parent_menu (13) & m_menu (56) dengan format Kode Menu: [Parent-]HurufDepan+Angka
+    const RAW_EXISTING_MENUS = [
+      // === m_parent_menu (Root / Level 1) ===
+      { ref: "1", parent_ref: null, nama_menu: "Dashboard", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 1, keterangan: "m_parent_menu (eksisting kode: 1)" },
+      { ref: "2", parent_ref: null, nama_menu: "Master", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 2, keterangan: "m_parent_menu (eksisting kode: 2)" },
+      { ref: "3", parent_ref: null, nama_menu: "Asset Register", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 3, keterangan: "m_parent_menu (eksisting kode: 3)" },
+      { ref: "4", parent_ref: null, nama_menu: "Inspeksi Transmisi", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 4, keterangan: "m_parent_menu (eksisting kode: 4)" },
+      { ref: "5", parent_ref: null, nama_menu: "Approval & Verifikasi", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 5, keterangan: "m_parent_menu (eksisting kode: 5)" },
+      { ref: "6", parent_ref: null, nama_menu: "Monitoring & Laporan", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 6, keterangan: "m_parent_menu (eksisting kode: 6)" },
+      { ref: "7", parent_ref: null, nama_menu: "Management User", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 7, keterangan: "m_parent_menu (eksisting kode: 7)" },
+      { ref: "8", parent_ref: null, nama_menu: "Inspeksi Asset", platform: "MOBILE", nama_modul: "Power Inspect", status: "Aktif", urutan: 8, keterangan: "m_parent_menu (eksisting kode: 8)" },
+      { ref: "9", parent_ref: null, nama_menu: "Informasi GI", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 9, keterangan: "m_parent_menu (eksisting kode: 9)" },
+      { ref: "10", parent_ref: null, nama_menu: "Helpdesk", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 10, keterangan: "m_parent_menu (eksisting kode: 10)" },
+      { ref: "11", parent_ref: null, nama_menu: "Forum Feedback Engineering", platform: "WEB", nama_modul: "FFE", status: "Aktif", urutan: 11, keterangan: "m_parent_menu (eksisting kode: 11)" },
+      { ref: "12", parent_ref: null, nama_menu: "Emergency Restoration System", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 12, keterangan: "m_parent_menu (eksisting kode: 12)" },
+      { ref: "13", parent_ref: null, nama_menu: "Dashboard Mantaps", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 13, keterangan: "m_parent_menu (eksisting kode: 13)" },
+
+      // === m_menu: Children of 1 (Dashboard) ===
+      { ref: "M11", parent_ref: "1", nama_menu: "Peta Asset Transmisi", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 1, keterangan: "m_menu (eksisting kode: 11)" },
+      { ref: "M12", parent_ref: "1", nama_menu: "Dashboard Laporan Inspeksi Asset", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 2, keterangan: "m_menu (eksisting kode: 12)" },
+      { ref: "M13", parent_ref: "1", nama_menu: "Dashboard SPV", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 3, keterangan: "m_menu (eksisting kode: 13)" },
+      { ref: "14", parent_ref: "1", nama_menu: "Dashboard Trend", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 4, keterangan: "m_menu (eksisting kode: 14)" },
+      { ref: "15", parent_ref: "1", nama_menu: "Dashboard Relay", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 5, keterangan: "m_menu (eksisting kode: 15)" },
+      { ref: "16", parent_ref: "1", nama_menu: "Dashboard Kepatuhan Kinerja", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 6, keterangan: "m_menu (eksisting kode: 16)" },
+      { ref: "17", parent_ref: "1", nama_menu: "Dashboard Forum Feedback Engineering", platform: "WEB", nama_modul: "FFE", status: "Aktif", urutan: 7, keterangan: "m_menu (eksisting kode: 17)" },
+      { ref: "19", parent_ref: "1", nama_menu: "Dashboard AHI", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 9, keterangan: "m_menu (eksisting kode: 19)" },
+      { ref: "20", parent_ref: "1", nama_menu: "Dashboard ERS", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 10, keterangan: "m_menu (eksisting kode: 20)" },
+      { ref: "121", parent_ref: "1", nama_menu: "Dashboard Pesebaran Asset", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 11, keterangan: "m_menu (eksisting kode: 121)" },
+
+      // === m_menu: Children of 2 (Master) ===
+      { ref: "21", parent_ref: "2", nama_menu: "Data Unit", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 1, keterangan: "m_menu (eksisting kode: 21)" },
+      { ref: "22", parent_ref: "2", nama_menu: "Register", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 2, keterangan: "m_menu (eksisting kode: 22)" },
+      { ref: "23", parent_ref: "2", nama_menu: "Klasifikasi Tindak Lanjut", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 3, keterangan: "m_menu (eksisting kode: 23)" },
+      { ref: "24", parent_ref: "2", nama_menu: "Inspeksi", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 4, keterangan: "m_menu (eksisting kode: 24)" },
+      { ref: "26", parent_ref: "2", nama_menu: "ERS", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 6, keterangan: "m_menu (eksisting kode: 26)" },
+      { ref: "27", parent_ref: "2", nama_menu: "Critical Gardu Induk", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 7, keterangan: "m_menu (eksisting kode: 27)" },
+
+      // === m_menu: Children of 3 (Asset Register) ===
+      { ref: "31", parent_ref: "3", nama_menu: "Asset Register", platform: "WEB", nama_modul: "New PST", status: "Aktif", urutan: 1, keterangan: "m_menu (eksisting kode: 31)" },
+      { ref: "32", parent_ref: "3", nama_menu: "Mutasi Asset", platform: "WEB", nama_modul: "New PST", status: "Aktif", urutan: 2, keterangan: "m_menu (eksisting kode: 32)" },
+      { ref: "33", parent_ref: "3", nama_menu: "Mutasi Terima Asset", platform: "WEB", nama_modul: "New PST", status: "Aktif", urutan: 3, keterangan: "m_menu (eksisting kode: 33)" },
+
+      // === m_menu: Children of 4 (Inspeksi Transmisi) ===
+      { ref: "41", parent_ref: "4", nama_menu: "Tindak Lanjut", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 1, keterangan: "m_menu (eksisting kode: 41)" },
+      { ref: "42", parent_ref: "4", nama_menu: "Formulir", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 2, keterangan: "m_menu (eksisting kode: 42)" },
+      { ref: "43", parent_ref: "4", nama_menu: "Pengaturan Jadwal Inspeksi", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 3, keterangan: "m_menu (eksisting kode: 43)" },
+
+      // === m_menu: Children of 5 (Approval & Verifikasi) ===
+      { ref: "51", parent_ref: "5", nama_menu: "Asset Register", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 1, keterangan: "m_menu (eksisting kode: 51)" },
+      { ref: "52", parent_ref: "5", nama_menu: "Approval Inspeksi", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 2, keterangan: "m_menu (eksisting kode: 52)" },
+      { ref: "53", parent_ref: "5", nama_menu: "Verifikasi Level 1", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 3, keterangan: "m_menu (eksisting kode: 53)" },
+      { ref: "54", parent_ref: "5", nama_menu: "Verifikasi Level 2", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 4, keterangan: "m_menu (eksisting kode: 54)" },
+      { ref: "58", parent_ref: "5", nama_menu: "Verifikasi Asset Tidak Sesuai", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 8, keterangan: "m_menu (eksisting kode: 58)" },
+
+      // === m_menu: Children of 6 (Monitoring & Laporan) ===
+      { ref: "61", parent_ref: "6", nama_menu: "Monitoring", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 1, keterangan: "m_menu (eksisting kode: 61)" },
+      { ref: "62", parent_ref: "6", nama_menu: "Laporan", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 2, keterangan: "m_menu (eksisting kode: 62)" },
+
+      // === m_menu: Children of 7 (Management User) ===
+      { ref: "71", parent_ref: "7", nama_menu: "Master User", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 1, keterangan: "m_menu (eksisting kode: 71)" },
+      { ref: "72", parent_ref: "7", nama_menu: "Master Parent Menu", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 2, keterangan: "m_menu (eksisting kode: 72)" },
+      { ref: "73", parent_ref: "7", nama_menu: "Master Menu", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 3, keterangan: "m_menu (eksisting kode: 73)" },
+      { ref: "74", parent_ref: "7", nama_menu: "Master Sub Menu", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 4, keterangan: "m_menu (eksisting kode: 74)" },
+      { ref: "75", parent_ref: "7", nama_menu: "Master Role & Permission", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 5, keterangan: "m_menu (eksisting kode: 75)" },
+      { ref: "76", parent_ref: "7", nama_menu: "Master Permission", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 6, keterangan: "m_menu (eksisting kode: 76)" },
+      { ref: "77", parent_ref: "7", nama_menu: "Vendor", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 7, keterangan: "m_menu (eksisting kode: 77)" },
+      { ref: "78", parent_ref: "7", nama_menu: "Divisi", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 8, keterangan: "m_menu (eksisting kode: 78)" },
+      { ref: "79", parent_ref: "7", nama_menu: "Jabatan", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 9, keterangan: "m_menu (eksisting kode: 79)" },
+
+      // === m_menu: Children of 8 (Inspeksi Asset - MOBILE) ===
+      { ref: "81", parent_ref: "8", nama_menu: "Inspeksi", platform: "MOBILE", nama_modul: "Power Inspect", status: "Aktif", urutan: 1, keterangan: "m_menu (eksisting kode: 81)" },
+      { ref: "82", parent_ref: "8", nama_menu: "Inspeksi Survey", platform: "MOBILE", nama_modul: "Power Inspect", status: "Aktif", urutan: 2, keterangan: "m_menu (eksisting kode: 82)" },
+
+      // === m_menu: Children of 9 (Informasi GI) ===
+      { ref: "91", parent_ref: "9", nama_menu: "Informasi Gardu Induk", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 1, keterangan: "m_menu (eksisting kode: 91)" },
+
+      // === m_menu: Children of 10 (Helpdesk) ===
+      { ref: "101", parent_ref: "10", nama_menu: "Helpdesk", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 1, keterangan: "m_menu (eksisting kode: 101)" },
+      { ref: "102", parent_ref: "10", nama_menu: "Frequently Asked Questions", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 2, keterangan: "m_menu (eksisting kode: 102)" },
+      { ref: "103", parent_ref: "10", nama_menu: "Pengaturan Helpdesk", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 3, keterangan: "m_menu (eksisting kode: 103)" },
+
+      // === m_menu: Children of 11 (Forum Feedback Engineering) ===
+      { ref: "111", parent_ref: "11", nama_menu: "Usulan Feedback", platform: "WEB", nama_modul: "FFE", status: "Aktif", urutan: 1, keterangan: "m_menu (eksisting kode: 111)" },
+      { ref: "112", parent_ref: "11", nama_menu: "Verifikasi Feedback", platform: "WEB", nama_modul: "FFE", status: "Aktif", urutan: 2, keterangan: "m_menu (eksisting kode: 112)" },
+      { ref: "113", parent_ref: "11", nama_menu: "Tindak Lanjut Feedback", platform: "WEB", nama_modul: "FFE", status: "Aktif", urutan: 3, keterangan: "m_menu (eksisting kode: 113)" },
+      { ref: "114", parent_ref: "11", nama_menu: "Sosialisasi Feedback", platform: "WEB", nama_modul: "FFE", status: "Aktif", urutan: 4, keterangan: "m_menu (eksisting kode: 114)" },
+
+      // === m_menu: Children of 12 (Emergency Restoration System) ===
+      { ref: "201", parent_ref: "12", nama_menu: "Inventory", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 1, keterangan: "m_menu (eksisting kode: 201)" },
+      { ref: "202", parent_ref: "12", nama_menu: "Asset Utility", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 2, keterangan: "m_menu (eksisting kode: 202)" },
+      { ref: "203", parent_ref: "12", nama_menu: "Pengendalian & Operasi", platform: "WEB", nama_modul: "Power Inspect", status: "Nonaktif", urutan: 3, keterangan: "m_menu (eksisting kode: 203, status: TIDAK_AKTIF)" },
+      { ref: "204", parent_ref: "12", nama_menu: "Pemeliharaan", platform: "WEB", nama_modul: "Power Inspect", status: "Nonaktif", urutan: 4, keterangan: "m_menu (eksisting kode: 204, status: TIDAK_AKTIF)" },
+      { ref: "205", parent_ref: "12", nama_menu: "Persetujuan", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 5, keterangan: "m_menu (eksisting kode: 205)" },
+      { ref: "206", parent_ref: "12", nama_menu: "Perencanaan", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 6, keterangan: "m_menu (eksisting kode: 206)" },
+
+      // === m_menu: Children of 13 (Dashboard Mantaps) ===
+      { ref: "131", parent_ref: "13", nama_menu: "Peta Risiko", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 1, keterangan: "m_menu (eksisting kode: 131)" },
+      { ref: "132", parent_ref: "13", nama_menu: "Profil Aset", platform: "WEB", nama_modul: "Power Inspect", status: "Aktif", urutan: 2, keterangan: "m_menu (eksisting kode: 132)" }
+    ];
+
+    function extractInitials(nama) {
+      const words = String(nama || "")
+        .trim()
+        .split(/[^a-zA-Z0-9]+/)
+        .filter(w => /^[a-zA-Z]/.test(w));
+      if (!words.length) return "";
+      return words.map(w => w[0].toUpperCase()).join("");
+    }
+
+    function generateKodeMenuFromList(list, parentId, namaMenu) {
+      const initials = extractInitials(namaMenu);
+      if (!initials) return "";
+      const prefix = parentId ? `${parentId}-${initials}` : initials;
+      const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp(`^${escaped}(\\d+)$`);
+      let maxNum = 0;
+      list.forEach(m => {
+        const match = String(m.id_menu).match(re);
+        if (match) {
+          const n = parseInt(match[1], 10);
+          if (n > maxNum) maxNum = n;
+        }
+      });
+      let num = maxNum + 1;
+      const existing = new Set(list.map(m => String(m.id_menu)));
+      while (existing.has(`${prefix}${num}`)) num++;
+      return `${prefix}${num}`;
+    }
+
+    function toRouteSlug(nama) {
+      return String(nama || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    function buildDefaultMenus() {
+      const built = [];
+      const refToKode = new Map();
+      const refToUrl = new Map();
+      RAW_EXISTING_MENUS.forEach(r => {
+        const parentKode = r.parent_ref ? (refToKode.get(r.parent_ref) || null) : null;
+        const parentUrl = r.parent_ref ? (refToUrl.get(r.parent_ref) || "") : "";
+        const kode = generateKodeMenuFromList(built, parentKode, r.nama_menu);
+        const slug = toRouteSlug(r.nama_menu) || "menu";
+        const url = parentUrl ? `${parentUrl}/${slug}` : `/${slug}`;
+        refToKode.set(r.ref, kode);
+        refToUrl.set(r.ref, url);
+        built.push({
+          id_menu: kode,
+          id_parent: parentKode,
+          nama_menu: r.nama_menu,
+          url,
+          platform: r.platform,
+          nama_modul: r.nama_modul,
+          status: r.status,
+          urutan: r.urutan,
+          keterangan: r.keterangan
+        });
+      });
+      return built;
+    }
+
+    const DEFAULT_MENUS = buildDefaultMenus();
+
+    function loadMenus() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_MENU);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      localStorage.setItem(STORAGE_KEY_MENU, JSON.stringify(DEFAULT_MENUS));
+      return JSON.parse(JSON.stringify(DEFAULT_MENUS));
+    }
+
+    function saveMenus(list) {
+      localStorage.setItem(STORAGE_KEY_MENU, JSON.stringify(list));
+    }
+
+    let menuList = loadMenus();
+    let expandedIds = new Set(["D1", "M1", "MU1"]);
+    let activePlatformFilter = "";
+    let activeStatusFilter = "";
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function getChildrenMap(list) {
+      const map = new Map();
+      list.forEach(item => {
+        const key = item.id_parent || "__ROOT__";
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(item);
+      });
+      map.forEach(arr => {
+        arr.sort((a, b) => (a.urutan - b.urutan) || a.nama_menu.localeCompare(b.nama_menu));
+      });
+      return map;
+    }
+
+    function getDescendantIds(rootId) {
+      const result = new Set();
+      const childrenMap = getChildrenMap(menuList);
+      function walk(id) {
+        const kids = childrenMap.get(id) || [];
+        kids.forEach(k => {
+          if (!result.has(k.id_menu)) {
+            result.add(k.id_menu);
+            walk(k.id_menu);
+          }
+        });
+      }
+      walk(rootId);
+      return result;
+    }
+
+    function getAncestorPath(parentId) {
+      const path = [];
+      let cur = parentId;
+      const visited = new Set();
+      while (cur && !visited.has(cur)) {
+        visited.add(cur);
+        const found = menuList.find(m => m.id_menu === cur);
+        if (!found) break;
+        path.unshift(found);
+        cur = found.id_parent;
+      }
+      return path;
+    }
+
+    function computeMaxDepth() {
+      const childrenMap = getChildrenMap(menuList);
+      let maxD = 0;
+      function walk(parentKey, depth) {
+        const kids = childrenMap.get(parentKey) || [];
+        kids.forEach(k => {
+          if (depth > maxD) maxD = depth;
+          walk(k.id_menu, depth + 1);
+        });
+      }
+      walk("__ROOT__", 1);
+      return maxD;
+    }
+
+    function updateSummary() {
+      const roots = menuList.filter(m => !m.id_parent).length;
+      const webCount = menuList.filter(m => m.platform === "WEB").length;
+      const mobCount = menuList.filter(m => m.platform === "MOBILE").length;
+      document.getElementById("statTotal").textContent = menuList.length;
+      document.getElementById("statRoot").textContent = roots;
+      document.getElementById("statPlatform").textContent = `${webCount} / ${mobCount}`;
+      document.getElementById("statDepth").textContent = `${computeMaxDepth()} Level`;
+    }
+
+    function itemMatchesFilter(item) {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const mod = document.getElementById("modulFilter").value;
+      if (activePlatformFilter && item.platform !== activePlatformFilter) return false;
+      if (activeStatusFilter && item.status !== activeStatusFilter) return false;
+      if (mod && item.nama_modul !== mod) return false;
+      if (q) {
+        const hay = `${item.id_menu} ${item.nama_menu} ${item.url || ""} ${item.id_parent || ""} ${item.keterangan || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function hasActiveFilter() {
+      return Boolean(
+        document.getElementById("searchInput").value.trim() ||
+        document.getElementById("modulFilter").value ||
+        activePlatformFilter ||
+        activeStatusFilter
+      );
+    }
+
+    function modulBadgeClass(mod) {
+      if (mod === "Power Inspect") return "mod-pi";
+      if (mod === "Power Swift") return "mod-ps";
+      if (mod === "FFE") return "mod-ffe";
+      return "mod-npst";
+    }
+
+    function renderTable() {
+      updateSummary();
+      const childrenMap = getChildrenMap(menuList);
+      const filtering = hasActiveFilter();
+
+      // Determine visible nodes when filtering (matched nodes + their ancestors)
+      const matchedIds = new Set();
+      const visibleIds = new Set();
+      if (filtering) {
+        menuList.forEach(item => {
+          if (itemMatchesFilter(item)) {
+            matchedIds.add(item.id_menu);
+            visibleIds.add(item.id_menu);
+            getAncestorPath(item.id_parent).forEach(anc => visibleIds.add(anc.id_menu));
+          }
+        });
+      }
+
+      const flatRows = [];
+      function traverse(parentKey, level, ancestorLastFlags) {
+        let kids = childrenMap.get(parentKey) || [];
+        if (filtering) {
+          kids = kids.filter(k => visibleIds.has(k.id_menu));
+        }
+        kids.forEach((item, idx) => {
+          const isLast = idx === kids.length - 1;
+          const rawChildren = childrenMap.get(item.id_menu) || [];
+          const visibleChildren = filtering ? rawChildren.filter(c => visibleIds.has(c.id_menu)) : rawChildren;
+          const hasChildren = visibleChildren.length > 0;
+          const isExpanded = filtering ? true : expandedIds.has(item.id_menu);
+          const siblingsAll = childrenMap.get(item.id_parent || "__ROOT__") || [];
+
+          flatRows.push({
+            item,
+            level,
+            isLast,
+            ancestorLastFlags,
+            hasChildren,
+            isExpanded,
+            isDimmedAncestor: filtering && !matchedIds.has(item.id_menu),
+            siblingIdx: siblingsAll.findIndex(s => s.id_menu === item.id_menu),
+            siblingCount: siblingsAll.length
+          });
+
+          if (hasChildren && isExpanded) {
+            traverse(item.id_menu, level + 1, [...ancestorLastFlags, isLast]);
+          }
+        });
+      }
+      traverse("__ROOT__", 1, []);
+
+      const tbody = document.getElementById("tableBody");
+      if (!flatRows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:#697586;">Tidak ada data Master Menu yang sesuai filter.</td></tr>`;
+      } else {
+        tbody.innerHTML = flatRows.map(r => {
+          const { item, level, isLast, ancestorLastFlags, hasChildren, isExpanded, isDimmedAncestor, siblingIdx, siblingCount } = r;
+
+          let guidesHtml = "";
+          if (level > 1) {
+            for (let i = 1; i < ancestorLastFlags.length; i++) {
+              guidesHtml += ancestorLastFlags[i]
+                ? `<span class="tree-guide" style="opacity:0;"></span>`
+                : `<span class="tree-guide"></span>`;
+            }
+            guidesHtml += `<span class="${isLast ? "tree-guide-last" : "tree-guide"} tree-guide-branch"></span>`;
+          }
+
+          const toggleBtn = `
+            <button type="button" class="tree-toggle ${hasChildren ? "" : "leaf"} ${isExpanded ? "expanded" : ""}"
+              onclick="toggleExpand('${esc(item.id_menu)}')" title="${isExpanded ? "Tutup" : "Buka"} sub-menu">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          `;
+
+          const lvlClass = `lvl-${Math.min(level, 4)}`;
+          const parentHtml = item.id_parent
+            ? `<span class="parent-chip">${esc(item.id_parent)}</span>`
+            : `<span style="color:#94A3B8; font-size:12px;">Root</span>`;
+
+          return `
+            <tr class="${isDimmedAncestor ? "row-ancestor-dim" : ""}">
+              <td>
+                <div class="tree-cell">
+                  <span class="tree-indent">${guidesHtml}</span>
+                  ${toggleBtn}
+                  <div class="menu-name-wrap">
+                    <div class="menu-name">
+                      <span>${esc(item.nama_menu)}</span>
+                      <span class="level-pill ${lvlClass}">L${level}</span>
+                    </div>
+                    <div style="font-size:11.5px; color:#64748B; font-family:ui-monospace,SFMono-Regular,monospace;">${esc(item.url || "-")}</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="code-chip">${esc(item.id_menu)}</span></td>
+              <td>${parentHtml}</td>
+              <td>
+                <span class="badge-platform ${item.platform === "WEB" ? "plat-web" : "plat-mobile"}">
+                  ${item.platform}
+                </span>
+              </td>
+              <td>
+                <span class="badge-modul ${modulBadgeClass(item.nama_modul)}">${esc(item.nama_modul)}</span>
+              </td>
+              <td class="col-urutan">
+                <div class="order-group">
+                  <button type="button" class="btn-order" title="Naikkan urutan" ${siblingIdx <= 0 ? "disabled" : ""} onclick="moveOrder('${esc(item.id_menu)}', -1)">&#9650;</button>
+                  <span class="order-num">${item.urutan}</span>
+                  <button type="button" class="btn-order" title="Turunkan urutan" ${siblingIdx >= siblingCount - 1 ? "disabled" : ""} onclick="moveOrder('${esc(item.id_menu)}', 1)">&#9660;</button>
+                </div>
+              </td>
+              <td style="color:#4B5563; max-width:180px;">${esc(item.keterangan) || "-"}</td>
+              <td class="col-aksi">
+                <div class="aksi-group" style="align-items:center;">
+                  <label class="status-toggle" title="Toggle Aktif / Nonaktif (${esc(item.nama_menu)})">
+                    <input type="checkbox" ${item.status === "Aktif" ? "checked" : ""} onchange="toggleStatus('${esc(item.id_menu)}')" />
+                    <span class="toggle-track"></span>
+                  </label>
+                  <button type="button" class="btn-aksi add-child" title="Tambah Sub-Menu di bawah ${esc(item.id_menu)}" onclick="openAddChild('${esc(item.id_menu)}')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                  <button type="button" class="btn-aksi" title="Edit Menu" onclick="openEdit('${esc(item.id_menu)}')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const shownCount = filtering ? matchedIds.size : flatRows.length;
+      document.getElementById("countLabel").textContent = `Menampilkan ${shownCount} dari ${menuList.length} Menu`;
+    }
+
+    function toggleExpand(idMenu) {
+      if (expandedIds.has(idMenu)) expandedIds.delete(idMenu);
+      else expandedIds.add(idMenu);
+      renderTable();
+    }
+
+    function moveOrder(idMenu, delta) {
+      const target = menuList.find(m => m.id_menu === idMenu);
+      if (!target) return;
+      const siblings = menuList
+        .filter(m => (m.id_parent || null) === (target.id_parent || null))
+        .sort((a, b) => (a.urutan - b.urutan) || a.nama_menu.localeCompare(b.nama_menu));
+
+      const idx = siblings.findIndex(s => s.id_menu === idMenu);
+      const swapIdx = idx + delta;
+      if (swapIdx < 0 || swapIdx >= siblings.length) return;
+
+      // Normalize sequential urutan first, then swap
+      siblings.forEach((s, i) => { s.urutan = i + 1; });
+      const tmp = siblings[idx].urutan;
+      siblings[idx].urutan = siblings[swapIdx].urutan;
+      siblings[swapIdx].urutan = tmp;
+
+      saveMenus(menuList);
+      renderTable();
+      showToast(`Urutan "${target.nama_menu}" diperbarui.`);
+    }
+
+    function toggleStatus(idMenu) {
+      const item = menuList.find(m => m.id_menu === idMenu);
+      if (!item) return;
+      item.status = item.status === "Aktif" ? "Nonaktif" : "Aktif";
+      saveMenus(menuList);
+      renderTable();
+      showToast(`Status "${item.nama_menu}" diubah menjadi ${item.status}.`);
+    }
+
+    function getMenuLevel(idMenu) {
+      if (!idMenu) return 1;
+      return getAncestorPath(idMenu).length;
+    }
+
+    function populateLevelSelect(selectedLevel = 1) {
+      const sel = document.getElementById("inLevel");
+      const maxLevel = Math.max(1, computeMaxDepth()) + 1;
+      const opts = [];
+      for (let lvl = 1; lvl <= maxLevel; lvl++) {
+        const desc = lvl === 1 ? "Level 1 (Root / Menu Utama)" : `Level ${lvl} (Parent: Level ${lvl - 1})`;
+        opts.push(`<option value="${lvl}">${desc}</option>`);
+      }
+      sel.innerHTML = opts.join("");
+      sel.value = String(Math.min(Math.max(1, selectedLevel), maxLevel));
+    }
+
+    function populateParentSelect(targetLevel, excludeIds = new Set(), selectedParent = "") {
+      const sel = document.getElementById("inParent");
+      const hint = document.getElementById("parentHint");
+
+      if (targetLevel <= 1) {
+        sel.innerHTML = `<option value="">-- Root (Tanpa Parent / Level 1) --</option>`;
+        sel.value = "";
+        sel.disabled = true;
+        hint.textContent = "Level 1 adalah menu utama (tidak memiliki parent).";
+        updatePathPreview();
+        return;
+      }
+
+      sel.disabled = false;
+      const parentLevel = targetLevel - 1;
+      const candidates = menuList
+        .filter(m => !excludeIds.has(m.id_menu) && getMenuLevel(m.id_menu) === parentLevel)
+        .sort((a, b) => (a.urutan - b.urutan) || a.nama_menu.localeCompare(b.nama_menu));
+
+      if (!candidates.length) {
+        sel.innerHTML = `<option value="">-- Belum ada menu di Level ${parentLevel} --</option>`;
+        sel.value = "";
+        hint.textContent = `Tidak ada kandidat parent di Level ${parentLevel}.`;
+      } else {
+        sel.innerHTML = candidates.map(c =>
+          `<option value="${esc(c.id_menu)}">${esc(c.id_menu)} — ${esc(c.nama_menu)} (${esc(c.nama_modul)})</option>`
+        ).join("");
+        const validSelected = candidates.some(c => c.id_menu === selectedParent) ? selectedParent : candidates[0].id_menu;
+        sel.value = validSelected;
+        hint.textContent = `Menampilkan ${candidates.length} menu dari Level ${parentLevel}.`;
+      }
+      updatePathPreview();
+    }
+
+    function updateOrderPreview() {
+      const parentVal = document.getElementById("inParent").value;
+      const editId = document.getElementById("editModeId").value;
+      const curNama = document.getElementById("inNamaMenu").value.trim() || "(Menu Baru)";
+      const curKode = document.getElementById("inIdMenu").value || "AUTO";
+      const curUrutan = Math.max(1, parseInt(document.getElementById("inUrutan").value, 10) || 1);
+
+      const anc = parentVal ? getAncestorPath(parentVal) : [];
+      const level = anc.length + 1;
+      document.getElementById("orderPreviewHeading").textContent = parentVal
+        ? `Preview Urutan Level ${level} (Parent: ${parentVal})`
+        : "Preview Urutan Level 1 (Root)";
+
+      const siblings = menuList
+        .filter(m => (m.id_parent || "") === parentVal && m.id_menu !== editId)
+        .map(m => ({ id_menu: m.id_menu, nama_menu: m.nama_menu, urutan: m.urutan, isCurrent: false }));
+
+      siblings.push({ id_menu: curKode, nama_menu: curNama, urutan: curUrutan, isCurrent: true });
+      siblings.sort((a, b) => (a.urutan - b.urutan) || (a.isCurrent ? -1 : b.isCurrent ? 1 : a.nama_menu.localeCompare(b.nama_menu)));
+
+      document.getElementById("orderPreviewCount").textContent = `${siblings.length} menu di level ini`;
+      document.getElementById("orderPreviewList").innerHTML = siblings.map(s => `
+        <div class="order-preview-item ${s.isCurrent ? "current" : ""}">
+          <span class="order-preview-num">${s.urutan}</span>
+          <span style="flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s.nama_menu)}</span>
+          <span class="code-chip" style="font-size:11px; padding:1px 6px;">${esc(s.id_menu)}</span>
+        </div>
+      `).join("");
+    }
+
+    function updatePathPreview() {
+      const parentVal = document.getElementById("inParent").value;
+      const preview = document.getElementById("pathPreview");
+      const hint = document.getElementById("urutanHint");
+      const siblings = menuList.filter(m => (m.id_parent || "") === parentVal);
+
+      if (!parentVal) {
+        preview.innerHTML = `Jalur Hierarki: <strong>Root (Level 1)</strong>`;
+        hint.textContent = `Urutan dalam grup Root (${siblings.length} menu terdaftar).`;
+      } else {
+        const anc = getAncestorPath(parentVal);
+        const chain = anc.map(a => esc(a.nama_menu)).join(" &rsaquo; ");
+        preview.innerHTML = `Jalur Hierarki: <strong>${chain}</strong> &rsaquo; (Menu Ini — Level ${anc.length + 1})`;
+        hint.textContent = `Urutan dalam grup parent "${parentVal}" (${siblings.length} sub-menu terdaftar).`;
+      }
+      updateOrderPreview();
+    }
+
+    function nextUrutanForParent(parentId) {
+      const siblings = menuList.filter(m => (m.id_parent || "") === (parentId || ""));
+      return siblings.reduce((mx, s) => Math.max(mx, Number(s.urutan) || 0), 0) + 1;
+    }
+
+    function setFormPlatform(val) {
+      document.getElementById("inPlatform").value = val;
+      document.querySelectorAll("#formPlatformGroup .segmented-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.val === val);
+      });
+    }
+
+    function setFormStatus(val) {
+      const isAktif = val === "Aktif";
+      document.getElementById("inStatus").value = val;
+      document.getElementById("inStatusToggle").checked = isAktif;
+      const lbl = document.getElementById("inStatusLabel");
+      lbl.textContent = val;
+      lbl.className = `toggle-label ${isAktif ? "aktif" : "nonaktif"}`;
+    }
+
+    function generateKodeMenu(parentId, namaMenu) {
+      return generateKodeMenuFromList(menuList, parentId, namaMenu);
+    }
+
+    function syncAutoKodePreview() {
+      if (document.getElementById("editModeId").value) return;
+      const pVal = document.getElementById("inParent").value || null;
+      const nama = document.getElementById("inNamaMenu").value;
+      document.getElementById("inIdMenu").value = generateKodeMenu(pVal, nama);
+    }
+
+    let urlManuallyEdited = false;
+
+    function syncAutoUrlPreview() {
+      if (document.getElementById("editModeId").value || urlManuallyEdited) return;
+      const pVal = document.getElementById("inParent").value;
+      const parentObj = pVal ? menuList.find(m => m.id_menu === pVal) : null;
+      const slug = toRouteSlug(document.getElementById("inNamaMenu").value);
+      if (!slug) {
+        document.getElementById("inUrl").value = "";
+        return;
+      }
+      const base = parentObj && parentObj.url ? parentObj.url.replace(/\/+$/, "") : "";
+      document.getElementById("inUrl").value = `${base}/${slug}`;
+    }
+
+    function openAdd(defaultParent = "") {
+      const parentObj = defaultParent ? menuList.find(m => m.id_menu === defaultParent) : null;
+      const targetLevel = parentObj ? getMenuLevel(parentObj.id_menu) + 1 : 1;
+      document.getElementById("modalTitle").textContent = parentObj
+        ? `Tambah Sub-Menu (${parentObj.id_menu} — ${parentObj.nama_menu})`
+        : "Tambah Master Menu";
+      document.getElementById("editModeId").value = "";
+      urlManuallyEdited = false;
+
+      if (parentObj) {
+        setFormPlatform(parentObj.platform);
+        document.getElementById("inModul").value = parentObj.nama_modul;
+      } else {
+        setFormPlatform("WEB");
+        document.getElementById("inModul").value = "Power Inspect";
+      }
+
+      document.getElementById("inNamaMenu").value = "";
+      document.getElementById("inUrl").value = "";
+      populateLevelSelect(targetLevel);
+      populateParentSelect(targetLevel, new Set(), defaultParent);
+      const selectedP = document.getElementById("inParent").value;
+      document.getElementById("inIdMenu").value = "";
+      document.getElementById("inUrutan").value = nextUrutanForParent(selectedP);
+      setFormStatus("Aktif");
+      document.getElementById("inKet").value = "";
+      updateOrderPreview();
+      document.getElementById("formModal").classList.add("open");
+    }
+
+    function openAddChild(parentId) {
+      expandedIds.add(parentId);
+      openAdd(parentId);
+    }
+
+    function openEdit(idMenu) {
+      const item = menuList.find(m => m.id_menu === idMenu);
+      if (!item) return;
+      document.getElementById("modalTitle").textContent = "Ubah Master Menu";
+      document.getElementById("editModeId").value = item.id_menu;
+      urlManuallyEdited = true;
+      document.getElementById("inIdMenu").value = item.id_menu;
+      document.getElementById("inNamaMenu").value = item.nama_menu;
+      document.getElementById("inUrl").value = item.url || "";
+
+      // Exclude self and all descendants to prevent circular hierarchy
+      const excluded = getDescendantIds(item.id_menu);
+      excluded.add(item.id_menu);
+      const currentLevel = getMenuLevel(item.id_menu);
+      populateLevelSelect(currentLevel);
+      populateParentSelect(currentLevel, excluded, item.id_parent || "");
+
+      setFormPlatform(item.platform);
+      document.getElementById("inModul").value = item.nama_modul;
+      document.getElementById("inUrutan").value = item.urutan;
+      setFormStatus(item.status);
+      document.getElementById("inKet").value = item.keterangan || "";
+      updateOrderPreview();
+      document.getElementById("formModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("formModal").classList.remove("open");
+    }
+
+    // Event bindings
+    document.getElementById("inNamaMenu").addEventListener("input", () => {
+      syncAutoKodePreview();
+      syncAutoUrlPreview();
+      updateOrderPreview();
+    });
+    document.getElementById("inUrl").addEventListener("input", () => {
+      urlManuallyEdited = true;
+    });
+    document.getElementById("inUrutan").addEventListener("input", updateOrderPreview);
+    document.getElementById("inLevel").addEventListener("change", () => {
+      const lvl = parseInt(document.getElementById("inLevel").value, 10) || 1;
+      const editId = document.getElementById("editModeId").value;
+      const excluded = editId ? getDescendantIds(editId) : new Set();
+      if (editId) excluded.add(editId);
+      populateParentSelect(lvl, excluded, "");
+      if (!editId) {
+        const pVal = document.getElementById("inParent").value;
+        syncAutoKodePreview();
+        syncAutoUrlPreview();
+        document.getElementById("inUrutan").value = nextUrutanForParent(pVal);
+        updateOrderPreview();
+      }
+    });
+    document.getElementById("inParent").addEventListener("change", () => {
+      if (!document.getElementById("editModeId").value) {
+        const pVal = document.getElementById("inParent").value;
+        syncAutoKodePreview();
+        syncAutoUrlPreview();
+        document.getElementById("inUrutan").value = nextUrutanForParent(pVal);
+      }
+      updatePathPreview();
+    });
+
+    document.querySelectorAll("#formPlatformGroup .segmented-btn").forEach(btn => {
+      btn.addEventListener("click", () => setFormPlatform(btn.dataset.val));
+    });
+    document.getElementById("inStatusToggle").addEventListener("change", e => {
+      setFormStatus(e.target.checked ? "Aktif" : "Nonaktif");
+    });
+
+    document.querySelectorAll("#platformFilterGroup .segmented-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activePlatformFilter = btn.dataset.val;
+        document.querySelectorAll("#platformFilterGroup .segmented-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTable();
+      });
+    });
+
+    document.querySelectorAll("#statusFilterGroup .segmented-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeStatusFilter = btn.dataset.val;
+        document.querySelectorAll("#statusFilterGroup .segmented-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTable();
+      });
+    });
+
+    document.getElementById("modulFilter").addEventListener("change", renderTable);
+    document.getElementById("searchInput").addEventListener("input", renderTable);
+
+    document.getElementById("expandAllBtn").addEventListener("click", () => {
+      expandedIds = new Set(menuList.map(m => m.id_menu));
+      renderTable();
+    });
+    document.getElementById("collapseAllBtn").addEventListener("click", () => {
+      expandedIds.clear();
+      renderTable();
+    });
+
+    document.getElementById("addBtn").addEventListener("click", () => openAdd(""));
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+    document.getElementById("formModal").addEventListener("click", e => {
+      if (e.target.id === "formModal") closeModal();
+    });
+
+    document.getElementById("menuForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const editOldId = document.getElementById("editModeId").value;
+      const lvlVal = parseInt(document.getElementById("inLevel").value, 10) || 1;
+      const parentVal = lvlVal <= 1 ? null : (document.getElementById("inParent").value || null);
+      if (lvlVal > 1 && !parentVal) {
+        showToast(`Pilih Parent Menu di Level ${lvlVal - 1} terlebih dahulu.`);
+        return;
+      }
+      const nama = document.getElementById("inNamaMenu").value.trim();
+      const rawUrl = document.getElementById("inUrl").value.trim();
+      const url = rawUrl.startsWith("/") ? rawUrl : `/${rawUrl}`;
+      const newId = editOldId ? editOldId : generateKodeMenu(parentVal, nama);
+      const platform = document.getElementById("inPlatform").value;
+      const modul = document.getElementById("inModul").value;
+      const urutan = Math.max(1, parseInt(document.getElementById("inUrutan").value, 10) || 1);
+      const status = document.getElementById("inStatus").value;
+      const ket = document.getElementById("inKet").value.trim();
+
+      if (editOldId) {
+        const idx = menuList.findIndex(m => m.id_menu === editOldId);
+        if (idx >= 0) {
+          menuList[idx] = {
+            id_menu: newId,
+            id_parent: parentVal,
+            nama_menu: nama,
+            url,
+            platform,
+            nama_modul: modul,
+            status,
+            urutan,
+            keterangan: ket
+          };
+        }
+        showToast(`Menu "${nama}" (Kode ${newId}) berhasil diperbarui.`);
+      } else {
+        menuList.push({
+          id_menu: newId,
+          id_parent: parentVal,
+          nama_menu: nama,
+          url,
+          platform,
+          nama_modul: modul,
+          status,
+          urutan,
+          keterangan: ket
+        });
+        if (parentVal) expandedIds.add(parentVal);
+        expandedIds.add(newId);
+        showToast(`Menu "${nama}" (Kode ${newId}) berhasil ditambahkan.`);
+      }
+
+      saveMenus(menuList);
+      closeModal();
+      renderTable();
+    });
+
+    const masterBtn = document.getElementById("masterMenuBtn");
+    const masterPop = document.getElementById("masterPopover");
+    masterBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      masterPop.classList.toggle("open");
+    });
+    document.addEventListener("click", () => masterPop.classList.remove("open"));
+
+    renderTable();
+  </script>
+</body>
+</html>
