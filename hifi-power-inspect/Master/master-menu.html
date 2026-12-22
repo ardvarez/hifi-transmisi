@@ -596,12 +596,6 @@
         <h1 class="page-title">Master Menu</h1>
         <div class="page-breadcrumb">Konfigurasi Struktur Menu Bertingkat (Multi-Level Parent &amp; Child)</div>
       </div>
-      <div class="quick-nav-pills">
-        <a class="quick-pill active" href="master-menu.html">Master Menu</a>
-        <a class="quick-pill" href="management-user.html">Management User</a>
-        <a class="quick-pill" href="master-tipe-sumber-daya.html">Master Tipe Sumber Daya</a>
-        <a class="quick-pill" href="master-item-sumber-daya.html">Master Item Sumber Daya</a>
-      </div>
     </header>
 
     <main class="content-area">
@@ -629,31 +623,17 @@
       <div class="toolbar">
         <div class="toolbar-left">
           <div class="search-box">
-            <input type="text" id="searchInput" placeholder="Cari Kode Menu / Nama Menu..." autocomplete="off" />
+            <input type="text" id="searchInput" placeholder="Cari Kode Menu / Nama Menu / URL..." autocomplete="off" />
             <span class="search-icon">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
             </span>
           </div>
 
-          <select id="modulFilter" class="filter-select" aria-label="Filter Modul">
-            <option value="">Semua Modul</option>
-            <option value="Power Inspect">Power Inspect</option>
-            <option value="Power Swift">Power Swift</option>
-            <option value="FFE">FFE</option>
-            <option value="New PST">New PST</option>
-          </select>
-
-          <div class="segmented-group" id="platformFilterGroup">
-            <button type="button" class="segmented-btn active" data-val="">Semua</button>
-            <button type="button" class="segmented-btn" data-val="WEB">WEB</button>
-            <button type="button" class="segmented-btn" data-val="MOBILE">MOBILE</button>
-          </div>
-
-          <div class="segmented-group" id="statusFilterGroup">
-            <button type="button" class="segmented-btn active" data-val="">Semua</button>
-            <button type="button" class="segmented-btn" data-val="Aktif">Aktif</button>
-            <button type="button" class="segmented-btn" data-val="Nonaktif">Nonaktif</button>
-          </div>
+          <button type="button" class="btn-outline" id="filterBtn" title="Buka Filter">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <span>Filter</span>
+            <span id="filterBadge" style="display:none; background:var(--primary); color:#fff; font-size:11px; font-weight:700; padding:1px 6px; border-radius:99px;">0</span>
+          </button>
         </div>
 
         <div class="toolbar-right">
@@ -661,7 +641,7 @@
           <button type="button" class="btn-outline" id="collapseAllBtn" title="Tutup semua cabang">Collapse All</button>
           <button type="button" class="btn-primary" id="addBtn">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            <span>Tambah Menu</span>
+            <span>Tambah Data</span>
           </button>
         </div>
       </div>
@@ -796,6 +776,50 @@
           <button type="submit" class="btn-primary">Simpan</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ================= RIGHT DRAWER FILTER ================= -->
+  <div class="modal-overlay" id="filterModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="width:min(420px, 92vw);">
+      <div class="modal-header">
+        <h2 class="modal-title">Filter Master Menu</h2>
+        <button type="button" class="modal-close" id="closeFilterBtn">&times;</button>
+      </div>
+      <div class="modal-body" style="flex:1;">
+        <div class="form-group">
+          <label for="modulFilter">Nama Modul</label>
+          <select id="modulFilter" class="form-control">
+            <option value="">Semua Modul</option>
+            <option value="Power Inspect">Power Inspect</option>
+            <option value="Power Swift">Power Swift</option>
+            <option value="FFE">FFE</option>
+            <option value="New PST">New PST</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Platform</label>
+          <div class="segmented-group" id="platformFilterGroup" style="width:fit-content;">
+            <button type="button" class="segmented-btn active" data-val="">Semua</button>
+            <button type="button" class="segmented-btn" data-val="WEB">WEB</button>
+            <button type="button" class="segmented-btn" data-val="MOBILE">MOBILE</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Status Menu</label>
+          <div class="segmented-group" id="statusFilterGroup" style="width:fit-content;">
+            <button type="button" class="segmented-btn active" data-val="">Semua</button>
+            <button type="button" class="segmented-btn" data-val="Aktif">Aktif</button>
+            <button type="button" class="segmented-btn" data-val="Nonaktif">Nonaktif</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" id="resetFilterBtn">Reset Filter</button>
+        <button type="button" class="btn-primary" id="applyFilterBtn">Terapkan</button>
+      </div>
     </div>
   </div>
 
@@ -1525,11 +1549,50 @@
       setFormStatus(e.target.checked ? "Aktif" : "Nonaktif");
     });
 
+    function updateFilterBadge() {
+      let count = 0;
+      if (document.getElementById("modulFilter").value) count++;
+      if (activePlatformFilter) count++;
+      if (activeStatusFilter) count++;
+      const badge = document.getElementById("filterBadge");
+      badge.textContent = count;
+      badge.style.display = count > 0 ? "inline-block" : "none";
+    }
+
+    function openFilterModal() {
+      document.getElementById("filterModal").classList.add("open");
+    }
+    function closeFilterModal() {
+      document.getElementById("filterModal").classList.remove("open");
+    }
+
+    document.getElementById("filterBtn").addEventListener("click", openFilterModal);
+    document.getElementById("closeFilterBtn").addEventListener("click", closeFilterModal);
+    document.getElementById("applyFilterBtn").addEventListener("click", () => {
+      updateFilterBadge();
+      renderTable();
+      closeFilterModal();
+    });
+    document.getElementById("resetFilterBtn").addEventListener("click", () => {
+      document.getElementById("modulFilter").value = "";
+      activePlatformFilter = "";
+      activeStatusFilter = "";
+      document.querySelectorAll("#platformFilterGroup .segmented-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+      document.querySelectorAll("#statusFilterGroup .segmented-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+      updateFilterBadge();
+      renderTable();
+      closeFilterModal();
+    });
+    document.getElementById("filterModal").addEventListener("click", e => {
+      if (e.target.id === "filterModal") closeFilterModal();
+    });
+
     document.querySelectorAll("#platformFilterGroup .segmented-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         activePlatformFilter = btn.dataset.val;
         document.querySelectorAll("#platformFilterGroup .segmented-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
+        updateFilterBadge();
         renderTable();
       });
     });
@@ -1539,11 +1602,15 @@
         activeStatusFilter = btn.dataset.val;
         document.querySelectorAll("#statusFilterGroup .segmented-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
+        updateFilterBadge();
         renderTable();
       });
     });
 
-    document.getElementById("modulFilter").addEventListener("change", renderTable);
+    document.getElementById("modulFilter").addEventListener("change", () => {
+      updateFilterBadge();
+      renderTable();
+    });
     document.getElementById("searchInput").addEventListener("input", renderTable);
 
     document.getElementById("expandAllBtn").addEventListener("click", () => {
