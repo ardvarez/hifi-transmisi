@@ -914,6 +914,8 @@
     }
 
     const ASSETS_DATA = [
+      { id: 13, regional: "TSJ", uit: "UIT JBB", upt: "UPT BEKASI", ultg: "ULTG BEKASI", garduInduk: "GIS 150KV NEW TAMBUN", bay: "GEDUNG KONTROL / SUBSTATION BUILDING", namaAset: "Substation Building - Gedung Kontrol & Ruang Telemetri - SB-TMB-01", jenisAset: "Substation Building", formulir: "Form IL1 - Inspeksi Kondisi Ruangan Fasop - Bulanan", isFasopRegex: true, merk: "GEDUNG", tipe: "Ruang Perangkat FASOP", phasa: "-", serialId: "SB-TMB-01", ahiScore: "3 - Fair", status: "Belum Tindak Lanjut", findings: [{ id: "TL-201", statusTl: "Belum Tindak Lanjut", nomorTl: "-", syncStatus: "NONE", klasifikasi: "Anomali", parameter: "Suhu & Kelembaban Ruang Perangkat FASOP (>26°C)", skalaKondisi: "4 - Poor", tingkat: "Level 1", nomorInspeksi: "INS202601862901", waktuTemuan: "21 Des 2026 09:24", ditetapkanOleh: "-", resources: [] }] },
+      { id: 14, regional: "TSJ", uit: "UIT JBM", upt: "UPT PROBOLINGGO", ultg: "ULTG PROBOLINGGO", garduInduk: "GI 150KV PAITON", bay: "SUBSTATION BUILDING (RUANG RELAY & FASOP)", namaAset: "Substation Building - Ruang Baterai & Rectifier FASOP - SB-PTN-02", jenisAset: "Substation Building", formulir: "Form IL1 - Inspeksi Kondisi Ruangan Fasop - 6 Bulanan", isFasopRegex: true, merk: "GEDUNG", tipe: "Ruang Baterai FASOP", phasa: "-", serialId: "SB-PTN-02", ahiScore: "3 - Fair", status: "Sedang Tindak Lanjut", findings: [{ id: "TL-202", statusTl: "Sedang Tindak Lanjut", nomorTl: "WO-PI/2026/12/0014", syncStatus: "SENT", klasifikasi: "Anomali", parameter: "Kebocoran Plafon & Kondisi AC Ruang FASOP", skalaKondisi: "4 - Poor", tingkat: "Level 1", nomorInspeksi: "INS202601862914", waktuTemuan: "20 Des 2026 10:19", ditetapkanOleh: "Asman HAR UPT Probolinggo", resources: [] }] },
       { id: 1, regional: "TSJ", uit: "UIT JBM", upt: "UPT PROBOLINGGO", ultg: "ULTG PROBOLINGGO", garduInduk: "GI 150KV PAITON", bay: "5B1 DIAMETER#1 150KV", namaAset: "5B1 DIAMETER#1 150KV - Circuit Breaker - 19273", jenisAset: "Circuit Breaker", merk: "ABB", tipe: "LTB 170D1/B", phasa: "RST", serialId: "19273", ahiScore: "2 - Good", status: "Belum Tindak Lanjut", findings: [{ id: "TL-101", statusTl: "Belum Tindak Lanjut", nomorTl: "-", syncStatus: "NONE", klasifikasi: "Anomali", parameter: "Tekanan Gas SF6 Kompartemen", skalaKondisi: "4 - Poor", tingkat: "Level 1", nomorInspeksi: "INS/2026/11/00192", waktuTemuan: "24 Nov 2026 09:15", ditetapkanOleh: "-", resources: [] }] },
       { id: 2, regional: "TSJ", uit: "UIT JBM", upt: "UPT SURABAYA", ultg: "ULTG KRIAN", garduInduk: "GI 150KV SURABAYA BARAT", bay: "BUSBAR A 150KV", namaAset: "BUSBAR A 150KV () - Potential Transformer - 21824", jenisAset: "Potential Transformer", merk: "ALSTOM", tipe: "CVT-170", phasa: "R", serialId: "21824", ahiScore: "2 - Good", status: "Sedang Tindak Lanjut", findings: [{ id: "TL-102", statusTl: "Sedang Tindak Lanjut", nomorTl: "WO-PI/2026/11/0048", syncStatus: "SENT", klasifikasi: "Anomali", parameter: "Level Minyak Isolasi PT", skalaKondisi: "4 - Poor", tingkat: "Level 1", nomorInspeksi: "INS/2026/11/00188", waktuTemuan: "22 Nov 2026 14:20", ditetapkanOleh: "Asman HAR UPT Surabaya", resources: [] }] },
       { id: 3, regional: "TSJ", uit: "UIT JBT", upt: "UPT PURWOKERTO", ultg: "ULTG PURWOKERTO", garduInduk: "GI 150KV KALIBAKAL", bay: "TRF#3 150/20KV", namaAset: "Busbar Differential (87B) - NR - NRJB2116191980220 - RST", jenisAset: "Relay Proteksi", merk: "NR", tipe: "PCS-915", phasa: "RST", serialId: "NRJB2116191980220", ahiScore: "2 - Good", status: "Belum Tindak Lanjut", findings: [{ id: "TL-103", statusTl: "Belum Tindak Lanjut", nomorTl: "-", syncStatus: "NONE", klasifikasi: "Anomali", parameter: "Indikator LED Alarm Relay 87B", skalaKondisi: "4 - Poor", tingkat: "Level 1", nomorInspeksi: "INS/2026/11/00201", waktuTemuan: "25 Nov 2026 10:05", ditetapkanOleh: "-", resources: [] }] },
@@ -953,7 +955,7 @@
       const f = state.filters;
       let rows = ASSETS_DATA.filter(item => {
         if (q) {
-          const hay = `${item.namaAset} ${item.bay} ${item.garduInduk} ${item.ultg} ${item.status}`.toLowerCase();
+          const hay = `${item.namaAset} ${item.bay} ${item.garduInduk} ${item.ultg} ${item.status} ${item.jenisAset || ""} ${item.formulir || ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         if (f.regional && item.regional !== f.regional) return false;
@@ -991,7 +993,10 @@
         tbody.innerHTML = pageRows.map((item, idx) => `
           <tr>
             <td class="col-no">${start + idx + 1}</td>
-            <td class="col-aset">${item.namaAset}</td>
+            <td class="col-aset">
+              <div>${item.namaAset}</div>
+              ${item.isFasopRegex ? `<div style="margin-top:4px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;"><span style="background:#F5F3FF; color:#6D28D9; border:1px solid #DDD6FE; font-size:11px; font-weight:700; padding:1px 7px; border-radius:99px;">Substation Building · Regex FASOP</span><span style="font-size:11.5px; color:#697586;">${item.formulir}</span></div>` : ""}
+            </td>
             <td class="col-bay">${item.bay}</td>
             <td class="col-gi">${item.garduInduk}</td>
             <td class="col-ultg">${item.ultg}</td>

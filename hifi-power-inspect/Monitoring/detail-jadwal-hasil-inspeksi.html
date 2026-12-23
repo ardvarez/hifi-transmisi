@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Power Inspect — Detail Hasil Inspeksi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-hover: #F1F5F9;
+      --border-subtle: #EAEEF4;
+      --border-input: #CFD8E3;
+      --primary: #145DEC;
+      --primary-hover: #0F4CC7;
+      --primary-light: #EBF2FE;
+      --text-strong: #111827;
+      --text-body: #364152;
+      --secondary: #697586;
+      --text-muted: #9AA4B2;
+      --success: #00A859;
+      --success-bg: #E6F8EF;
+      --danger: #F44336;
+      --danger-bg: #FEEBEE;
+      --warning: #F59E0B;
+      --warning-bg: #FEF3C7;
+      --purple: #6D28D9;
+      --purple-bg: #F3E8FF;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+      --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.14);
+      --sidebar-w: 62px;
+      --topbar-h: 54px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-body);
+      font-size: 13px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed; left: 0; top: 0; bottom: 0; width: var(--sidebar-w);
+      background: var(--bg-surface); border-right: 1px solid var(--border-subtle);
+      display: flex; flex-direction: column; align-items: center;
+      padding: 10px 0 14px; z-index: 40;
+    }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 8px;
+      display: grid; place-items: center; margin-bottom: 10px;
+      text-decoration: none;
+    }
+    .nav-scroll {
+      flex: 1; width: 100%; overflow-y: auto;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0;
+    }
+    .nav-scroll::-webkit-scrollbar { width: 0; }
+    .nav-item {
+      width: 38px; height: 38px; border-radius: 8px;
+      display: grid; place-items: center; color: #64748B;
+      text-decoration: none; transition: 0.15s ease; border: none; background: transparent; cursor: pointer;
+    }
+    .nav-item:hover { background: var(--bg-hover); color: var(--primary); }
+    .nav-item.active { background: var(--primary-light); color: var(--primary); }
+    .nav-footer {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding-top: 8px; border-top: 1px solid var(--border-subtle); width: 100%;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: fixed; top: 0; left: var(--sidebar-w); right: 0; height: var(--topbar-h);
+      background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; z-index: 30; font-size: 12px; color: var(--secondary);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .topbar-right a { color: var(--secondary); text-decoration: none; }
+    .topbar-right a:hover { color: var(--primary); }
+
+    /* Main Content */
+    .main-content {
+      margin-left: var(--sidebar-w);
+      margin-top: var(--topbar-h);
+      padding: 20px 24px 36px;
+      min-height: calc(100vh - var(--topbar-h));
+    }
+
+    .page-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .page-header-left { display: flex; align-items: center; gap: 12px; }
+    .btn-back {
+      width: 34px; height: 34px; border-radius: 8px;
+      border: 1px solid var(--border-input); background: var(--bg-surface);
+      display: grid; place-items: center; color: var(--text-strong); cursor: pointer;
+      text-decoration: none; transition: 0.15s;
+    }
+    .btn-back:hover { background: var(--bg-hover); }
+    .page-title { font-size: 20px; font-weight: 700; color: var(--text-strong); letter-spacing: -0.01em; }
+    .breadcrumb {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 12px; margin-top: 2px;
+    }
+    .breadcrumb a { color: var(--primary); text-decoration: none; font-weight: 500; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .breadcrumb .sep { color: var(--text-muted); }
+    .breadcrumb .cur { color: var(--secondary); font-weight: 500; }
+
+    .header-actions {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .btn-lampiran {
+      height: 36px; padding: 0 14px; border-radius: 8px;
+      background: var(--bg-surface); border: 1px solid var(--border-input); color: var(--text-strong);
+      font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
+      display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-lampiran:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    .btn-kendala {
+      height: 36px; padding: 0 14px; border-radius: 8px;
+      background: #F44336; border: 1px solid #F44336; color: #FFFFFF;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
+      display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-kendala:hover { background: #D32F2F; border-color: #D32F2F; }
+
+    /* Metadata Grid */
+    .detail-card {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px;
+      padding: 18px 20px; margin-bottom: 16px; box-shadow: var(--shadow-sm);
+    }
+    .meta-form-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px;
+    }
+    .meta-row { display: grid; grid-template-columns: 165px 1fr; gap: 10px; align-items: center; }
+    .meta-lbl { font-size: 12.5px; font-weight: 600; color: var(--secondary); }
+    .meta-val {
+      min-height: 36px; padding: 7px 12px; border-radius: 8px; background: #F8FAFC;
+      border: 1px solid var(--border-subtle); font-size: 13px; font-weight: 600; color: var(--text-strong);
+      display: flex; align-items: center;
+    }
+
+    /* Evidence Photos Card */
+    .evidence-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .evidence-title {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13px; font-weight: 700; color: var(--text-strong);
+      margin-bottom: 12px;
+    }
+    .evidence-count { font-size: 12.5px; font-weight: 500; color: var(--secondary); }
+    .evidence-grid {
+      display: flex; gap: 12px; flex-wrap: wrap;
+    }
+    .evidence-thumb {
+      width: 176px; height: 112px; border-radius: 10px;
+      overflow: hidden; border: 1px solid var(--border-subtle);
+      cursor: pointer; position: relative; background: #E2E8F0;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .evidence-thumb:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12); }
+    .evidence-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .evidence-caption {
+      font-size: 11.5px; color: var(--secondary); margin: 8px 0 12px;
+    }
+
+    /* Export Row */
+    .export-row {
+      display: flex; justify-content: flex-end; margin-bottom: 12px; position: relative;
+    }
+    .btn-export {
+      height: 36px; padding: 0 14px; border-radius: 8px;
+      border: 1px solid #93C5FD; background: #EFF6FF; color: var(--primary);
+      font-size: 12.5px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+    }
+    .btn-export:hover { background: #DBEAFE; }
+    .export-menu {
+      position: absolute; top: 42px; right: 0; width: 140px;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: 10px; box-shadow: var(--shadow-lg); padding: 6px;
+      display: none; z-index: 50;
+    }
+    .export-menu.open { display: block; }
+    .export-item {
+      width: 100%; text-align: left; padding: 8px 10px; border: none;
+      background: transparent; border-radius: 7px; font-size: 12.5px;
+      font-weight: 500; color: var(--text-body); cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .export-item:hover { background: var(--bg-hover); color: var(--primary); }
+
+    /* Table */
+    .table-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .table-scroll {
+      overflow: auto;
+      max-height: 460px;
+    }
+    table.pi-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1380px;
+    }
+    .pi-table thead th {
+      position: sticky; top: 0; z-index: 2;
+      background: #F8FAFC; color: #475569;
+      font-size: 12px; font-weight: 600; text-align: left;
+      padding: 11px 14px; border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+    .pi-table tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 12.5px; color: var(--text-body);
+      vertical-align: middle;
+    }
+    .pi-table tbody tr:hover { background: #F8FAFC; }
+    .pi-table tbody tr:last-child td { border-bottom: none; }
+    .col-no { width: 52px; text-align: center !important; }
+
+    /* Skala Kondisi Outlined Pills */
+    .skala-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 82px; padding: 4px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; white-space: nowrap;
+      border: 1px solid #CBD5E1; background: #F8FAFC; color: #475569;
+    }
+    .skala-pill.very-good {
+      border-color: #2CB387; background: rgba(44, 179, 135, 0.10); color: #2CB387;
+    }
+    .skala-pill.good {
+      border-color: #42BC94; background: rgba(66, 188, 148, 0.10); color: #42BC94;
+    }
+    .skala-pill.fair {
+      border-color: #F4AA4A; background: rgba(244, 170, 74, 0.12); color: #F4AA4A;
+    }
+    .skala-pill.poor {
+      border-color: #FF6767; background: rgba(255, 103, 103, 0.10); color: #FF6767;
+    }
+    .skala-pill.critical {
+      border-color: #6180A3; background: rgba(97, 128, 163, 0.12); color: #6180A3;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48);
+      display: none; align-items: center; justify-content: center;
+      z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 520px; background: var(--bg-surface);
+      border-radius: 14px; box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 16px 20px; border-bottom: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-title { font-size: 15px; font-weight: 700; color: var(--text-strong); }
+    .modal-close {
+      width: 30px; height: 30px; border-radius: 8px; border: none;
+      background: transparent; cursor: pointer; font-size: 18px; color: var(--secondary);
+    }
+    .modal-close:hover { background: var(--bg-hover); }
+    .modal-body { padding: 18px 20px; }
+    .modal-foot {
+      padding: 12px 20px; border-top: 1px solid var(--border-subtle);
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+    .btn-outline {
+      height: 36px; padding: 0 14px; border-radius: 8px;
+      border: 1px solid var(--border-input); background: var(--bg-surface);
+      font-size: 12.5px; font-weight: 600; color: var(--text-body); cursor: pointer;
+    }
+    .btn-outline:hover { background: var(--bg-hover); }
+    .btn-primary {
+      height: 36px; padding: 0 16px; border-radius: 8px;
+      border: none; background: var(--primary); color: #FFFFFF;
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .form-control {
+      width: 100%; padding: 8px 12px; border-radius: 8px;
+      border: 1px solid var(--border-input); font-family: inherit; font-size: 13px;
+    }
+
+    /* Right-side Drawer Overlay (Kendala Inspeksi) */
+    .drawer-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: none; justify-content: flex-end; z-index: 120;
+    }
+    .drawer-overlay.open { display: flex; }
+    .drawer-panel {
+      width: min(820px, 95vw); height: 100%; background: var(--bg-surface);
+      box-shadow: -12px 0 32px rgba(15, 23, 42, 0.16);
+      display: flex; flex-direction: column;
+      animation: drawerSlideIn 0.2s ease-out;
+    }
+    @keyframes drawerSlideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    .drawer-head {
+      padding: 18px 22px; border-bottom: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-title { font-size: 18px; font-weight: 700; color: var(--text-strong); }
+    .drawer-title span { color: var(--primary); }
+    .drawer-body { padding: 18px 22px; overflow-y: auto; flex: 1; }
+    .kendala-card {
+      border: 1px solid var(--border-subtle); border-radius: 10px;
+      background: var(--bg-surface); overflow: hidden;
+    }
+    .kendala-table { width: 100%; border-collapse: collapse; }
+    .kendala-table th {
+      background: var(--bg-surface); color: var(--secondary);
+      font-size: 12.5px; font-weight: 600; text-align: left;
+      padding: 12px 16px; border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+    .kendala-empty {
+      padding: 64px 20px; text-align: center; color: var(--secondary);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .kendala-empty-title { font-size: 13px; font-weight: 700; color: var(--text-body); margin-top: 2px; }
+    .kendala-empty-sub { font-size: 12px; color: var(--secondary); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; right: 24px; z-index: 200;
+      background: #1E293B; color: #FFFFFF; padding: 10px 16px;
+      border-radius: 8px; font-size: 12.5px; font-weight: 500;
+      box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none;
+      transform: translateY(8px); transition: 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 768px) {
+      .meta-form-grid { grid-template-columns: 1fr; }
+      .meta-row { grid-template-columns: 1fr; gap: 4px; }
+      .main-content { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <a href="../home.html" class="brand-logo" title="Home Power Inspect">
+      <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
+        <rect width="36" height="36" rx="8" fill="#FDE047"/>
+        <path d="M20 6L11 20H18L16 30L25 16H18L20 6Z" fill="#0284C7"/>
+      </svg>
+    </a>
+    <nav class="nav-scroll">
+      <a href="../home.html" class="nav-item" title="Dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 16v-4"/><path d="M12 16v-8"/><path d="M17 16v-6"/></svg></a>
+      <a href="../Master/master-menu.html" class="nav-item" title="Master Data"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></a>
+      <a href="monitoring-fasop.html" class="nav-item active" title="Monitoring FASOP"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></a>
+    </nav>
+    <div class="nav-footer">
+      <a href="../home.html" class="nav-item" title="Profil"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg></a>
+    </div>
+  </aside>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span>Server Training</span>
+    </div>
+    <div class="topbar-right">
+      <span>Contact us : <a href="mailto:helpdesk.pi@iconpln.co.id">helpdesk.pi@iconpln.co.id</a> | Security Issue : <a href="mailto:soc@pln.co.id">soc@pln.co.id</a></span>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="page-header">
+      <div class="page-header-left">
+        <a id="backBtn" href="monitoring-fasop.html" class="btn-back" title="Kembali ke Detail Monitoring Jadwal Inspeksi">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </a>
+        <div>
+          <h1 class="page-title">Detail Hasil Inspeksi</h1>
+          <div class="breadcrumb">
+            <a href="monitoring-fasop.html">Monitoring Jadwal Inspeksi</a>
+            <span class="sep">&gt;</span>
+            <a id="bcDetailJadwal" href="monitoring-fasop.html">Detail Monitoring Jadwal Inspeksi</a>
+            <span class="sep">&gt;</span>
+            <span class="cur">Detail Jadwal Hasil Inspeksi</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-lampiran" onclick="openLampiranModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          LIHAT FILE LAMPIRAN
+        </button>
+        <button type="button" class="btn-kendala" onclick="openKendalaModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+          KENDALA INSPEKSI
+        </button>
+      </div>
+    </div>
+
+    <!-- Metadata 2-col x 4-row grid -->
+    <div class="detail-card">
+      <div class="meta-form-grid">
+        <div class="meta-row"><span class="meta-lbl">Aset</span><div class="meta-val" id="mAset">Multiplexer - ABB - HE552476 - RST</div></div>
+        <div class="meta-row"><span class="meta-lbl">Phasa</span><div class="meta-val" id="mPhasa">RST</div></div>
+        <div class="meta-row"><span class="meta-lbl">Waktu Mulai</span><div class="meta-val" id="mMulai">23 Desember 2026 08:45:00</div></div>
+        <div class="meta-row"><span class="meta-lbl">Waktu Selesai</span><div class="meta-val" id="mSelesai">23 Desember 2026 08:45:49</div></div>
+        <div class="meta-row"><span class="meta-lbl">Formulir</span><div class="meta-val" id="mFormulir">Form IL1 - Inspeksi Kondisi MUX - Harian</div></div>
+        <div class="meta-row"><span class="meta-lbl">Complete</span><div class="meta-val" id="mComplete">100.00%</div></div>
+        <div class="meta-row"><span class="meta-lbl">Durasi</span><div class="meta-val" id="mDurasi">0 Hari 0 Jam 0 Menit</div></div>
+        <div class="meta-row"><span class="meta-lbl">Petugas</span><div class="meta-val" id="mPetugas">GI LONG IKIS</div></div>
+      </div>
+    </div>
+
+    <!-- Photo Evidence Card -->
+    <section class="evidence-card">
+      <div class="evidence-title">
+        <span>Kumpulan Foto Inspeksi</span>
+        <span class="evidence-count">3 (Gambar)</span>
+      </div>
+      <div class="evidence-grid" id="evidenceGrid"></div>
+    </section>
+    <div class="evidence-caption">Informasi Evidence</div>
+
+    <!-- Export To -->
+    <div class="export-row">
+      <button type="button" class="btn-export" id="exportToggleBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Export To
+      </button>
+      <div class="export-menu" id="exportMenu">
+        <button type="button" class="export-item" onclick="handleExport('PDF')">PDF</button>
+        <button type="button" class="export-item" onclick="handleExport('Excel')">Excel</button>
+      </div>
+    </div>
+
+    <!-- 13-Column Results Table -->
+    <section class="table-card">
+      <div class="table-scroll">
+        <table class="pi-table">
+          <thead>
+            <tr>
+              <th class="col-no">No.</th>
+              <th>Parameter</th>
+              <th>Bagian Inspeksi</th>
+              <th>Spesifikasi</th>
+              <th>Uraian</th>
+              <th>Sub Uraian</th>
+              <th>Hasil Inspeksi</th>
+              <th>Inspeksi Koreksi</th>
+              <th>Satuan</th>
+              <th>Skala Kondisi</th>
+              <th>Rekomendasi</th>
+              <th>Anomali</th>
+              <th>Tingkat Anomali</th>
+            </tr>
+          </thead>
+          <tbody id="hasilTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Photo Lightbox Modal -->
+  <div class="modal-backdrop" id="photoModal">
+    <div class="modal-card" style="max-width:680px;">
+      <div class="modal-head">
+        <span class="modal-title" id="photoModalTitle">Foto Evidence Inspeksi</span>
+        <button type="button" class="modal-close" onclick="closeModal('photoModal')">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align:center; background:#0F172A;">
+        <img id="photoModalImg" src="" alt="Evidence" style="max-width:100%; max-height:420px; border-radius:8px;" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Lampiran Right-Side Drawer -->
+  <div class="drawer-overlay" id="lampiranModal" role="dialog" aria-modal="true">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div class="drawer-title">File <span>Lampiran</span></div>
+        <button type="button" class="modal-close" onclick="closeModal('lampiranModal')">&times;</button>
+      </div>
+      <div class="drawer-body" id="lampiranBody"></div>
+    </div>
+  </div>
+
+  <!-- Kendala Right-Side Drawer -->
+  <div class="drawer-overlay" id="kendalaModal" role="dialog" aria-modal="true">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div class="drawer-title">Kendala <span>Inspeksi</span></div>
+        <button type="button" class="modal-close" onclick="closeModal('kendalaModal')">&times;</button>
+      </div>
+      <div class="drawer-body">
+        <div class="kendala-card">
+          <table class="kendala-table">
+            <thead>
+              <tr>
+                <th style="width:52px;">No.</th>
+                <th>Aset</th>
+                <th>Formulir</th>
+                <th>Parameter</th>
+                <th>Kendala</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="6">
+                  <div class="kendala-empty">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+                    <div class="kendala-empty-title">Tidak ada data</div>
+                    <div class="kendala-empty-sub">Maaf, Data Anda belum tersedia</div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const noInspeksi = params.get("noInspeksi") || "INS202601862341";
+    const assetName = params.get("asset") || "Multiplexer - ABB - HE552476 - RST";
+    const formulir = params.get("formulir") || "Form IL1 - Inspeksi Kondisi MUX - Harian";
+    const petugas = params.get("petugas") || "GI LONG IKIS";
+    const mulai = params.get("mulai") || "23 Desember 2026 08:45:00";
+    const selesai = params.get("selesai") || "23 Desember 2026 08:45:49";
+    const isSub = params.get("sub") === "true";
+    const openId = params.get("openId") || "";
+    const fromPage = params.get("from") || "monitoring-fasop.html";
+
+    const backHref = openId ? `${fromPage}?openTab=jadwal&openId=${encodeURIComponent(openId)}` : fromPage;
+    document.getElementById("backBtn").href = backHref;
+    document.getElementById("bcDetailJadwal").href = backHref;
+    document.getElementById("mAset").textContent = assetName;
+    document.getElementById("mFormulir").textContent = formulir;
+    document.getElementById("mPetugas").textContent = petugas !== "-" ? petugas : "Petugas UP2B";
+    document.getElementById("mMulai").textContent = mulai !== "-" ? mulai : "23 Desember 2026 08:45:00";
+    document.getElementById("mSelesai").textContent = selesai !== "-" ? selesai : "23 Desember 2026 08:45:49";
+
+    const ROWS_MUX = [
+      { param: "Indikasi/LED Alarm CPU", bagian: "Aset", spek: "-", uraian: "Indikasi/LED Alarm CPU", subUraian: "-", hasil: "Normal", koreksi: "-", satuan: "-", skala: "1 - Very Good", skalaCls: "very-good", rekom: "-", anomali: "Tidak", tingkat: "-" },
+      { param: "Kondisi Box/ Panel Opsis", bagian: "Aset", spek: "-", uraian: "Kondisi panel", subUraian: "-", hasil: "Normal", koreksi: "-", satuan: "-", skala: "2 - Good", skalaCls: "good", rekom: "-", anomali: "Tidak", tingkat: "-" },
+      { param: "Kondisi Box/ Panel Opsis", bagian: "Aset", spek: "-", uraian: "Pemeriksaan bau-bauan pada panel/box", subUraian: "-", hasil: "Tidak ada bau", koreksi: "-", satuan: "-", skala: "-", skalaCls: "", rekom: "-", anomali: "Tidak", tingkat: "-" },
+      { param: "Kondisi Box/ Panel Opsis", bagian: "Aset", spek: "-", uraian: "Pemeriksaan kondisi dalam lemari kontrol", subUraian: "-", hasil: "Bersih", koreksi: "-", satuan: "-", skala: "-", skalaCls: "", rekom: "-", anomali: "Tidak", tingkat: "-" },
+      { param: "Kondisi Box/ Panel Opsis", bagian: "Aset", spek: "-", uraian: "Pemeriksaan kondisi lubang kabel kontrol", subUraian: "-", hasil: "Tertutup", koreksi: "-", satuan: "-", skala: "-", skalaCls: "", rekom: "-", anomali: "Tidak", tingkat: "-" },
+      { param: "Kondisi Box/ Panel Opsis", bagian: "Aset", spek: "-", uraian: "Pemeriksaan kondisi seal pintu lemari", subUraian: "-", hasil: "Terpasang sempurna", koreksi: "-", satuan: "-", skala: "-", skalaCls: "", rekom: "-", anomali: "Tidak", tingkat: "-" },
+      { param: "Kondisi Lingkungan", bagian: "Aset", spek: "-", uraian: "Kebersihan", subUraian: "-", hasil: "Bersih", koreksi: "-", satuan: "-", skala: "1 - Very Good", skalaCls: "very-good", rekom: "-", anomali: "Tidak", tingkat: "-" },
+      { param: "Kondisi Lingkungan", bagian: "Aset", spek: "-", uraian: "Kelembaban", subUraian: "-", hasil: "0.0", koreksi: "-", satuan: "%", skala: "-", skalaCls: "", rekom: "-", anomali: "Tidak", tingkat: "-" },
+      { param: "Kondisi Lingkungan", bagian: "Aset", spek: "-", uraian: "Lampu Penerangan", subUraian: "-", hasil: "Normal", koreksi: "-", satuan: "-", skala: "-", skalaCls: "", rekom: "-", anomali: "Tidak", tingkat: "-" },
+      { param: "Kondisi Lingkungan", bagian: "Aset", spek: "-", uraian: "Suhu Ruangan", subUraian: "-", hasil: "23.0", koreksi: "-", satuan: "Celcius", skala: "-", skalaCls: "", rekom: "-", anomali: "Tidak", tingkat: "-" }
+    ];
+
+    const ROWS_SUB = [
+      { param: "Suhu & Kelembaban Ruang FASOP", bagian: "Ruang Perangkat", spek: "18 - 24", uraian: "Pembacaan Termohigrometer", subUraian: "-", hasil: "23.2", koreksi: "-", satuan: "Celcius", skala: "2 - Good", skalaCls: "good", rekom: "-", anomali: "Tidak", tingkat: "-" },
+      { param: "Kondisi AC Ruang Perangkat", bagian: "Ruang Perangkat", spek: "Berfungsi Normal", uraian: "Unit AC 1 & AC 2", subUraian: "-", hasil: "Normal", koreksi: "-", satuan: "-", skala: "1 - Very Good", skalaCls: "very-good", rekom: "-", anomali: "Tidak", tingkat: "-" },
+      { param: "Kebersihan Ruang FASOP", bagian: "Ruang Perangkat", spek: "Bersih & Bebas Debu", uraian: "Lantai & Rak Perangkat", subUraian: "-", hasil: "Bersih", koreksi: "-", satuan: "-", skala: "1 - Very Good", skalaCls: "very-good", rekom: "-", anomali: "Tidak", tingkat: "-" },
+      { param: "Kondisi Lampu Penerangan", bagian: "Ruang Perangkat", spek: "Menyala Normal", uraian: "Penerangan Utama", subUraian: "-", hasil: "Normal", koreksi: "-", satuan: "-", skala: "-", skalaCls: "", rekom: "-", anomali: "Tidak", tingkat: "-" },
+      { param: "Kondisi Pintu & Akses Ruang", bagian: "Ruang Perangkat", spek: "Terkunci Rapat", uraian: "Access Control & Seal", subUraian: "-", hasil: "Terpasang sempurna", koreksi: "-", satuan: "-", skala: "-", skalaCls: "", rekom: "-", anomali: "Tidak", tingkat: "-" }
+    ];
+
+    const rows = isSub ? ROWS_SUB : ROWS_MUX;
+    document.getElementById("hasilTbody").innerHTML = rows.map((r, i) => `
+      <tr>
+        <td class="col-no">${i + 1}</td>
+        <td style="font-weight:500;">${r.param}</td>
+        <td>${r.bagian}</td>
+        <td>${r.spek}</td>
+        <td>${r.uraian}</td>
+        <td>${r.subUraian}</td>
+        <td>${r.hasil}</td>
+        <td>${r.koreksi}</td>
+        <td>${r.satuan}</td>
+        <td><span class="skala-pill ${r.skalaCls}">${r.skala}</span></td>
+        <td>${r.rekom}</td>
+        <td>${r.anomali}</td>
+        <td>${r.tingkat}</td>
+      </tr>
+    `).join("");
+
+    // SVG data-URI inspection photo thumbnails (XML-escaped)
+    function makePhotoSvg(title, sub, bg1, bg2) {
+      const escXml = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
+        <rect width="640" height="400" fill="url(#g)"/>
+        <rect x="48" y="42" width="544" height="316" rx="14" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+        <rect x="110" y="90" width="180" height="220" rx="8" fill="#E2E8F0" stroke="#94A3B8" stroke-width="3"/>
+        <rect x="130" y="114" width="140" height="42" rx="4" fill="#1E293B"/>
+        <circle cx="152" cy="135" r="6" fill="#22C55E"/><circle cx="172" cy="135" r="6" fill="#22C55E"/><circle cx="192" cy="135" r="6" fill="#38BDF8"/>
+        <rect x="130" y="172" width="140" height="110" rx="4" fill="#CBD5E1"/>
+        <rect x="330" y="105" width="220" height="185" rx="8" fill="rgba(15,23,42,0.55)"/>
+        <text x="352" y="165" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700">${escXml(title)}</text>
+        <text x="352" y="198" fill="#CBD5E1" font-family="Inter,Arial,sans-serif" font-size="15">${escXml(sub)}</text>
+        <text x="352" y="255" fill="#93C5FD" font-family="Inter,Arial,sans-serif" font-size="13">${escXml(noInspeksi)}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    const photos = [
+      { title: "Panel Depan Perangkat", sub: "Kondisi Panel & LED Normal", src: makePhotoSvg("Foto Evidence #1", "Panel Depan & LED Normal", "#475569", "#1E293B") },
+      { title: "Rak & Modul MUX", sub: "Lemari Kontrol Bersih", src: makePhotoSvg("Foto Evidence #2", "Rak & Lemari Kontrol", "#334155", "#0F172A") },
+      { title: "Pintu & Seal Kabinet", sub: "Terpasang Sempurna", src: makePhotoSvg("Foto Evidence #3", "Pintu & Seal Kabinet", "#64748B", "#334155") }
+    ];
+
+    document.getElementById("evidenceGrid").innerHTML = photos.map((p, idx) => `
+      <div class="evidence-thumb" title="${p.title}" onclick="openPhoto(${idx})">
+        <img src="${p.src}" alt="${p.title}" />
+      </div>
+    `).join("");
+
+    function openPhoto(idx) {
+      const p = photos[idx];
+      document.getElementById("photoModalTitle").textContent = `${p.title} — ${p.sub}`;
+      document.getElementById("photoModalImg").src = p.src;
+      document.getElementById("photoModal").classList.add("open");
+    }
+
+    function openLampiranModal() {
+      const files = [
+        { name: `BA_Inspeksi_${noInspeksi}.pdf`, size: "420 KB", date: "23 Des 2026 08:46" },
+        { name: `Checklist_Lapangan_${noInspeksi}.pdf`, size: "285 KB", date: "23 Des 2026 08:45" }
+      ];
+      document.getElementById("lampiranBody").innerHTML = `
+        <div class="kendala-card">
+          <table class="kendala-table">
+            <thead>
+              <tr>
+                <th style="width:52px;">No.</th>
+                <th>Nama File</th>
+                <th>Ukuran</th>
+                <th>Tanggal</th>
+                <th style="width:96px; text-align:center;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${files.map((f, idx) => `
+                <tr>
+                  <td style="padding:12px 16px; border-bottom:1px solid var(--border-subtle);">${idx + 1}</td>
+                  <td style="padding:12px 16px; border-bottom:1px solid var(--border-subtle); font-weight:600; color:var(--text-strong);">${f.name}</td>
+                  <td style="padding:12px 16px; border-bottom:1px solid var(--border-subtle);">${f.size}</td>
+                  <td style="padding:12px 16px; border-bottom:1px solid var(--border-subtle);">${f.date}</td>
+                  <td style="padding:12px 16px; border-bottom:1px solid var(--border-subtle); text-align:center;">
+                    <button type="button" class="btn-outline" style="height:30px; padding:0 10px; font-size:12px;" onclick="showToast('Mengunduh ${f.name}...')">Unduh</button>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      document.getElementById("lampiranModal").classList.add("open");
+    }
+
+    function openKendalaModal() {
+      document.getElementById("kendalaModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function handleExport(fmt) {
+      document.getElementById("exportMenu").classList.remove("open");
+      showToast(`Export Detail Hasil Inspeksi (${fmt}) sedang disiapkan...`);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    document.getElementById("exportToggleBtn").addEventListener("click", e => {
+      e.stopPropagation();
+      document.getElementById("exportMenu").classList.toggle("open");
+    });
+    document.addEventListener("click", () => document.getElementById("exportMenu").classList.remove("open"));
+    ["photoModal", "kendalaModal", "lampiranModal"].forEach(id => {
+      document.getElementById(id).addEventListener("click", e => { if (e.target.id === id) closeModal(id); });
+    });
+  </script>
+</body>
+</html>
