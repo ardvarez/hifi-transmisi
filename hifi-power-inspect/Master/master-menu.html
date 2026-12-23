@@ -744,6 +744,7 @@
                   <button type="button" class="segmented-btn active" data-val="WEB">WEB</button>
                   <button type="button" class="segmented-btn" data-val="MOBILE">MOBILE</button>
                 </div>
+                <div class="form-hint" id="platformHint">Pilih WEB atau MOBILE untuk menu root.</div>
               </div>
               <div class="form-group">
                 <label>Status Menu</label>
@@ -820,6 +821,21 @@
       <div class="modal-footer">
         <button type="button" class="btn-outline" id="resetFilterBtn">Reset Filter</button>
         <button type="button" class="btn-primary" id="applyFilterBtn">Terapkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal Status Menu -->
+  <div class="modal-overlay" id="confirmStatusModal" role="dialog" aria-modal="true" style="align-items:center; justify-content:center; padding:16px;">
+    <div class="modal-card" style="width:min(460px, 94vw); height:auto; border-radius:14px; animation:none;">
+      <div class="modal-header">
+        <h2 class="modal-title" style="font-size:16px;">Konfirmasi Perubahan Status</h2>
+        <button type="button" class="modal-close" id="closeConfirmStatusBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body" id="confirmStatusBody" style="padding:18px 20px; font-size:13px; color:var(--text-body); line-height:1.55;"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" id="cancelConfirmStatusBtn">Batal</button>
+        <button type="button" class="btn-primary" id="applyConfirmStatusBtn">Ya, Ubah Status</button>
       </div>
     </div>
   </div>
@@ -1298,14 +1314,69 @@
       showToast(`Urutan "${target.nama_menu}" diperbarui.`);
     }
 
+    let pendingStatusToggleId = null;
+
     function toggleStatus(idMenu) {
       const item = menuList.find(m => m.id_menu === idMenu);
       if (!item) return;
-      item.status = item.status === "Aktif" ? "Nonaktif" : "Aktif";
-      saveMenus(menuList);
-      renderTable();
-      showToast(`Status "${item.nama_menu}" diubah menjadi ${item.status}.`);
+      const nextStatus = item.status === "Aktif" ? "Nonaktif" : "Aktif";
+      const desc = getDescendantIds(idMenu);
+      const activeDescCount = nextStatus === "Nonaktif"
+        ? menuList.filter(m => desc.has(m.id_menu) && m.status !== "Nonaktif").length
+        : 0;
+      const totalDescCount = desc.size;
+
+      pendingStatusToggleId = idMenu;
+      const warnHtml = nextStatus === "Nonaktif" && totalDescCount > 0
+        ? `<div style="margin-top:12px; padding:10px 12px; border-radius:8px; background:#FEF3C7; border:1px solid #FDE68A; color:#92400E; font-size:12.5px;">
+             <strong>Perhatian:</strong> Menonaktifkan menu ini juga berdampak menonaktifkan <strong>${totalDescCount} sub-menu (child)</strong> di bawahnya${activeDescCount > 0 ? ` (${activeDescCount} saat ini aktif)` : ""}.
+           </div>`
+        : "";
+      document.getElementById("confirmStatusBody").innerHTML = `
+        <div>Apakah Anda yakin ingin mengubah status menu <strong>${esc(item.nama_menu)}</strong> (<span class="code-chip">${esc(item.id_menu)}</span>) menjadi <strong>${nextStatus}</strong>?</div>
+        ${warnHtml}
+      `;
+      const applyBtn = document.getElementById("applyConfirmStatusBtn");
+      applyBtn.style.background = nextStatus === "Nonaktif" ? "#EF4444" : "var(--primary)";
+      applyBtn.textContent = nextStatus === "Nonaktif" ? "Ya, Nonaktifkan" : "Ya, Aktifkan";
+      document.getElementById("confirmStatusModal").classList.add("open");
     }
+
+    function closeConfirmStatusModal(revertTable = true) {
+      pendingStatusToggleId = null;
+      document.getElementById("confirmStatusModal").classList.remove("open");
+      if (revertTable) renderTable();
+    }
+
+    document.getElementById("closeConfirmStatusBtn").addEventListener("click", () => closeConfirmStatusModal(true));
+    document.getElementById("cancelConfirmStatusBtn").addEventListener("click", () => closeConfirmStatusModal(true));
+    document.getElementById("confirmStatusModal").addEventListener("click", e => {
+      if (e.target.id === "confirmStatusModal") closeConfirmStatusModal(true);
+    });
+    document.getElementById("applyConfirmStatusBtn").addEventListener("click", () => {
+      const idMenu = pendingStatusToggleId;
+      if (!idMenu) return;
+      const item = menuList.find(m => m.id_menu === idMenu);
+      if (!item) return;
+      const nextStatus = item.status === "Aktif" ? "Nonaktif" : "Aktif";
+      item.status = nextStatus;
+      let cascaded = 0;
+      if (nextStatus === "Nonaktif") {
+        const desc = getDescendantIds(idMenu);
+        menuList.forEach(m => {
+          if (desc.has(m.id_menu) && m.status !== "Nonaktif") {
+            m.status = "Nonaktif";
+            cascaded++;
+          }
+        });
+      }
+      saveMenus(menuList);
+      closeConfirmStatusModal(false);
+      renderTable();
+      showToast(cascaded > 0
+        ? `Status "${item.nama_menu}" & ${cascaded} sub-menu diubah menjadi ${nextStatus}.`
+        : `Status "${item.nama_menu}" diubah menjadi ${nextStatus}.`);
+    });
 
     function getMenuLevel(idMenu) {
       if (!idMenu) return 1;
@@ -1371,9 +1442,15 @@
         ? `Preview Urutan Level ${level} (Parent: ${parentVal})`
         : "Preview Urutan Level 1 (Root)";
 
-      const siblings = menuList
-        .filter(m => (m.id_parent || "") === parentVal && m.id_menu !== editId)
-        .map(m => ({ id_menu: m.id_menu, nama_menu: m.nama_menu, urutan: m.urutan, isCurrent: false }));
+      const rawSiblings = menuList
+        .filter(m => (m.id_parent || "") === parentVal && m.id_menu !== editId);
+      const hasConflict = rawSiblings.some(m => m.urutan === curUrutan);
+      const siblings = rawSiblings.map(m => ({
+        id_menu: m.id_menu,
+        nama_menu: m.nama_menu,
+        urutan: (hasConflict && m.urutan >= curUrutan) ? m.urutan + 1 : m.urutan,
+        isCurrent: false
+      }));
 
       siblings.push({ id_menu: curKode, nama_menu: curNama, urutan: curUrutan, isCurrent: true });
       siblings.sort((a, b) => (a.urutan - b.urutan) || (a.isCurrent ? -1 : b.isCurrent ? 1 : a.nama_menu.localeCompare(b.nama_menu)));
@@ -1388,27 +1465,35 @@
       `).join("");
     }
 
+    function getMaxUrutanForParent(parentId, excludeId = "") {
+      const siblings = menuList.filter(m => (m.id_parent || "") === (parentId || "") && m.id_menu !== (excludeId || ""));
+      return siblings.length + 1;
+    }
+
     function updatePathPreview() {
       const parentVal = document.getElementById("inParent").value;
+      const editId = document.getElementById("editModeId").value;
       const preview = document.getElementById("pathPreview");
       const hint = document.getElementById("urutanHint");
       const siblings = menuList.filter(m => (m.id_parent || "") === parentVal);
+      const maxU = getMaxUrutanForParent(parentVal, editId);
+      const inUrutanEl = document.getElementById("inUrutan");
+      if (inUrutanEl) inUrutanEl.max = String(maxU);
 
       if (!parentVal) {
         preview.innerHTML = `Jalur Hierarki: <strong>Root (Level 1)</strong>`;
-        hint.textContent = `Urutan dalam grup Root (${siblings.length} menu terdaftar).`;
+        hint.textContent = `Urutan dalam grup Root (${siblings.length} menu terdaftar, maksimal ${maxU}).`;
       } else {
         const anc = getAncestorPath(parentVal);
         const chain = anc.map(a => esc(a.nama_menu)).join(" &rsaquo; ");
         preview.innerHTML = `Jalur Hierarki: <strong>${chain}</strong> &rsaquo; (Menu Ini — Level ${anc.length + 1})`;
-        hint.textContent = `Urutan dalam grup parent "${parentVal}" (${siblings.length} sub-menu terdaftar).`;
+        hint.textContent = `Urutan dalam grup parent "${parentVal}" (${siblings.length} sub-menu terdaftar, maksimal ${maxU}).`;
       }
       updateOrderPreview();
     }
 
     function nextUrutanForParent(parentId) {
-      const siblings = menuList.filter(m => (m.id_parent || "") === (parentId || ""));
-      return siblings.reduce((mx, s) => Math.max(mx, Number(s.urutan) || 0), 0) + 1;
+      return getMaxUrutanForParent(parentId, "");
     }
 
     function setFormPlatform(val) {
@@ -1416,6 +1501,31 @@
       document.querySelectorAll("#formPlatformGroup .segmented-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.val === val);
       });
+    }
+
+    function syncPlatformLock() {
+      const lvl = parseInt(document.getElementById("inLevel").value, 10) || 1;
+      const pVal = document.getElementById("inParent").value;
+      const parentObj = lvl > 1 && pVal ? menuList.find(m => m.id_menu === pVal) : null;
+      const hintEl = document.getElementById("platformHint");
+      const btns = document.querySelectorAll("#formPlatformGroup .segmented-btn");
+      if (parentObj) {
+        setFormPlatform(parentObj.platform);
+        btns.forEach(btn => {
+          const lockedOut = btn.dataset.val !== parentObj.platform;
+          btn.disabled = lockedOut;
+          btn.style.opacity = lockedOut ? "0.45" : "1";
+          btn.style.cursor = lockedOut ? "not-allowed" : "pointer";
+        });
+        if (hintEl) hintEl.textContent = `Terkunci ke ${parentObj.platform} (mengikuti Parent Menu "${parentObj.nama_menu}").`;
+      } else {
+        btns.forEach(btn => {
+          btn.disabled = false;
+          btn.style.opacity = "1";
+          btn.style.cursor = "pointer";
+        });
+        if (hintEl) hintEl.textContent = "Pilih WEB atau MOBILE untuk menu root.";
+      }
     }
 
     function setFormStatus(val) {
@@ -1479,6 +1589,7 @@
       document.getElementById("inUrutan").value = nextUrutanForParent(selectedP);
       setFormStatus("Aktif");
       document.getElementById("inKet").value = "";
+      syncPlatformLock();
       updateOrderPreview();
       document.getElementById("formModal").classList.add("open");
     }
@@ -1510,6 +1621,7 @@
       document.getElementById("inUrutan").value = item.urutan;
       setFormStatus(item.status);
       document.getElementById("inKet").value = item.keterangan || "";
+      syncPlatformLock();
       updateOrderPreview();
       document.getElementById("formModal").classList.add("open");
     }
@@ -1527,7 +1639,18 @@
     document.getElementById("inUrl").addEventListener("input", () => {
       urlManuallyEdited = true;
     });
-    document.getElementById("inUrutan").addEventListener("input", updateOrderPreview);
+    document.getElementById("inUrutan").addEventListener("input", () => {
+      const el = document.getElementById("inUrutan");
+      const parentVal = document.getElementById("inParent").value;
+      const editId = document.getElementById("editModeId").value;
+      const maxU = getMaxUrutanForParent(parentVal, editId);
+      const val = parseInt(el.value, 10);
+      if (!Number.isNaN(val) && val > maxU) {
+        el.value = maxU;
+        showToast(`Urutan maksimal pada grup ini adalah ${maxU}.`);
+      }
+      updateOrderPreview();
+    });
     document.getElementById("inLevel").addEventListener("change", () => {
       const lvl = parseInt(document.getElementById("inLevel").value, 10) || 1;
       const editId = document.getElementById("editModeId").value;
@@ -1541,6 +1664,7 @@
         document.getElementById("inUrutan").value = nextUrutanForParent(pVal);
         updateOrderPreview();
       }
+      syncPlatformLock();
     });
     document.getElementById("inParent").addEventListener("change", () => {
       if (!document.getElementById("editModeId").value) {
@@ -1549,11 +1673,15 @@
         syncAutoUrlPreview();
         document.getElementById("inUrutan").value = nextUrutanForParent(pVal);
       }
+      syncPlatformLock();
       updatePathPreview();
     });
 
     document.querySelectorAll("#formPlatformGroup .segmented-btn").forEach(btn => {
-      btn.addEventListener("click", () => setFormPlatform(btn.dataset.val));
+      btn.addEventListener("click", () => {
+        if (btn.disabled) return;
+        setFormPlatform(btn.dataset.val);
+      });
     });
     document.getElementById("inStatusToggle").addEventListener("change", e => {
       setFormStatus(e.target.checked ? "Aktif" : "Nonaktif");
@@ -1590,6 +1718,7 @@
       document.querySelectorAll("#platformFilterGroup .segmented-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
       document.querySelectorAll("#statusFilterGroup .segmented-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
       updateFilterBadge();
+      saveFilterState();
       renderTable();
       closeFilterModal();
     });
@@ -1603,6 +1732,7 @@
         document.querySelectorAll("#platformFilterGroup .segmented-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         updateFilterBadge();
+        saveFilterState();
         renderTable();
       });
     });
@@ -1613,15 +1743,20 @@
         document.querySelectorAll("#statusFilterGroup .segmented-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         updateFilterBadge();
+        saveFilterState();
         renderTable();
       });
     });
 
     document.getElementById("modulFilter").addEventListener("change", () => {
       updateFilterBadge();
+      saveFilterState();
       renderTable();
     });
-    document.getElementById("searchInput").addEventListener("input", renderTable);
+    document.getElementById("searchInput").addEventListener("input", () => {
+      saveFilterState();
+      renderTable();
+    });
 
     document.getElementById("expandAllBtn").addEventListener("click", () => {
       expandedIds = new Set(menuList.map(m => m.id_menu));
@@ -1652,11 +1787,27 @@
       const rawUrl = document.getElementById("inUrl").value.trim();
       const url = rawUrl ? (rawUrl.startsWith("/") ? rawUrl : `/${rawUrl}`) : "";
       const newId = editOldId ? editOldId : generateKodeMenu(parentVal, nama);
-      const platform = document.getElementById("inPlatform").value;
+      const parentObjSave = parentVal ? menuList.find(m => m.id_menu === parentVal) : null;
+      const platform = parentObjSave ? parentObjSave.platform : document.getElementById("inPlatform").value;
       const modul = document.getElementById("inModul").value;
-      const urutan = Math.max(1, parseInt(document.getElementById("inUrutan").value, 10) || 1);
+      const maxU = getMaxUrutanForParent(parentVal, editOldId);
+      const rawUrutan = parseInt(document.getElementById("inUrutan").value, 10) || 1;
+      if (rawUrutan > maxU) {
+        document.getElementById("inUrutan").value = maxU;
+        showToast(`Urutan menu tidak boleh melebihi batas maksimal (${maxU}).`);
+        return;
+      }
+      const urutan = Math.max(1, rawUrutan);
       const status = document.getElementById("inStatus").value;
       const ket = document.getElementById("inKet").value.trim();
+
+      // Jika urutan bentrok dengan sibling eksisting, geser sibling >= urutan turun 1 (+1)
+      const sameParentSiblings = menuList.filter(m => (m.id_parent || null) === parentVal && m.id_menu !== editOldId);
+      if (sameParentSiblings.some(m => m.urutan === urutan)) {
+        sameParentSiblings.forEach(m => {
+          if (m.urutan >= urutan) m.urutan += 1;
+        });
+      }
 
       if (editOldId) {
         const idx = menuList.findIndex(m => m.id_menu === editOldId);
@@ -1673,6 +1824,10 @@
             keterangan: ket
           };
         }
+        if (status === "Nonaktif") {
+          const desc = getDescendantIds(newId);
+          menuList.forEach(m => { if (desc.has(m.id_menu)) m.status = "Nonaktif"; });
+        }
         showToast(`Menu "${nama}" (Kode ${newId}) berhasil diperbarui.`);
       } else {
         menuList.push({
@@ -1688,7 +1843,7 @@
         });
         if (parentVal) expandedIds.add(parentVal);
         expandedIds.add(newId);
-        showToast(`Menu "${nama}" (Kode ${newId}) berhasil ditambahkan.`);
+        showToast(`Menu "${nama}" berhasil disimpan (Kode final dari backend saat simpan: ${newId}).`);
       }
 
       saveMenus(menuList);
@@ -1704,7 +1859,80 @@
     });
     document.addEventListener("click", () => masterPop.classList.remove("open"));
 
+    const FILTER_STATE_KEY = "pi_master_menu_filters_v1";
+    function saveFilterState() {
+      try {
+        sessionStorage.setItem(FILTER_STATE_KEY, JSON.stringify({
+          q: document.getElementById("searchInput").value,
+          modul: document.getElementById("modulFilter").value,
+          platform: activePlatformFilter,
+          status: activeStatusFilter
+        }));
+      } catch {}
+    }
+    function restoreFilterState() {
+      try {
+        const raw = sessionStorage.getItem(FILTER_STATE_KEY);
+        if (!raw) return;
+        const st = JSON.parse(raw);
+        if (typeof st.q === "string") document.getElementById("searchInput").value = st.q;
+        if (typeof st.modul === "string") document.getElementById("modulFilter").value = st.modul;
+        if (typeof st.platform === "string") {
+          activePlatformFilter = st.platform;
+          document.querySelectorAll("#platformFilterGroup .segmented-btn").forEach(b => b.classList.toggle("active", b.dataset.val === st.platform));
+        }
+        if (typeof st.status === "string") {
+          activeStatusFilter = st.status;
+          document.querySelectorAll("#statusFilterGroup .segmented-btn").forEach(b => b.classList.toggle("active", b.dataset.val === st.status));
+        }
+        updateFilterBadge();
+      } catch {}
+    }
+
+    restoreFilterState();
     renderTable();
   </script>
+
+  <!-- NOTES FEATURE (Standard Hi-Fi Transmisi) -->
+  <style>
+    .notes-fab {
+      position: fixed; bottom: 24px; left: 24px; z-index: 1500;
+      width: 48px; height: 48px; border-radius: 50%;
+      background: #145DEC; color: #FFFFFF; border: none;
+      box-shadow: 0 4px 14px rgba(20, 93, 236, 0.38);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .notes-fab:hover { transform: scale(1.06); box-shadow: 0 6px 18px rgba(20, 93, 236, 0.48); }
+    .notes-panel {
+      position: fixed; bottom: 84px; left: 24px; z-index: 1500;
+      width: 390px; max-width: calc(100vw - 48px);
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+      padding: 18px 20px; display: none;
+    }
+    .notes-panel.open { display: block; }
+    .notes-panel h3 {
+      margin: 0 0 10px 0; font-size: 14px; font-weight: 700; color: #1E293B;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .notes-panel ul { margin: 0; padding-left: 18px; font-size: 12.5px; color: #475569; line-height: 1.55; }
+    .notes-panel li { margin-bottom: 6px; }
+  </style>
+  <button type="button" class="notes-fab" title="Catatan &amp; Aturan Master Menu" onclick="document.getElementById('notesPanel').classList.toggle('open')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line>
+    </svg>
+  </button>
+  <div class="notes-panel" id="notesPanel">
+    <h3>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#145DEC" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Notes &amp; Aturan Master Menu
+    </h3>
+    <ul>
+      <li><strong>Aturan Platform Parent &amp; Child:</strong> Jika <em>Parent Menu</em> bertipe <strong>WEB</strong>, maka <em>child</em> / sub-menu di bawahnya hanya dapat dibuat pada platform <strong>WEB</strong>. Begitu pula sebaliknya, jika <em>Parent Menu</em> bertipe <strong>MOBILE</strong>, maka <em>child</em> / sub-menu hanya dapat dibuat pada platform <strong>MOBILE</strong>.</li>
+      <li><strong>Kode Menu Otomatis:</strong> Menggabungkan kode parent + huruf depan kata + nomor urut (contoh: <code>D1-DP1</code>).</li>
+    </ul>
+  </div>
 </body>
 </html>
